@@ -23,6 +23,12 @@
 </head>
 
 <body>
+  <!-- Theme icons, defined once and reused -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  </svg>
+
   <div class="progress" id="progress"></div>
 
   <nav>
@@ -37,8 +43,8 @@
         </div>
 
         <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
-          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
         </button>
       </div>
     </div>
@@ -48,7 +54,13 @@
 
     <header class="hero">
       <div>
-        <p class="greeting">Hi, I am</p>
+        <div class="greeting-row">
+          <p class="greeting">Hi, I am</p>
+          <!-- Dark mode only: switches to light -->
+          <button class="chip lights-on" type="button" data-set-theme="light">
+            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Turn on the lights
+          </button>
+        </div>
         <h1 id="headline" aria-label="Ahron John G. Sahagun"><span id="typed" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span></h1>
 
         <div class="intro">
@@ -85,6 +97,10 @@
         <img id="portrait" alt="Portrait of Ahron John Sahagun">
         <div class="fallback" id="fallback"></div>
         <span class="tag" id="tag"></span>
+        <!-- Light mode only: the whole portrait switches to dark -->
+        <button class="lights-off" type="button" data-set-theme="dark">
+          <span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Lights off</span>
+        </button>
       </div>
     </header>
 
@@ -177,30 +193,105 @@
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pad = (n) => String(n + 1).padStart(2, "0");
 
-    /* Theme toggle */
+    /* Theme system: colors live in style.css; this only sets data-theme */
+    const root = document.documentElement;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let switching = false;
+    let fadeTimer;
+
+    const currentTheme = () => root.dataset.theme === "light" ? "light" : "dark";
+
     function applyTheme(theme, save) {
-      document.documentElement.dataset.theme = theme;
+      root.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]')
         .setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
-      $("theme-toggle").setAttribute("aria-label",
-        theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      $("theme-toggle").setAttribute("aria-label", label);
+      $("theme-toggle").title = label;
       if (save) { try { localStorage.setItem("theme", theme); } catch (e) {} }
     }
 
-    function initTheme() {
-      applyTheme(document.documentElement.dataset.theme || "dark", false);
+    /* Plain cross-fade of all colors */
+    function fadeTheme(theme, save) {
+      clearTimeout(fadeTimer);
+      if (!reducedMotion.matches) {
+        root.classList.add("theme-fade");
+        void root.offsetWidth; // register the transition before colors change
+      }
+      applyTheme(theme, save);
+      fadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 500);
+    }
 
-      $("theme-toggle").addEventListener("click", () => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        applyTheme(next, true);
+    /* Circular reveal from the clicked element, with the fade as fallback */
+    function changeTheme(theme, origin) {
+      if (switching || theme === currentTheme()) return;
+      if (!document.startViewTransition || reducedMotion.matches) return fadeTheme(theme, true);
+
+      const box = origin.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+      switching = true;
+      root.classList.add("theme-reveal");
+      const transition = document.startViewTransition(() => applyTheme(theme, true));
+      transition.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(() => {});
+      transition.finished.finally(() => {
+        root.classList.remove("theme-reveal");
+        switching = false;
+      });
+    }
+
+    function initTheme() {
+      applyTheme(currentTheme(), false);
+
+      $("theme-toggle").addEventListener("click", (e) => {
+        changeTheme(currentTheme() === "dark" ? "light" : "dark", e.currentTarget);
+      });
+
+      // In-page switches: each one sets a single theme and is only shown in the other
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const theme = btn.dataset.setTheme;
+          const byKeyboard = e.detail === 0;
+          changeTheme(theme, btn.querySelector(".chip") || btn);
+          // The pressed button hides itself, so keyboard focus moves to its counterpart
+          if (byKeyboard) {
+            setTimeout(() => document.querySelector(`[data-set-theme]:not([data-set-theme="${theme}"])`)
+              .focus({ preventScroll: true }), 700);
+          }
+        });
       });
 
       // Follows system changes until a theme is picked manually
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
         let saved = null;
         try { saved = localStorage.getItem("theme"); } catch (err) {}
-        if (!saved) applyTheme(e.matches ? "dark" : "light", false);
+        if (!saved) fadeTheme(e.matches ? "dark" : "light", false);
       });
+    }
+
+    /* Highlights the nav link of the section being read */
+    function initActiveLink() {
+      const links = [...document.querySelectorAll(".links a")];
+      const update = () => {
+        const atEnd = innerHeight + scrollY >= root.scrollHeight - 2;
+        let active = null;
+        links.forEach((a) => {
+          if (document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * 0.35) active = a;
+        });
+        if (atEnd) active = links[links.length - 1];
+        links.forEach((a) => a === active
+          ? a.setAttribute("aria-current", "true")
+          : a.removeAttribute("aria-current"));
+      };
+      addEventListener("scroll", update, { passive: true });
+      update();
     }
 
     /* Static content */
@@ -242,7 +333,7 @@
       const el = $("typed");
       const text = CONFIG.headline;
 
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (reducedMotion.matches) {
         el.textContent = text;
         return;
       }
@@ -296,6 +387,7 @@
     initPortrait();
     initReveal();
     initProgress();
+    initActiveLink();
     initStagger();
   </script>
 

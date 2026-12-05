@@ -54,17 +54,11 @@
 
     <header class="hero">
       <div>
-        <div class="greeting-row">
-          <p class="greeting">Hi, I am</p>
-          <!-- Dark mode only: switches to light -->
-          <button class="chip lights-on" type="button" data-set-theme="light">
-            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Turn on the lights
-          </button>
-        </div>
-        <h1 id="headline" aria-label="Ahron John G. Sahagun"><span id="typed" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span></h1>
+        <p class="greeting hero-in" style="--d:150">Hi, I am</p>
+        <h1 id="headline" class="hero-in" style="--d:250" aria-label="Ahron John G. Sahagun"><span id="typed" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span></h1>
 
         <div class="intro">
-          <p>
+          <p class="hero-in" style="--d:650">
             I'm a
             <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Computer Science</span>
             student. I build
@@ -74,20 +68,20 @@
             and these days I'm focused on
             <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>data structures &amp; algorithms</span>.
           </p>
-          <p>
+          <p class="hero-in" style="--d:800">
             Right now I'm building
             <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>school projects</span>
             every day. I love turning
             <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>rough ideas</span>
             into things people actually use.
           </p>
-          <div class="social">
+          <div class="social hero-in" style="--d:950">
             <a id="link-gh" href="#" target="_blank" rel="noopener">github ↗</a>
             <a id="link-mail" href="#" target="_blank" rel="noopener">email ↗</a>
           </div>
         </div>
 
-        <div class="actions">
+        <div class="actions hero-in" style="--d:1100">
           <a href="#projects" class="btn fill">View projects</a>
           <a href="#contact" class="btn">Contact me</a>
         </div>
@@ -97,10 +91,6 @@
         <img id="portrait" alt="Portrait of Ahron John Sahagun">
         <div class="fallback" id="fallback"></div>
         <span class="tag" id="tag"></span>
-        <!-- Light mode only: the whole portrait switches to dark -->
-        <button class="lights-off" type="button" data-set-theme="dark">
-          <span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Lights off</span>
-        </button>
       </div>
     </header>
 
@@ -254,20 +244,6 @@
         changeTheme(currentTheme() === "dark" ? "light" : "dark", e.currentTarget);
       });
 
-      // In-page switches: each one sets a single theme and is only shown in the other
-      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          const theme = btn.dataset.setTheme;
-          const byKeyboard = e.detail === 0;
-          changeTheme(theme, btn.querySelector(".chip") || btn);
-          // The pressed button hides itself, so keyboard focus moves to its counterpart
-          if (byKeyboard) {
-            setTimeout(() => document.querySelector(`[data-set-theme]:not([data-set-theme="${theme}"])`)
-              .focus({ preventScroll: true }), 700);
-          }
-        });
-      });
-
       // Follows system changes until a theme is picked manually
       matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
         let saved = null;
@@ -328,7 +304,7 @@
       }).join("");
     }
 
-    /* Typing effect for the hero name */
+    /* Typing effect for the hero name (starts just after the page fades in) */
     function initTyping() {
       const el = $("typed");
       const text = CONFIG.headline;
@@ -339,10 +315,11 @@
       }
 
       let i = 0;
-      (function tick() {
+      const tick = () => {
         el.textContent = text.slice(0, ++i);
         if (i < text.length) setTimeout(tick, 80 + Math.random() * 70);
-      })();
+      };
+      setTimeout(tick, 600);
     }
 
     /* Portrait: falls back to initials if the image fails to load */
@@ -374,10 +351,39 @@
       update();
     }
 
-    /* Stagger index for cards and skills */
+    /* Stagger index for cards, skills, info strip and hero pills */
     function initStagger() {
       document.querySelectorAll(".skills li, .card").forEach((el, i) => {
         el.style.setProperty("--i", i % 10);
+      });
+      document.querySelectorAll(".strip > div").forEach((el, i) => el.style.setProperty("--i", i));
+      document.querySelectorAll(".pill").forEach((el, i) => el.style.setProperty("--p", i));
+    }
+
+    /* Pointer spotlight on cards and the contact box, plus a light 3D tilt on cards */
+    function initCardEffects() {
+      const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      document.querySelectorAll(".card, .contact").forEach((el) => {
+        const isCard = el.classList.contains("card");
+
+        el.addEventListener("pointermove", (e) => {
+          const r = el.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          el.style.setProperty("--mx", x + "px");
+          el.style.setProperty("--my", y + "px");
+
+          if (isCard && finePointer && !reducedMotion.matches) {
+            el.style.setProperty("--ry", ((x / r.width - 0.5) * 8).toFixed(2) + "deg");
+            el.style.setProperty("--rx", ((0.5 - y / r.height) * 8).toFixed(2) + "deg");
+          }
+        });
+
+        el.addEventListener("pointerleave", () => {
+          el.style.setProperty("--rx", "0deg");
+          el.style.setProperty("--ry", "0deg");
+        });
       });
     }
 
@@ -389,6 +395,7 @@
     initProgress();
     initActiveLink();
     initStagger();
+    initCardEffects();
   </script>
 
 </body>

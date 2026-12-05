@@ -7,10 +7,11 @@
   <title>Ahron John Sahagun | Portfolio</title>
   <meta name="description" content="Portfolio of Ahron John Sahagun, Computer Science student.">
 
-  <!-- Theme is applied before paint to avoid a flash -->
+  <!-- Theme is applied before paint to avoid a flash ("system" or no saved choice follows the OS) -->
   <script>
     try {
-      var t = localStorage.getItem("theme") ||
+      var s = localStorage.getItem("theme");
+      var t = (s === "light" || s === "dark") ? s :
         (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.theme = t;
     } catch (e) {}
@@ -23,33 +24,78 @@
 </head>
 
 <body>
-  <!-- Theme icons, defined once and reused -->
+  <!-- Icons, defined once and reused -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4M10 17h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   </svg>
 
   <div class="progress" id="progress"></div>
 
-  <nav>
-    <div class="wrap">
-      <a href="#" class="brand">PORTFOLIO</a>
+  <!-- Mobile top bar (hidden on desktop) -->
+  <div class="topbar">
+    <a href="#" class="brand">PORTFOLIO</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+  <div class="scrim" id="scrim"></div>
 
-      <div class="nav-right">
-        <div class="links">
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact</a>
-        </div>
-
-        <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
-          <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
-          <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
-        </button>
-      </div>
+  <aside class="sidebar" id="sidebar" aria-label="Site navigation">
+    <div>
+      <a href="#" class="s-name" id="s-name"></a>
+      <p class="s-tag" id="s-tag"></p>
     </div>
-  </nav>
 
+    <span class="status"><span class="dot" aria-hidden="true"></span><span id="s-status"></span></span>
+
+    <nav class="s-group s-nav" aria-label="Sections">
+      <span class="label">Navigate</span>
+      <a href="#about"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>About</a>
+      <a href="#skills"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Skills</a>
+      <a href="#projects"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Projects</a>
+      <a href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Contact</a>
+    </nav>
+
+    <div class="s-group s-links">
+      <span class="label">Links</span>
+      <a id="side-gh" href="#" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a id="side-resume" href="resume.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Resume</a>
+    </div>
+
+    <div class="s-group s-shortcuts">
+      <button class="shortcut" type="button" data-open="palette">Jump to section <span><kbd>Alt</kbd>+<kbd>K</kbd></span></button>
+      <button class="shortcut" type="button" data-open="typing">Typing test <span><kbd>Alt</kbd>+<kbd>J</kbd></span></button>
+    </div>
+
+    <div class="s-info">
+      <div><span class="label">Local time</span><b><span id="clock"></span> <small id="s-place"></small></b></div>
+      <div><span class="label">Currently</span><b id="s-learning"></b></div>
+    </div>
+
+    <div class="s-bottom">
+      <div class="theme-switch" id="theme-switch" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="system" aria-label="System theme" title="System"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+        <button type="button" data-theme-choice="light" aria-label="Light theme" title="Light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <button type="button" data-theme-choice="dark" aria-label="Dark theme" title="Dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      </div>
+      <p class="s-note">For internships, collabs &amp; ideas, reach me at</p>
+      <button class="copy-mail" id="copy-mail" type="button" title="Click to copy">
+        <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span id="copy-label"></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="content">
   <main class="wrap">
 
     <header class="hero">
@@ -127,6 +173,28 @@
     </footer>
 
   </main>
+  </div>
+
+  <!-- Command palette (Alt+K) -->
+  <dialog id="palette" aria-label="Command palette">
+    <div class="dlg-head">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="palette-input" type="text" placeholder="Jump to a section or project..." autocomplete="off" spellcheck="false" aria-label="Search commands">
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="palette-list" id="palette-list" role="listbox"></ul>
+  </dialog>
+
+  <!-- Typing test (Alt+J) -->
+  <dialog id="typing" aria-label="Typing test">
+    <div class="tt-head"><span class="label">Typing test</span><kbd>Esc</kbd></div>
+    <p class="tt-text" id="tt-text" aria-hidden="true"></p>
+    <input class="tt-input" id="tt-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing here..." aria-label="Type the sentence shown above">
+    <div class="tt-foot">
+      <span class="tt-result" id="tt-result" aria-live="polite"></span>
+      <button class="btn" id="tt-restart" type="button">New text</button>
+    </div>
+  </dialog>
 
   <script>
     /* Configuration: edit details here */
@@ -136,7 +204,13 @@
       handle: "ahronjohnsahagun",
       initials: "AJ",
       photo: "photo.png",
+      resume: "resume.pdf",
       location: "Philippines",
+      timezone: "Asia/Manila",
+
+      tagline: "Computer Science student · Philippines",
+      status: "Open to internships",
+      learning: "Data structures & algorithms in Java",
 
       headline: "Ahron John G.\nSahagun",
       about: "A Computer Science student at Saint Louis University in the Philippines. I enjoy working with Java, solving problems, and building applications that turn ideas into reality. I'm always looking to learn new things, improve my skills, and gain experience as I work toward becoming a Software Engineer.",
@@ -177,45 +251,68 @@
       ]
     };
 
+    /* Sentences for the typing test */
+    const TT_TEXTS = [
+      "A stack follows last in first out while a queue follows first in first out.",
+      "Binary search halves the search space at every step, so it runs in logarithmic time.",
+      "A linked list stores each element in a node that points to the next one.",
+      "Good code is easy to read, easy to test, and easy to change when requirements move.",
+      "A hash map trades a little extra memory for lookups that are fast on average."
+    ];
+
     /* Helpers */
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pad = (n) => String(n + 1).padStart(2, "0");
+    const mailHref = () => "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CONFIG.email);
 
-    /* Theme system: colors live in style.css; this only sets data-theme */
+    /* Set by initPalette / initTypingTest, used by shortcuts and the sidebar buttons */
+    let openPalette = () => {};
+    let openTypingTest = () => {};
+
+    /* Theme system: colors live in style.css; this only sets data-theme.
+       The saved choice is "system", "light" or "dark". */
     const root = document.documentElement;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const systemDark = matchMedia("(prefers-color-scheme: dark)");
     let switching = false;
     let fadeTimer;
+    let themePref = "system";
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") themePref = saved;
+    } catch (e) {}
 
     const currentTheme = () => root.dataset.theme === "light" ? "light" : "dark";
+    const resolveTheme = (pref) => pref === "system" ? (systemDark.matches ? "dark" : "light") : pref;
 
-    function applyTheme(theme, save) {
+    function applyTheme(theme) {
       root.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]')
         .setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
-      const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
-      $("theme-toggle").setAttribute("aria-label", label);
-      $("theme-toggle").title = label;
-      if (save) { try { localStorage.setItem("theme", theme); } catch (e) {} }
+    }
+
+    function syncThemeButtons() {
+      document.querySelectorAll("[data-theme-choice]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.themeChoice === themePref)));
     }
 
     /* Plain cross-fade of all colors */
-    function fadeTheme(theme, save) {
+    function fadeTheme(theme) {
       clearTimeout(fadeTimer);
       if (!reducedMotion.matches) {
         root.classList.add("theme-fade");
         void root.offsetWidth; // register the transition before colors change
       }
-      applyTheme(theme, save);
+      applyTheme(theme);
       fadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 500);
     }
 
     /* Circular reveal from the clicked element, with the fade as fallback */
     function changeTheme(theme, origin) {
       if (switching || theme === currentTheme()) return;
-      if (!document.startViewTransition || reducedMotion.matches) return fadeTheme(theme, true);
+      if (!document.startViewTransition || reducedMotion.matches) return fadeTheme(theme);
 
       const box = origin.getBoundingClientRect();
       const x = box.left + box.width / 2;
@@ -224,7 +321,7 @@
 
       switching = true;
       root.classList.add("theme-reveal");
-      const transition = document.startViewTransition(() => applyTheme(theme, true));
+      const transition = document.startViewTransition(() => applyTheme(theme));
       transition.ready.then(() => {
         root.animate(
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
@@ -237,24 +334,30 @@
       });
     }
 
-    function initTheme() {
-      applyTheme(currentTheme(), false);
+    function setThemePref(pref, origin) {
+      themePref = pref;
+      try { localStorage.setItem("theme", pref); } catch (e) {}
+      syncThemeButtons();
+      changeTheme(resolveTheme(pref), origin);
+    }
 
-      $("theme-toggle").addEventListener("click", (e) => {
-        changeTheme(currentTheme() === "dark" ? "light" : "dark", e.currentTarget);
+    function initTheme() {
+      applyTheme(currentTheme());
+      syncThemeButtons();
+
+      document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+        btn.addEventListener("click", () => setThemePref(btn.dataset.themeChoice, btn));
       });
 
-      // Follows system changes until a theme is picked manually
-      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-        let saved = null;
-        try { saved = localStorage.getItem("theme"); } catch (err) {}
-        if (!saved) fadeTheme(e.matches ? "dark" : "light", false);
+      // While "system" is selected, follow the OS setting
+      systemDark.addEventListener("change", (e) => {
+        if (themePref === "system") fadeTheme(e.matches ? "dark" : "light");
       });
     }
 
-    /* Highlights the nav link of the section being read */
+    /* Highlights the sidebar link of the section being read */
     function initActiveLink() {
-      const links = [...document.querySelectorAll(".links a")];
+      const links = [...document.querySelectorAll(".s-nav a")];
       const update = () => {
         const atEnd = innerHeight + scrollY >= root.scrollHeight - 2;
         let active = null;
@@ -279,12 +382,22 @@
       $("footer-name").textContent = CONFIG.name;
       $("year").textContent = new Date().getFullYear();
 
-      const mail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CONFIG.email);
+      // Sidebar
+      $("s-name").textContent = CONFIG.name;
+      $("s-tag").textContent = CONFIG.tagline;
+      $("s-status").textContent = CONFIG.status;
+      $("s-place").textContent = CONFIG.location;
+      $("s-learning").textContent = CONFIG.learning;
+      $("copy-label").textContent = CONFIG.email;
+      $("side-resume").href = CONFIG.resume;
+
+      const mail = mailHref();
       const gh = "https://github.com/" + CONFIG.githubUser;
       $("email-btn").href = mail;
       $("gh-btn").href = gh;
       $("link-mail").href = mail;
       $("link-gh").href = gh;
+      $("side-gh").href = gh;
 
       $("skills").innerHTML = CONFIG.skills
         .map((s, i) => `<li><span>${pad(i)}</span>${esc(s)}</li>`).join("");
@@ -299,8 +412,8 @@
           <p>${esc(p.desc)}</p>
           <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
         return p.link
-          ? `<a class="card" href="${esc(p.link)}" target="_blank" rel="noopener">${inner}</a>`
-          : `<div class="card">${inner}</div>`;
+          ? `<a class="card" id="project-${i}" href="${esc(p.link)}" target="_blank" rel="noopener">${inner}</a>`
+          : `<div class="card" id="project-${i}">${inner}</div>`;
       }).join("");
     }
 
@@ -351,13 +464,14 @@
       update();
     }
 
-    /* Stagger index for cards, skills, info strip and hero pills */
+    /* Stagger index for cards, skills, info strip, hero pills and sidebar items */
     function initStagger() {
       document.querySelectorAll(".skills li, .card").forEach((el, i) => {
         el.style.setProperty("--i", i % 10);
       });
       document.querySelectorAll(".strip > div").forEach((el, i) => el.style.setProperty("--i", i));
       document.querySelectorAll(".pill").forEach((el, i) => el.style.setProperty("--p", i));
+      document.querySelectorAll(".sidebar > *").forEach((el, i) => el.style.setProperty("--s", i));
     }
 
     /* Pointer spotlight on cards and the contact box, plus a light 3D tilt on cards */
@@ -387,6 +501,191 @@
       });
     }
 
+    /* Mobile drawer: menu button, scrim, Escape, and closing after a link is used */
+    function initMenu() {
+      const sidebar = $("sidebar");
+      const scrim = $("scrim");
+      const btn = $("menu-btn");
+      const set = (open) => {
+        sidebar.classList.toggle("open", open);
+        scrim.classList.toggle("show", open);
+        btn.setAttribute("aria-expanded", String(open));
+      };
+      btn.addEventListener("click", () => set(!sidebar.classList.contains("open")));
+      scrim.addEventListener("click", () => set(false));
+      sidebar.addEventListener("click", (e) => {
+        if (e.target.closest("a[href^='#'], .shortcut")) set(false);
+      });
+      addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    }
+
+    /* Live local time */
+    function initClock() {
+      const el = $("clock");
+      const fmt = new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timezone, hour: "numeric", minute: "2-digit" });
+      const tick = () => { el.textContent = fmt.format(new Date()); };
+      tick();
+      setInterval(tick, 15000);
+    }
+
+    /* Click the email in the sidebar to copy it */
+    async function copyEmail() {
+      const label = $("copy-label");
+      try {
+        await navigator.clipboard.writeText(CONFIG.email);
+        label.textContent = "Copied to clipboard ✓";
+      } catch (e) {
+        window.open(mailHref(), "_blank", "noopener");
+        return;
+      }
+      setTimeout(() => { label.textContent = CONFIG.email; }, 1800);
+    }
+
+    function initCopyEmail() {
+      $("copy-mail").addEventListener("click", copyEmail);
+    }
+
+    /* Command palette (Alt+K): sections, projects and quick actions */
+    function initPalette() {
+      const dlg = $("palette");
+      const input = $("palette-input");
+      const list = $("palette-list");
+      const jump = (sel) => () => document.querySelector(sel)
+        .scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+
+      const commands = () => [
+        { group: "Go to", label: "About", run: jump("#about") },
+        { group: "Go to", label: "Skills", run: jump("#skills") },
+        { group: "Go to", label: "Projects", run: jump("#projects") },
+        { group: "Go to", label: "Contact", run: jump("#contact") },
+        ...CONFIG.projects.map((p, i) => ({ group: "Project", label: p.name, run: jump("#project-" + i) })),
+        { group: "Action", label: currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme",
+          run: () => setThemePref(currentTheme() === "dark" ? "light" : "dark", $("theme-switch")) },
+        { group: "Action", label: "Copy email address", run: () => copyEmail() },
+        { group: "Action", label: "Open GitHub", run: () => window.open("https://github.com/" + CONFIG.githubUser, "_blank", "noopener") },
+        { group: "Action", label: "Start typing test", run: () => openTypingTest() }
+      ];
+
+      let items = [];
+      let active = 0;
+
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        items = commands().filter((c) => c.label.toLowerCase().includes(q));
+        active = Math.min(active, Math.max(items.length - 1, 0));
+        list.innerHTML = items.length
+          ? items.map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === active}"><span>${esc(c.label)}</span><small>${esc(c.group)}</small></li>`).join("")
+          : `<li class="empty">No results</li>`;
+        const sel = list.querySelector('[aria-selected="true"]');
+        if (sel) sel.scrollIntoView({ block: "nearest" });
+      }
+
+      function run(i) {
+        const c = items[i];
+        if (!c) return;
+        dlg.close();
+        c.run();
+      }
+
+      input.addEventListener("input", () => { active = 0; render(); });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, items.length - 1); render(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
+        else if (e.key === "Enter") { e.preventDefault(); run(active); }
+      });
+      list.addEventListener("click", (e) => {
+        const li = e.target.closest("li[data-i]");
+        if (li) run(Number(li.dataset.i));
+      });
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+      openPalette = () => {
+        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        input.value = "";
+        active = 0;
+        render();
+        dlg.showModal();
+        input.focus();
+      };
+    }
+
+    /* Typing test (Alt+J): type the sentence, get WPM and accuracy */
+    function initTypingTest() {
+      const dlg = $("typing");
+      const text = $("tt-text");
+      const input = $("tt-input");
+      const result = $("tt-result");
+      let target = "";
+      let start = 0;
+      let done = false;
+
+      function paint() {
+        const typed = input.value;
+        const spans = text.children;
+        for (let i = 0; i < spans.length; i++) {
+          spans[i].className = i < typed.length
+            ? (typed[i] === target[i] ? "ok" : "bad")
+            : (i === typed.length ? "cur" : "");
+        }
+      }
+
+      function reset() {
+        target = TT_TEXTS[Math.floor(Math.random() * TT_TEXTS.length)];
+        text.innerHTML = [...target].map((c) => `<span>${esc(c)}</span>`).join("");
+        input.value = "";
+        input.disabled = false;
+        start = 0;
+        done = false;
+        result.textContent = "Type the sentence above. The timer starts on your first key.";
+        paint();
+      }
+
+      input.addEventListener("paste", (e) => e.preventDefault());
+      input.addEventListener("input", () => {
+        if (done) return;
+        if (!start && input.value) start = performance.now();
+        if (input.value.length > target.length) input.value = input.value.slice(0, target.length);
+        paint();
+
+        if (input.value.length === target.length) {
+          done = true;
+          input.disabled = true;
+          const minutes = Math.max((performance.now() - start) / 60000, 1 / 600);
+          let correct = 0;
+          for (let i = 0; i < target.length; i++) if (input.value[i] === target[i]) correct++;
+          const wpm = Math.round((target.length / 5) / minutes);
+          const accuracy = Math.round((correct / target.length) * 100);
+          result.textContent = `${wpm} WPM · ${accuracy}% accuracy`;
+        }
+      });
+
+      $("tt-restart").addEventListener("click", () => { reset(); input.focus(); });
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+      openTypingTest = () => {
+        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        reset();
+        dlg.showModal();
+        input.focus();
+      };
+    }
+
+    /* Keyboard shortcuts and the sidebar shortcut buttons */
+    function initShortcuts() {
+      addEventListener("keydown", (e) => {
+        if (!e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.code === "KeyK") { e.preventDefault(); openPalette(); }
+        else if (e.code === "KeyJ") { e.preventDefault(); openTypingTest(); }
+      });
+
+      document.querySelectorAll("[data-open]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (b.dataset.open === "palette") openPalette();
+          else openTypingTest();
+        });
+      });
+    }
+
     renderContent();
     initTheme();
     initTyping();
@@ -396,6 +695,12 @@
     initActiveLink();
     initStagger();
     initCardEffects();
+    initMenu();
+    initClock();
+    initCopyEmail();
+    initPalette();
+    initTypingTest();
+    initShortcuts();
   </script>
 
 </body>

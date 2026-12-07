@@ -309,25 +309,15 @@
       fadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 500);
     }
 
-    /* Circular reveal from the clicked element, with the fade as fallback */
-    function changeTheme(theme, origin) {
+    /* Formal theme change: a calm cross-fade of the whole page (timing lives in style.css).
+       Browsers without View Transitions fall back to the plain color fade above. */
+    function changeTheme(theme) {
       if (switching || theme === currentTheme()) return;
       if (!document.startViewTransition || reducedMotion.matches) return fadeTheme(theme);
-
-      const box = origin.getBoundingClientRect();
-      const x = box.left + box.width / 2;
-      const y = box.top + box.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
       switching = true;
       root.classList.add("theme-reveal");
       const transition = document.startViewTransition(() => applyTheme(theme));
-      transition.ready.then(() => {
-        root.animate(
-          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: 650, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
-        );
-      }).catch(() => {});
       transition.finished.finally(() => {
         root.classList.remove("theme-reveal");
         switching = false;

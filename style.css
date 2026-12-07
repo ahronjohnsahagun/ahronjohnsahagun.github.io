@@ -1,3 +1,4 @@
+/* ============ Theme variables ============ */
 :root {
   --bg: #000000;
   --fg: #ffffff;
@@ -86,6 +87,7 @@ kbd {
   border-radius: 5px;
 }
 
+/* ============ Progress bar ============ */
 .progress {
   position: fixed;
   top: 0;
@@ -832,6 +834,109 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); 
   from { opacity: 0; transform: translateY(-12px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
+
+/* ============ Assembly intro: cursors build the page ============ */
+/* Page stays hidden for a moment while the script tags the pieces, so nothing flashes */
+.asm:not(.asm-ready) .sidebar,
+.asm:not(.asm-ready) .content,
+.asm:not(.asm-ready) .topbar { visibility: hidden; }
+
+/* Unbuilt pieces wait invisibly until a cursor reaches them */
+.asm-h { opacity: 0 !important; }
+
+/* In this mode the cursors do the entrance, so the older entrance animations stay off */
+.asm .hero-in,
+.asm .pill,
+.asm .portrait-wrap,
+.asm .portrait-wrap img,
+.asm .portrait-wrap .tag,
+.asm .sidebar > *,
+.asm .strip.reveal.visible > div,
+.asm .reveal.visible .skills li,
+.asm .reveal.visible .card { animation: none; }
+.asm .reveal { opacity: 1; transform: none; transition: none; }
+
+.asm-layer { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; }
+.asm-cur,
+.asm-box { --c: #fff; --c2: #000; }
+.asm-cur.is-black,
+.asm-box.is-black { --c: #000; --c2: #fff; }
+
+.asm-cur { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+.asm-ptr { position: absolute; left: 0; top: 0; }
+.asm-ptr svg {
+  position: absolute;
+  left: -5.5px;
+  top: -3px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.asm-ptr svg path { fill: var(--c); stroke: var(--c2); stroke-width: 1.5; stroke-linejoin: round; }
+.asm-dot {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--c2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.asm-rip {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c);
+  box-shadow: 0 0 0 1px var(--c2);
+  opacity: 0;
+}
+.asm-lab {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  padding: 2px 8px;
+  font: 500 0.66rem/1.5 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--c2);
+  background: var(--c);
+  border: 1px solid var(--c2);
+  border-radius: 999px;
+}
+
+/* Selection box that frames a piece while it is being built */
+.asm-box { position: absolute; left: 0; top: 0; opacity: 0; border: 1px solid var(--c); box-shadow: 0 0 0 1px var(--c2); }
+.asm-box i { position: absolute; width: 7px; height: 7px; background: var(--c); border: 1px solid var(--c2); }
+.asm-box i:nth-child(1) { left: -4px; top: -4px; }
+.asm-box i:nth-child(2) { right: -4px; top: -4px; }
+.asm-box i:nth-child(3) { left: -4px; bottom: -4px; }
+.asm-box i:nth-child(4) { right: -4px; bottom: -4px; }
+
+.asm-skip {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 210;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  font: 0.78rem var(--mono);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  animation: fadeUp 0.6s var(--ease-out) 0.4s backwards;
+  transition: border-color 0.2s;
+}
+.asm-skip:hover { border-color: var(--accent); }
 
 /* ============ Reduced motion ============ */
 @media (prefers-reduced-motion: reduce) {

@@ -98,7 +98,6 @@ kbd {
   z-index: 100;
 }
 
-/* ============ Layout: sidebar + content ============ */
 .content { margin-left: var(--side); min-width: 0; }
 
 .sidebar {

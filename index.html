@@ -14,6 +14,8 @@
       var t = (s === "light" || s === "dark") ? s :
         (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.theme = t;
+      // Assembly intro runs on every load unless the visitor prefers reduced motion
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("asm");
     } catch (e) {}
   </script>
 
@@ -51,7 +53,7 @@
   <div class="scrim" id="scrim"></div>
 
   <aside class="sidebar" id="sidebar" aria-label="Site navigation">
-    <div>
+    <div class="s-head">
       <a href="#" class="s-name" id="s-name"></a>
       <p class="s-tag" id="s-tag"></p>
     </div>
@@ -411,18 +413,27 @@
     function initTyping() {
       const el = $("typed");
       const text = CONFIG.headline;
-
-      if (reducedMotion.matches) {
-        el.textContent = text;
-        return;
-      }
-
+      let timer;
+      let started = false;
       let i = 0;
       const tick = () => {
         el.textContent = text.slice(0, ++i);
-        if (i < text.length) setTimeout(tick, 80 + Math.random() * 70);
+        if (i < text.length) timer = setTimeout(tick, 80 + Math.random() * 70);
       };
-      setTimeout(tick, 600);
+      return {
+        start(delay) {
+          if (started) return;
+          started = true;
+          if (reducedMotion.matches) { el.textContent = text; return; }
+          timer = setTimeout(tick, delay);
+        },
+        finishNow() {
+          started = true;
+          clearTimeout(timer);
+          i = text.length;
+          el.textContent = text;
+        }
+      };
     }
 
     /* Portrait: falls back to initials if the image fails to load */
@@ -676,9 +687,258 @@
       });
     }
 
+    /* Assembly intro: black and white cursors build the page piece by piece.
+       Plays on every load (Esc or the Skip button ends it), then keeps assembling each
+       part as it scrolls into view. Phones and tablets get round tap-dots instead of arrows. */
+    function initAssemble(typing) {
+      const html = document.documentElement;
+      if (!html.classList.contains("asm")) { typing.start(600); return; }
+
+      const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
+      const COUNT = touch ? 3 : 4;
+      const LABELS = ["nav", "type", "media", "layout"];
+      const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+      const FX = {
+        up:   [{ opacity: 0, transform: "translateY(26px)" }, { opacity: 1, transform: "none" }],
+        left: [{ opacity: 0, transform: "translateX(-28px)" }, { opacity: 1, transform: "none" }],
+        pop:  [{ opacity: 0, transform: "scale(0.86)" }, { opacity: 1, transform: "none" }]
+      };
+      FX.type = FX.up;
+      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      /* What each part of the page does when a cursor reaches it: [selector, effect, children, child effect] */
+      const TAGS = [
+        [".topbar .brand", "up"], [".menu-btn", "pop"],
+        [".s-head", "left"], [".status", "left"],
+        [".s-nav", "left", "a"], [".s-links", "left", "a"],
+        [".s-shortcuts", "left"], [".s-info", "left"], [".s-bottom", "left"],
+        [".greeting", "up"], ["#headline", "type"], [".intro p", "up"], [".social", "up"],
+        [".hero .actions", "up", ".btn", "pop"],
+        ["#portrait-wrap", "wipe"], ["#tag", "left"],
+        [".strip", "up", "div"],
+        ["#about .sec-head", "up"], ["#about h2", "up"], [".about-text", "up"], [".skills li", "up"],
+        ["#projects .sec-head", "up"], ["#projects h2", "up"], [".card", "pop"],
+        ["#contact .contact", "up"], ["footer", "up"]
+      ];
+      TAGS.forEach(([sel, fx, kids, kidfx]) => document.querySelectorAll(sel).forEach((el) => {
+        el.dataset.a = fx;
+        if (kids) el.dataset.kids = kids;
+        if (kidfx) el.dataset.kidfx = kidfx;
+        el.classList.add("asm-h");
+      }));
+
+      /* Opening choreography: one list of jobs per cursor */
+      const sel = (s) => [...document.querySelectorAll(s)];
+      const PLAN = [
+        [".topbar .brand", ".menu-btn", ".s-head", ".status", ".s-nav", ".s-links"],
+        [".greeting", "#headline", ".intro p:nth-of-type(1)", ".intro p:nth-of-type(2)"],
+        ["#portrait-wrap", "#tag", ".social", ".hero .actions"],
+        [".s-shortcuts", ".s-info", ".s-bottom"]
+      ].map((list) => list.flatMap(sel));
+      if (touch) PLAN[0].push(...PLAN.pop());
+      const introSet = new Set(PLAN.flat());
+
+      /* Overlay with the cursors and their selection boxes */
+      const layer = document.createElement("div");
+      layer.className = "asm-layer";
+      layer.setAttribute("aria-hidden", "true");
+      const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5.5 3v16.5l4.2-3.9 2.7 5.9 2.6-1.2-2.6-5.8H18z"/></svg>';
+      const cursors = Array.from({ length: COUNT }, (_, i) => {
+        const tone = i % 2 ? "is-black" : "is-white";
+        const el = document.createElement("div");
+        el.className = "asm-cur " + tone;
+        el.innerHTML = '<span class="asm-rip"></span><span class="asm-ptr">' +
+          (touch ? '<i class="asm-dot"></i>' : ARROW) + "</span>" +
+          (touch ? "" : `<span class="asm-lab">${LABELS[i]}</span>`);
+        const box = document.createElement("div");
+        box.className = "asm-box " + tone;
+        box.innerHTML = "<i></i><i></i><i></i><i></i>";
+        layer.append(box, el);
+        return { i, el, box, ptr: el.querySelector(".asm-ptr"), rip: el.querySelector(".asm-rip"), x: 0, y: 0, bend: i % 2 ? -1 : 1 };
+      });
+      document.body.append(layer);
+
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "asm-skip";
+      skip.innerHTML = touch ? "Skip" : "Skip intro <kbd>Esc</kbd>";
+      document.body.append(skip);
+
+      let dead = false;
+      let introDone = false;
+      let workers = 0;
+      const queue = [];
+
+      const edge = (i) => [
+        [-50, innerHeight * 0.28], [innerWidth + 50, innerHeight * 0.2],
+        [innerWidth * 0.4, innerHeight + 50], [innerWidth * 0.72, -50]
+      ][i];
+      const place = (c, x, y) => { c.x = x; c.y = y; c.el.style.transform = `translate(${x}px, ${y}px)`; };
+
+      function summon(n) {
+        cursors.forEach((c) => {
+          c.el.getAnimations().forEach((a) => a.cancel());
+          if (c.i < n) { place(c, ...edge(c.i)); c.el.style.display = "block"; }
+          else c.el.style.display = "none";
+        });
+      }
+
+      /* Smooth curved flight to a point */
+      async function moveTo(c, x, y, tempo) {
+        const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
+        if (d < 2) return;
+        const dur = clamp(420 + d * 0.5, 520, 1100) * tempo;
+        const bend = Math.min(90, d * 0.2) * c.bend;
+        const mx = (c.x + x) / 2 - (dy / d) * bend, my = (c.y + y) / 2 + (dx / d) * bend;
+        const frames = [];
+        for (let k = 0; k <= 8; k++) {
+          const t = k / 8, u = 1 - t;
+          frames.push({ transform: `translate(${u * u * c.x + 2 * u * t * mx + t * t * x}px, ${u * u * c.y + 2 * u * t * my + t * t * y}px)` });
+        }
+        const a = c.el.animate(frames, { duration: dur, easing: "cubic-bezier(0.45, 0, 0.2, 1)", fill: "forwards" });
+        await a.finished.catch(() => {});
+        if (dead) return;
+        place(c, x, y);
+        a.cancel();
+      }
+
+      async function click(c) {
+        c.ptr.animate([{ transform: "scale(1)" }, { transform: "scale(0.78)" }, { transform: "scale(1)" }], { duration: 220, easing: "ease-in-out" });
+        c.rip.animate([{ opacity: 0.9, transform: "scale(0.3)" }, { opacity: 0, transform: "scale(1.7)" }], { duration: 480, easing: "ease-out" });
+        await sleep(150);
+      }
+
+      function showBox(c, el) {
+        const r = el.getBoundingClientRect(), p = 4;
+        c.box.style.cssText = `left:${r.left - p}px;top:${r.top - p}px;width:${r.width + p * 2}px;height:${r.height + p * 2}px`;
+        c.box.getAnimations().forEach((a) => a.cancel());
+        c.box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, fill: "forwards" });
+      }
+      const hideBox = (c) => c.box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+
+      /* The piece appears: slides, fades or pops into place */
+      function reveal(el, instant) {
+        const fx = el.dataset.a || "up";
+        if (el.matches(".sec-head")) { const s = el.closest(".reveal"); if (s) s.classList.add("visible"); }
+        if (fx === "type") typing.start(instant ? 0 : 260);
+        if (!instant) {
+          const o = { duration: 650, easing: EASE, fill: "backwards" };
+          if (fx === "wipe") {
+            el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { ...o, duration: 1000, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
+            const img = el.querySelector("img");
+            if (img) img.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { ...o, duration: 1500 });
+          } else el.animate(FX[fx] || FX.up, o);
+          if (el.dataset.kids) {
+            const kfx = FX[el.dataset.kidfx] || FX[fx] || FX.up;
+            el.querySelectorAll(el.dataset.kids).forEach((k, i) => k.animate(kfx, { duration: 550, delay: 180 + i * 90, easing: EASE, fill: "backwards" }));
+          }
+          el.querySelectorAll(".pill").forEach((p, i) => p.animate(FX.pop, { duration: 520, delay: 280 + i * 110, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }));
+        }
+        el.classList.remove("asm-h");
+      }
+
+      const onScreen = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 8 && r.top < innerHeight - 8 && r.right > 8 && r.left < innerWidth - 8;
+      };
+
+      /* One job: fly to the piece, select it, click, build it. Off-screen pieces just appear. */
+      async function handle(c, el, tempo) {
+        if (dead) return;
+        if (!onScreen(el)) { reveal(el, true); return; }
+        const r = el.getBoundingClientRect();
+        const fx = [0.3, 0.55, 0.4, 0.65][c.i], fy = [0.45, 0.6, 0.5, 0.4][c.i];
+        await moveTo(c, clamp(r.left + Math.min(r.width * fx, 240), 14, innerWidth - 30), clamp(r.top + Math.min(r.height * fy, 110), 14, innerHeight - 30), tempo);
+        if (dead) return;
+        showBox(c, el);
+        await click(c);
+        if (dead) return;
+        reveal(el);
+        await sleep(300 * tempo);
+        hideBox(c);
+      }
+
+      /* After the intro, cursors share a queue of parts that scroll into view */
+      async function work(c) {
+        let idleSince = 0;
+        while (!dead) {
+          const el = queue.shift();
+          if (el) { idleSince = 0; await handle(c, el, 0.75); continue; }
+          if (!idleSince) idleSince = performance.now();
+          if (performance.now() - idleSince > 900) break;
+          await sleep(120);
+        }
+      }
+
+      async function park() {
+        await Promise.all(cursors.map(async (c) => {
+          if (c.el.style.display === "none") return;
+          await moveTo(c, ...edge(c.i), 0.8);
+          if (!dead && workers === 0) c.el.style.display = "none";
+        }));
+      }
+
+      function startWork(list) {
+        workers += list.length;
+        list.forEach((c) => work(c).catch(finish).finally(() => { if (--workers === 0 && !dead) park(); }));
+      }
+
+      const byPosition = (a, b) => {
+        const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
+        return (Math.round(A.top / 20) - Math.round(B.top / 20)) || (A.left - B.left);
+      };
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); } });
+        if (!queue.length || dead || !introDone) return;
+        queue.sort(byPosition);
+        if (workers === 0) {
+          const n = Math.min(COUNT, Math.max(1, Math.ceil(queue.length / 2)));
+          summon(n);
+          startWork(cursors.slice(0, n));
+        }
+      }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+
+      /* Ends everything at once: shows the whole page and removes the cursors */
+      function finish() {
+        if (dead) return;
+        dead = true;
+        io.disconnect();
+        removeEventListener("keydown", onKey);
+        document.querySelectorAll(".asm-h").forEach((el) => el.classList.remove("asm-h"));
+        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
+        typing.finishNow();
+        layer.remove();
+        skip.remove();
+      }
+      const onKey = (e) => { if (e.key === "Escape") finish(); };
+      addEventListener("keydown", onKey);
+      skip.addEventListener("click", finish);
+
+      html.classList.add("asm-ready");
+      setTimeout(() => { if (!introDone) finish(); }, 20000); // safety net
+
+      (async () => {
+        try {
+          await Promise.race([document.fonts ? document.fonts.ready : null, sleep(900)]);
+          if (dead) return;
+          summon(COUNT);
+          await Promise.all(PLAN.map(async (list, i) => {
+            await sleep(i * 260);
+            for (const el of list) { if (dead) return; await handle(cursors[i], el, 1); }
+          }));
+          if (dead) return;
+          introDone = true;
+          skip.remove();
+          document.querySelectorAll(".asm-h").forEach((el) => { if (!introSet.has(el)) io.observe(el); });
+          startWork(cursors);
+        } catch (e) { finish(); }
+      })();
+    }
+
     renderContent();
     initTheme();
-    initTyping();
+    const typing = initTyping();
     initPortrait();
     initReveal();
     initProgress();
@@ -691,6 +951,7 @@
     initPalette();
     initTypingTest();
     initShortcuts();
+    initAssemble(typing);
   </script>
 
 </body>

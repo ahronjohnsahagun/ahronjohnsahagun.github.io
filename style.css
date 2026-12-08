@@ -862,7 +862,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); 
 .asm-cur.is-black,
 .asm-box.is-black { --c: #000; --c2: #fff; }
 
+.asm-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
 .asm-cur { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+.asm-tilt { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .asm-ptr { position: absolute; left: 0; top: 0; }
 .asm-ptr svg {
   position: absolute;
@@ -909,13 +911,42 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); 
   border-radius: 999px;
 }
 
-/* Selection box that frames a piece while it is being built */
+/* Selection box: drag-selects a piece while it is being built, with corner handles, a scan line and its size */
 .asm-box { position: absolute; left: 0; top: 0; opacity: 0; border: 1px solid var(--c); box-shadow: 0 0 0 1px var(--c2); }
 .asm-box i { position: absolute; width: 7px; height: 7px; background: var(--c); border: 1px solid var(--c2); }
 .asm-box i:nth-child(1) { left: -4px; top: -4px; }
 .asm-box i:nth-child(2) { right: -4px; top: -4px; }
 .asm-box i:nth-child(3) { left: -4px; bottom: -4px; }
 .asm-box i:nth-child(4) { right: -4px; bottom: -4px; }
+.asm-box b { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--c); box-shadow: 0 0 0 1px var(--c2); opacity: 0; }
+.asm-box em {
+  position: absolute;
+  right: -1px;
+  top: 100%;
+  margin-top: 8px;
+  padding: 1px 7px;
+  font: normal 500 0.6rem/1.6 var(--mono);
+  white-space: nowrap;
+  color: var(--c2);
+  background: var(--c);
+  border: 1px solid var(--c2);
+}
+
+/* Loading screen: two panels that part like a curtain once the cursors click */
+.asm-load { position: fixed; inset: 0; z-index: 190; font-family: var(--mono); color: var(--fg); }
+.asm-lp { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--bg); will-change: transform; }
+.asm-lp.t { top: 0; }
+.asm-lp.b { bottom: 0; }
+.asm-lc { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; }
+.asm-mark { font: 700 clamp(3rem, 10vw, 5.2rem) / 1 var(--font); letter-spacing: -0.04em; }
+.asm-caret { display: inline-block; width: 0.07em; height: 0.78em; margin-left: 6px; background: var(--fg); animation: blink 0.9s steps(1) infinite; }
+.asm-bar { width: min(240px, 60vw); height: 1px; background: var(--border); overflow: hidden; }
+.asm-bar i { display: block; height: 100%; background: var(--fg); transform: scaleX(0); transform-origin: left; }
+.asm-meta { display: flex; justify-content: space-between; width: min(240px, 60vw); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.asm-meta b { font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.asm-corner { position: absolute; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.asm-corner.tl { left: 24px; top: 22px; }
+.asm-corner.br { right: 24px; bottom: 22px; }
 
 .asm-skip {
   position: fixed;

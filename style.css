@@ -1,3 +1,4 @@
+/* ============ Theme variables ============ */
 :root {
   --bg: #000000;
   --fg: #ffffff;
@@ -6,7 +7,7 @@
   --card: rgba(255, 255, 255, 0.03);
   --card-hover: rgba(255, 255, 255, 0.07);
   --pill: rgba(255, 255, 255, 0.08);
-  --accent: #8ca0c8;               
+  --accent: #8ca0c8;                 /* the portrait's blue-gray: focus, hover, active */
   --frame: rgba(140, 160, 200, 0.45);
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -30,6 +31,7 @@
   color-scheme: light;
 }
 
+/* ============ Base ============ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
@@ -40,7 +42,7 @@ body {
   font-family: var(--font);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;              
+  overflow-x: clip;               /* keeps drifting glows from causing sideways scroll */
 }
 
 a { color: inherit; text-decoration: none; }
@@ -85,6 +87,7 @@ kbd {
   border-radius: 5px;
 }
 
+/* ============ Progress bar ============ */
 .progress {
   position: fixed;
   top: 0;
@@ -97,6 +100,7 @@ kbd {
   z-index: 100;
 }
 
+/* ============ Layout: sidebar + content ============ */
 .content { margin-left: var(--side); min-width: 0; }
 
 .sidebar {
@@ -286,6 +290,7 @@ kbd {
 .menu-btn:hover { background: var(--card-hover); border-color: var(--accent); }
 .menu-btn:active { transform: scale(0.92); }
 
+/* ============ Hero ============ */
 .hero {
   position: relative;
   isolation: isolate;
@@ -419,11 +424,13 @@ h1 {
 .btn.fill { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.fill:hover { opacity: 0.88; background: var(--fg); }
 
+/* ============ Entrance choreography (hero) ============ */
 .hero-in {
   animation: fadeUp 0.9s var(--ease-out) backwards;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
+/* ============ Portrait (photo fits the border) ============ */
 .portrait-wrap {
   position: relative;
   width: 100%;

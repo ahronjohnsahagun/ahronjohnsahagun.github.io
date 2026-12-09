@@ -198,6 +198,28 @@
     </div>
   </dialog>
 
+  <!-- Project preview -->
+  <dialog id="project-dlg" class="pdlg" aria-label="Project preview">
+    <div class="pd-top">
+      <span class="label" id="pd-count"></span>
+      <div class="pd-nav">
+        <button type="button" id="pd-prev" aria-label="Previous project">←</button>
+        <button type="button" id="pd-next" aria-label="Next project">→</button>
+        <button type="button" id="pd-close" aria-label="Close preview">Esc</button>
+      </div>
+    </div>
+    <div class="pd-body">
+      <div class="stage" id="pd-stage"></div>
+      <div class="pd-info">
+        <h3 id="pd-title"></h3>
+        <p id="pd-desc"></p>
+        <div class="meta" id="pd-tags"></div>
+        <p class="pd-note" id="pd-note"></p>
+        <a class="btn fill" id="pd-link" href="#" target="_blank" rel="noopener" hidden>View project ↗</a>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     /* Configuration: edit details here */
     const CONFIG = {
@@ -397,16 +419,7 @@
       $("strip").innerHTML = CONFIG.info
         .map(([k, v]) => `<div><span class="label">${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
 
-      $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
-        const inner = `
-          <span class="idx">${pad(i)}</span>
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.desc)}</p>
-          <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
-        return p.link
-          ? `<a class="card" id="project-${i}" href="${esc(p.link)}" target="_blank" rel="noopener">${inner}</a>`
-          : `<div class="card" id="project-${i}">${inner}</div>`;
-      }).join("");
+      renderProjects();
     }
 
     /* Typing effect for the hero name (starts just after the page fades in) */
@@ -687,6 +700,192 @@
       });
     }
 
+    /* Project showcase: device mockups with illustrative interface concepts (built from HTML/CSS,
+       no images). LOOK picks the device and scene for each project, in the same order as CONFIG.projects. */
+    const LOOK = [
+      ["laptop", "airline"], ["window", "ranking"], ["monitor", "library"], ["phone", "bank"], ["laptop", "inventory"],
+      ["monitor", "payroll"], ["laptop", "hotel"], ["window", "enroll"], ["monitor", "pos"], ["phone", "tasks"]
+    ];
+    const DEVICE_NAME = { laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
+
+    const sk = (w, c = "") => `<i class="u-b ${c}" style="width:${w}%"></i>`;
+    const ch = (t, c = "") => `<span class="u-chip ${c}">${t}</span>`;
+    const side = (active) => `<div class="u-side">${[0, 1, 2, 3, 4].map((i) =>
+      `<div class="u-nav${i === active ? " on" : ""}"><i></i>${sk(60 + (i % 3) * 12)}</div>`).join("")}</div>`;
+    const stat = '<div class="u-stat"><span>9:41</span><span class="u-m">●●●</span></div>';
+
+    const SCENES = {
+      airline() {
+        let seats = "";
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
+          if (c === 3) { seats += "<u></u>"; continue; }
+          const taken = (r * 5 + c * 3) % 7 === 0 || (r + c) % 9 === 4;
+          seats += `<i class="${r === 2 && c === 2 ? "on" : taken ? "x" : ""}"></i>`;
+        }
+        const flights = [["06:10", "07:35", "2,450"], ["09:40", "11:05", "2,980"]].map((f, i) =>
+          `<div class="u-pn u-row${i === 1 ? " sel" : ""}"><div class="u-f1"><b>${f[0]}</b> <span class="u-m">→</span> <b>${f[1]}</b>
+            <div class="u-m u-xs">Direct · 1h 25m</div></div>${ch("Economy")}<b>₱${f[2]}</b></div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Flight booking</b><span class="u-sp"></span>${ch("Search", "ac")}${ch("Passengers")}${ch("Seats")}${ch("Reservations")}</div>
+          <div class="u-body u-row u-top0">
+            <div class="u-col u-f1">
+              <div class="u-pn u-row"><div class="u-inp u-f1"><span class="u-m u-xs">From</span><b>MNL</b></div><span class="u-m">→</span>
+                <div class="u-inp u-f1"><span class="u-m u-xs">To</span><b>CEB</b></div>
+                <div class="u-inp u-f1"><span class="u-m u-xs">Date</span><b>12 Jan</b></div><span class="u-btn">Search</span></div>
+              ${flights}
+            </div>
+            <div class="u-col u-w36">
+              <div class="u-pn u-col"><div class="u-row u-sp"><b>Select seat</b>${ch("3C", "ac")}</div><div class="u-seats">${seats}</div></div>
+              <div class="u-pn u-col"><div class="u-row u-sp"><span class="u-m">Passenger 1</span>${sk(30)}</div><span class="u-btn u-full">Confirm reservation</span></div>
+            </div>
+          </div>`;
+      },
+      ranking() {
+        const rows = [98.2, 96.7, 95.1, 93.8, 92.4, 90.9].map((g, i) =>
+          `<div class="u-tr" style="--cols:2.6em 1fr 2.8em 30%"><b class="u-m">${i + 1}</b>${sk(50 + (i * 11) % 30)}<b>${g}</b><div class="u-track"><i style="width:${g}%"></i></div></div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Student rankings</b><span class="u-sp"></span><span class="u-btn o">Import CSV</span><span class="u-btn">Sort</span></div>
+          <div class="u-body u-col"><div class="u-tr u-m u-xs" style="--cols:2.6em 1fr 2.8em 30%"><span>Rank</span><span>Student</span><span>Grade</span><span></span></div>${rows}</div>`;
+      },
+      library() {
+        const rows = [["ok", "Available"], ["wn", "Borrowed"], ["ok", "Available"], ["ok", "Available"], ["wn", "Borrowed"], ["ok", "Available"]].map((s, i) =>
+          `<div class="u-tr" style="--cols:1fr 24% 20%">${sk(70 - (i % 3) * 10)}${sk(55)}${ch(s[1], s[0])}</div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Library</b><span class="u-sp"></span><div class="u-inp u-w30"><span class="u-m u-xs">Search books</span></div><span class="u-btn">Add book</span></div>
+          <div class="u-body u-row u-top0">${side(0)}<div class="u-col u-f1"><div class="u-row">${ch("All", "ac")}${ch("Borrowed")}${ch("Returned")}</div>${rows}</div></div>`;
+      },
+      bank() {
+        const tx = [["+", "ok", "Deposit"], ["−", "wn", "Withdrawal"], ["+", "ok", "Deposit"], ["−", "wn", "Withdrawal"]].map((t, i) =>
+          `<div class="u-row"><i class="u-ic ${t[1]}">${t[0]}</i><div class="u-f1"><b>${t[2]}</b><div class="u-m u-xs">Transaction record</div></div><b class="u-m">${[500, 120, 1000, 250][i]}</b></div>`).join("");
+        return `${stat}<div class="u-body u-col">
+          <span class="u-m u-xs">Account balance</span>
+          <div class="u-pn u-col u-hero"><span class="u-big">₱ 12,480.00</span><span class="u-m u-xs">Savings account</span></div>
+          <div class="u-row"><span class="u-btn u-f1 u-c">Deposit</span><span class="u-btn o u-f1 u-c">Withdraw</span></div>
+          <b>Transactions</b>${tx}</div>`;
+      },
+      inventory() {
+        const bars = [60, 85, 40, 70, 30, 90, 55, 45].map((h) => `<i style="--h:${h}%"></i>`).join("");
+        const rows = [["ok", "In stock"], ["wn", "Low"], ["ok", "In stock"]].map((s, i) =>
+          `<div class="u-tr" style="--cols:1fr 18% 22%">${sk(65 - i * 8)}${sk(40)}${ch(s[1], s[0])}</div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Inventory</b><span class="u-sp"></span>${ch("Reports", "ac")}${ch("Products")}</div>
+          <div class="u-body u-row u-top0">${side(1)}<div class="u-col u-f1">
+            <div class="u-row">${["Products", "Low stock", "Updated"].map((l) => `<div class="u-pn u-f1 u-col"><span class="u-m u-xs">${l}</span>${sk(50)}</div>`).join("")}</div>
+            <div class="u-pn u-col"><span class="u-m u-xs">Stock levels</span><div class="u-bars">${bars}</div></div>${rows}</div></div>`;
+      },
+      payroll() {
+        const people = [0, 1, 2, 3, 4].map((i) => `<div class="u-pn u-row${i === 1 ? " sel" : ""}"><i class="u-av"></i><div class="u-f1 u-col">${sk(70)}${sk(40)}</div></div>`).join("");
+        const line = (l, w) => `<div class="u-row u-sp"><span class="u-m">${l}</span>${sk(w)}</div>`;
+        return `<div class="u-top"><i class="u-lg"></i><b>Payroll</b><span class="u-sp"></span><div class="u-inp u-w30"><span class="u-m u-xs">Search employee</span></div><span class="u-btn">Add</span></div>
+          <div class="u-body u-row u-top0"><div class="u-col u-w36">${people}</div>
+            <div class="u-pn u-col u-f1"><div class="u-row"><i class="u-av big"></i><div class="u-f1 u-col">${sk(55)}${sk(35)}</div>${ch("Payslip", "ac")}</div>
+              ${line("Basic salary", 30)}${line("Allowances", 22)}${line("Deductions", 26)}<div class="u-rule"></div>
+              <div class="u-row u-sp"><b>Net pay</b><b class="u-big">₱ ——</b></div></div></div>`;
+      },
+      hotel() {
+        const st = ["ok", "x", "ok", "ok", "x", "ok", "ok", "ok", "x", "ok", "x", "ok"];
+        const rooms = st.map((s, i) => `<div class="u-room ${s}"><b>${101 + i}</b><span class="u-xs">${s === "x" ? "Occupied" : "Available"}</span></div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Hotel reservations</b><span class="u-sp"></span>${ch("Rooms", "ac")}${ch("Guests")}${ch("Records")}</div>
+          <div class="u-body u-row u-top0"><div class="u-col u-f1"><span class="u-m u-xs">Room availability</span><div class="u-rooms">${rooms}</div></div>
+            <div class="u-pn u-col u-w36"><b>Guest details</b><div class="u-inp">${sk(70)}</div><div class="u-inp">${sk(50)}</div>
+              <div class="u-row"><div class="u-inp u-f1"><span class="u-m u-xs">Check-in</span></div><div class="u-inp u-f1"><span class="u-m u-xs">Check-out</span></div></div>
+              <span class="u-btn u-full">Reserve room</span></div></div>`;
+      },
+      enroll() {
+        const subj = [1, 1, 0, 1, 0].map((on, i) => `<div class="u-row"><i class="u-ck${on ? " on" : ""}"></i>${sk(55 - (i % 3) * 8)}<span class="u-m u-xs">3 units</span></div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Enrollment</b><span class="u-sp"></span>${ch("Registration", "ac")}${ch("Subjects")}</div>
+          <div class="u-body u-col"><div class="u-pn u-row"><i class="u-av big"></i><div class="u-f1 u-col">${sk(50)}${sk(32)}</div>${ch("Registered", "ok")}</div>
+            <b>Select subjects</b>${subj}<span class="u-btn u-full">Enroll</span></div>`;
+      },
+      pos() {
+        const items = [0, 1, 2, 3, 4, 5].map((i) => `<div class="u-pn u-col u-tile"><i class="u-img"></i>${sk(70)}<b class="u-m u-xs">₱ ${[45, 80, 120, 65, 95, 30][i]}</b></div>`).join("");
+        const lines = [0, 1, 2].map((i) => `<div class="u-row u-sp">${sk(48)}<b class="u-m">${["x2", "x1", "x3"][i]}</b></div>`).join("");
+        return `<div class="u-top"><i class="u-lg"></i><b>Point of sale</b><span class="u-sp"></span>${ch("Products", "ac")}${ch("Sales")}</div>
+          <div class="u-body u-row u-top0"><div class="u-f1 u-tiles">${items}</div>
+            <div class="u-pn u-col u-w36"><b>Cart</b>${lines}<div class="u-rule"></div><div class="u-row u-sp"><span class="u-m">Total</span><b class="u-big">₱ ——</b></div><span class="u-btn u-full">Checkout</span></div></div>`;
+      },
+      tasks() {
+        const t = [["High", "wn", 0], ["Medium", "ac", 0], ["Low", "", 0], ["Medium", "ac", 1]].map((x, i) =>
+          `<div class="u-pn u-row"><i class="u-ck${x[2] ? " on" : ""}"></i><div class="u-f1 u-col">${sk(72 - i * 8, x[2] ? "done" : "")}<span class="u-m u-xs">Due ${["today", "tomorrow", "Fri", "done"][i]}</span></div>${ch(x[0], x[1])}</div>`).join("");
+        return `${stat}<div class="u-body u-col"><b class="u-big">Tasks</b><div class="u-row">${ch("All", "ac")}${ch("Today")}${ch("Done")}</div>${t}<span class="u-btn u-full">+ New task</span></div>`;
+      }
+    };
+
+    function deviceHTML(type, scene, title) {
+      const scr = `<div class="d-screen"><div class="scr"><div class="sc${type === "phone" ? " ph" : ""}">${SCENES[scene]()}</div></div></div>`;
+      if (type === "laptop") return `<div class="device d-laptop"><div class="d-lid">${scr}</div><div class="d-base"></div></div>`;
+      if (type === "monitor") return `<div class="device d-monitor"><div class="d-lid">${scr}</div><div class="d-neck"></div><div class="d-foot"></div></div>`;
+      if (type === "window") return `<div class="device d-window"><div class="d-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div>${scr}</div>`;
+      return `<div class="device d-phone">${scr}<i class="d-isl"></i></div>`;
+    }
+
+    function renderProjects() {
+      $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
+        const [dev, scene] = LOOK[i];
+        const feat = i === 0;
+        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(p.name)}: open preview">
+          <div class="stage"><div class="float">${deviceHTML(dev, scene, p.name)}</div></div>
+          <div class="body">
+            ${feat ? '<span class="badge">Featured project</span>' : ""}
+            <span class="idx">${pad(i)}</span>
+            <h3>${esc(p.name)}</h3>
+            <p>${esc(p.desc)}</p>
+            <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+            <span class="more">View preview <b>↗</b></span>
+          </div></article>`;
+      }).join("");
+    }
+
+    /* Project previews: open a card for a larger preview, step through with the arrows or keys */
+    function initProjects() {
+      const dlg = $("project-dlg");
+      const stage = $("pd-stage");
+      const n = CONFIG.projects.length;
+      let cur = 0;
+
+      function show(i, dir) {
+        cur = (i + n) % n;
+        const p = CONFIG.projects[cur], [dev, scene] = LOOK[cur];
+        $("pd-count").textContent = `${pad(cur)} / ${String(n).padStart(2, "0")}`;
+        stage.innerHTML = `<div class="float">${deviceHTML(dev, scene, p.name)}</div>`;
+        $("pd-title").textContent = p.name;
+        $("pd-desc").textContent = p.desc;
+        $("pd-tags").innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join("");
+        $("pd-note").textContent = `Illustrative ${DEVICE_NAME[dev]} interface concept, not a screenshot.`;
+        const a = $("pd-link");
+        a.hidden = !p.link;
+        if (p.link) a.href = p.link;
+        if (dir && !reducedMotion.matches) {
+          stage.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+        }
+      }
+      const open = (i) => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); show(i, 0); dlg.showModal(); };
+
+      const grid = $("project-grid");
+      grid.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) open(Number(c.dataset.i)); });
+      grid.addEventListener("keydown", (e) => {
+        const c = e.target.closest(".card");
+        if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i)); }
+      });
+      $("pd-prev").addEventListener("click", () => show(cur - 1, -1));
+      $("pd-next").addEventListener("click", () => show(cur + 1, 1));
+      $("pd-close").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(cur - 1, -1);
+        else if (e.key === "ArrowRight") show(cur + 1, 1);
+      });
+
+      /* The device follows the pointer a little */
+      stage.addEventListener("pointermove", (e) => {
+        if (reducedMotion.matches) return;
+        const r = stage.getBoundingClientRect();
+        stage.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 12 + "deg");
+        stage.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 12 + "deg");
+      });
+      stage.addEventListener("pointerleave", () => { stage.style.setProperty("--rx", "0deg"); stage.style.setProperty("--ry", "0deg"); });
+
+      /* Idle floating only runs while a card is on screen */
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "80px" });
+      document.querySelectorAll(".card").forEach((c) => io.observe(c));
+    }
+
     /* Assembly experience: a loading screen the cursors build, then four black and white cursors
        construct the page piece by piece (drag-select, build, click). Every move runs through one
        requestAnimationFrame loop with transform-only motion plus a small trail canvas.
@@ -698,7 +897,6 @@
 
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
       const COUNT = touch ? 3 : 4;
-      const LABELS = ["nav", "type", "media", "layout"];
       const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
       const BLUR = "blur(8px)", CLEAR = "blur(0px)";
       const FX = {
@@ -777,15 +975,14 @@
         const el = document.createElement("div");
         el.className = "asm-cur " + tone;
         el.innerHTML = '<span class="asm-rip"></span><span class="asm-tilt"><span class="asm-ptr">' +
-          (touch ? '<i class="asm-dot"></i>' : ARROW) + "</span></span>" +
-          (touch ? "" : `<span class="asm-lab">${LABELS[i]}</span>`);
+          (touch ? '<i class="asm-dot"></i>' : ARROW) + "</span></span>";
         const box = document.createElement("div");
         box.className = "asm-box " + tone;
-        box.innerHTML = "<i></i><i></i><i></i><i></i><b></b><em></em>";
+        box.innerHTML = "<i></i><i></i><i></i><i></i><b></b>";
         layer.append(box, el);
         return {
           i, el, box, tilt: el.querySelector(".asm-tilt"), ptr: el.querySelector(".asm-ptr"), rip: el.querySelector(".asm-rip"),
-          scan: box.querySelector("b"), dim: box.querySelector("em"),
+          scan: box.querySelector("b"),
           fg: white ? "#fff" : "#000", bg: white ? "#000" : "#fff",
           x: 0, y: 0, vx: 0, tl: 0, tlw: 0, bend: i % 2 ? -1 : 1, tw: null, trail: [], working: false
         };
@@ -906,12 +1103,11 @@
         await sleep(110);
       }
 
-      /* Selection box: grows from the cursor like a drag-select, shows its size */
+      /* Selection box: grows from the cursor like a drag-select */
       function setBox(c, r, p) {
         const pad = 4, s = c.box.style;
         s.left = r.left - pad + "px"; s.top = r.top - pad + "px";
         s.width = r.width * p + pad * 2 + "px"; s.height = r.height * p + pad * 2 + "px";
-        c.dim.textContent = Math.round(r.width * p) + " × " + Math.round(r.height * p);
       }
       function openBox(c, r, p) {
         c.box.getAnimations().forEach((a) => a.cancel());
@@ -1133,6 +1329,7 @@
     initActiveLink();
     initStagger();
     initCardEffects();
+    initProjects();
     initMenu();
     initClock();
     initCopyEmail();

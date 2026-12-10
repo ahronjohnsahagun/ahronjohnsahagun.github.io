@@ -211,7 +211,7 @@
     </div>
   </dialog>
 
-  <!-- Project preview -->
+  <!-- Project preview (3D) -->
   <dialog id="project-dlg" class="pdlg" aria-label="Project preview">
     <div class="pd-top">
       <span class="label" id="pd-count"></span>
@@ -221,15 +221,53 @@
         <button type="button" id="pd-close" aria-label="Close preview">Esc</button>
       </div>
     </div>
-    <div class="pd-body">
-      <div class="stage" id="pd-stage"></div>
-      <div class="pd-info">
-        <h3 id="pd-title"></h3>
-        <p id="pd-desc"></p>
-        <div class="meta" id="pd-tags"></div>
-        <p class="pd-note" id="pd-note"></p>
-        <a class="btn fill" id="pd-link" href="#" target="_blank" rel="noopener" hidden>View project ↗</a>
+
+    <div class="pd3" id="pd3">
+      <div class="pd3-scene" id="pd3-scene" role="group" aria-label="3D preview. Drag to rotate.">
+        <div class="pd3-rig" id="pd3-rig">
+          <div class="pd3-glow"></div>
+          <div class="pd3-shadow"></div>
+          <div class="pd3-dev" id="pd3-dev"></div>
+
+          <div class="pd3-card c-title" style="--z:110px">
+            <span class="label" data-f="kind"></span>
+            <h3 data-f="title"></h3>
+          </div>
+          <div class="pd3-card c-desc" style="--z:60px">
+            <p data-f="desc"></p>
+          </div>
+          <div class="pd3-card c-tags" style="--z:140px">
+            <span class="label">Built with</span>
+            <div class="meta" data-f="tags"></div>
+          </div>
+          <div class="pd3-card c-cta" style="--z:90px">
+            <button class="btn fill" type="button" data-demo>▶ Try live demo</button>
+            <a class="btn" data-f="link" href="#" target="_blank" rel="noopener" hidden>View code ↗</a>
+          </div>
+        </div>
       </div>
+
+      <p class="pd3-hint" id="pd3-hint">Drag to rotate · interface preview, not a screenshot</p>
+
+      <div class="pd3-live">
+        <div class="pd3-frame">
+          <div class="pd3-bar">
+            <button class="btn" type="button" data-back>← Back to 3D</button>
+            <span class="label">Live demo · <span id="pd3-livetitle"></span></span>
+          </div>
+          <div class="pd-demo" id="pd-demo"></div>
+          <p class="pd3-note">A web version of this idea running on sample data. It is not the Java program itself.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shown on phones and tablets instead of the floating cards -->
+    <div class="pd-info">
+      <h3 data-f="title"></h3>
+      <p data-f="desc"></p>
+      <div class="meta" data-f="tags"></div>
+      <button class="btn fill" type="button" data-demo>▶ Try live demo</button>
+      <a class="btn" data-f="link" href="#" target="_blank" rel="noopener" hidden>View code ↗</a>
     </div>
   </dialog>
 
@@ -259,8 +297,7 @@
       info: [
         ["Based in", "Philippines", "i-pin"],
         ["University", "Saint Louis University", "i-cap"],
-        ["Studying", "Computer Science", "i-code"],
-        ["Focus", "Java, Software Engineering", "i-layers"]
+        ["Studying", "Computer Science", "i-code"]
       ],
 
       skills: [
@@ -281,7 +318,7 @@
 
       email: "ahron.sahagun2008@gmail.com",
 
-      /* A "link" value adds a "View project" button in the preview dialog */
+      /* A "link" value adds a "View code" button in the project preview */
       projects: [
         { name: "Airline Reservation System", desc: "A Java application concept for searching flights, managing passenger details, selecting seats, and handling reservations.", tags: ["Java", "JDBC", "Collections"], link: "" },
         { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
@@ -921,7 +958,7 @@
     function renderProjects() {
       $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
         const feat = i === 0;
-        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(p.name)}: open preview">
+        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(p.name)}: open 3D preview">
           <div class="stage" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
             ${feat ? '<span class="badge">Featured project</span>' : ""}
@@ -929,36 +966,264 @@
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="more">View preview <b>↗</b></span>
+            <span class="more">Try live demo <b>↗</b></span>
           </div></article>`;
       }).join("");
     }
 
-    /* Project previews: open a card for a larger preview, step through with the arrows or keys */
+    /* ===== Live demos: one per project, same order as CONFIG.projects ===== */
+    const money = (n) => "₱" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const dmChip = (t, c = "") => `<span class="dm-chip ${c}">${t}</span>`;
+    const inVal = (s, n, d = "") => esc(s.in && n in s.in ? s.in[n] : d);
+    const dmErr = (s) => s.err ? `<div class="dm-err">${esc(s.err)}</div>` : "";
+
+    /* Tiny runner: state, a view that returns HTML, and actions triggered by data-a buttons */
+    function app(host, s, view, acts) {
+      const draw = () => { host.innerHTML = view(s); };
+      const save = () => { s.in = {}; host.querySelectorAll("[name]").forEach((x) => { s.in[x.name] = x.value; }); };
+      host.onclick = (e) => {
+        const b = e.target.closest("[data-a]");
+        if (!b || b.disabled) return;
+        save(); s.err = ""; acts[b.dataset.a](b.dataset.v, s); draw();
+      };
+      host.onkeydown = (e) => {
+        e.stopPropagation(); // typing must not trigger the dialog's arrow-key navigation
+        const a = e.target.dataset && e.target.dataset.enter;
+        if (e.key !== "Enter" || !a) return;
+        e.preventDefault();
+        const nm = e.target.name;
+        save(); s.err = ""; acts[a](e.target.value, s); draw();
+        const el = host.querySelector(`[name="${nm}"]`); if (el) el.focus();
+      };
+      draw();
+    }
+
+    const DEMOS = [
+    /* 0 Airline */
+    (h) => {
+      const F = [["06:10", "07:35", 2450], ["09:40", "11:05", 2980], ["13:20", "14:45", 3320]];
+      const X = ["1B", "2D", "3A", "3F", "4C"];
+      app(h, { f: -1, seat: "", ref: "" }, (s) => s.ref
+        ? `<div class="dm-done"><b class="dm-big">Booking confirmed</b><span>Ref ${s.ref} · MNL → CEB · ${F[s.f][0]} · Seat ${s.seat}</span><span class="dm-m">Passenger: ${inVal(s, "n") || "Guest"} · Total ${money(F[s.f][2])}</span><button class="dm-btn" data-a="reset">New booking</button></div>`
+        : `<h4>Manila → Cebu · 12 Jan</h4>
+          ${F.map((f, i) => `<button class="dm-row${s.f === i ? " on" : ""}" data-a="flight" data-v="${i}"><b>${f[0]} → ${f[1]}</b><span class="dm-m">Direct</span><b>${money(f[2])}</b></button>`).join("")}
+          <span class="dm-m">Choose a seat</span>
+          <div class="dm-seats">${[1, 2, 3, 4].flatMap((r) => [..."ABCDEF"].map((c) => { const id = r + c; return `<button class="dm-seat${s.seat === id ? " on" : ""}" data-a="seat" data-v="${id}"${X.includes(id) ? " disabled" : ""}>${id}</button>`; })).join("")}</div>
+          <input name="n" placeholder="Passenger name" value="${inVal(s, "n")}">
+          <button class="dm-btn" data-a="book"${s.f < 0 || !s.seat ? " disabled" : ""}>Reserve</button>`,
+      { flight: (v, s) => { s.f = +v; }, seat: (v, s) => { s.seat = v; },
+        book: (v, s) => { s.ref = "AJ" + Math.floor(1000 + Math.random() * 9000); },
+        reset: (v, s) => { s.f = -1; s.seat = ""; s.ref = ""; s.in = {}; } });
+    },
+    /* 1 Student Ranking */
+    (h) => {
+      app(h, { desc: true, rows: [["Santos, Maria", 98.2], ["Reyes, Juan", 96.7], ["Cruz, Ana", 95.1], ["Garcia, Luis", 93.8]] }, (s) => {
+        const L = s.rows.map((r, i) => ({ r, i })).sort((a, b) => s.desc ? b.r[1] - a.r[1] : a.r[1] - b.r[1]);
+        const avg = s.rows.length ? (s.rows.reduce((t, r) => t + r[1], 0) / s.rows.length).toFixed(1) : "–";
+        return `<div class="dm-row"><span>${s.rows.length} students · average <b>${avg}</b></span><button class="dm-btn o sm" data-a="sort">${s.desc ? "Highest first ↓" : "Lowest first ↑"}</button></div>
+          ${L.map((x, k) => `<div class="dm-row"><b>${k + 1}</b><span style="flex:1">${esc(x.r[0])}</span><b>${x.r[1]}</b><button class="dm-btn o sm" data-a="del" data-v="${x.i}" aria-label="Remove">✕</button></div>`).join("")}
+          <div class="dm-add"><input name="n" placeholder="Student name" value="${inVal(s, "n")}" data-enter="add"><input name="g" type="number" min="0" max="100" step="0.1" placeholder="Grade" style="width:90px" value="${inVal(s, "g")}" data-enter="add"><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`;
+      }, { sort: (v, s) => { s.desc = !s.desc; }, del: (v, s) => { s.rows.splice(+v, 1); },
+        add: (v, s) => { const g = parseFloat(s.in.g), n = s.in.n.trim(); if (!n || isNaN(g) || g < 0 || g > 100) { s.err = "Enter a name and a grade from 0 to 100."; return; } s.rows.push([n, g]); s.in = {}; } });
+    },
+    /* 2 Library */
+    (h) => {
+      app(h, { f: "All", log: [], b: [["Clean Code", 0], ["Effective Java", 1], ["Data Structures in Java", 0], ["Database Systems", 0], ["Head First Java", 1]] }, (s) => `
+        <div class="dm-tabs">${["All", "Available", "Borrowed"].map((t) => `<button class="dm-btn o sm${s.f === t ? " on" : ""}" data-a="f" data-v="${t}">${t}</button>`).join("")}</div>
+        ${s.b.map((b, i) => ({ b, i })).filter((x) => s.f === "All" || (s.f === "Borrowed") === !!x.b[1]).map((x) => `<div class="dm-row"><span style="flex:1">${x.b[0]}</span>${dmChip(x.b[1] ? "Borrowed" : "Available", x.b[1] ? "wn" : "ok")}<button class="dm-btn sm" data-a="t" data-v="${x.i}">${x.b[1] ? "Return" : "Borrow"}</button></div>`).join("")}
+        <span class="dm-m">${s.log.slice(-3).reverse().join(" · ") || "No transactions yet"}</span>`,
+      { f: (v, s) => { s.f = v; }, t: (v, s) => { const b = s.b[+v]; b[1] = b[1] ? 0 : 1; s.log.push((b[1] ? "Borrowed " : "Returned ") + b[0]); } });
+    },
+    /* 3 Banking */
+    (h) => {
+      const mv = (s, d) => { const a = parseFloat(s.in.a); if (!(a > 0)) { s.err = "Enter an amount greater than zero."; return; } if (d < 0 && a > s.bal) { s.err = "Insufficient balance."; return; } s.bal += d * a; s.tx.push([d > 0 ? "Deposit" : "Withdrawal", d * a]); s.in = {}; };
+      app(h, { bal: 48250, tx: [] }, (s) => `<div class="dm-done"><span class="dm-m">Savings account · •••• 4821</span><b class="dm-big">${money(s.bal)}</b></div>
+        <div class="dm-add"><input name="a" type="number" min="0" placeholder="Amount" value="${inVal(s, "a")}" data-enter="dep"><button class="dm-btn" data-a="dep">Deposit</button><button class="dm-btn o" data-a="wd">Withdraw</button></div>${dmErr(s)}
+        ${s.tx.slice(-5).reverse().map((t) => `<div class="dm-row"><span>${t[0]}</span><b style="color:${t[1] > 0 ? "#2fb86b" : "#e5484d"}">${t[1] > 0 ? "+" : "−"}${money(Math.abs(t[1]))}</b></div>`).join("") || '<span class="dm-m">No transactions yet</span>'}`,
+      { dep: (v, s) => mv(s, 1), wd: (v, s) => mv(s, -1) });
+    },
+    /* 4 Inventory */
+    (h) => {
+      const st = (q) => q <= 0 ? ["Out of stock", "bad"] : q < 15 ? ["Low stock", "wn"] : ["In stock", "ok"];
+      app(h, { p: [["Product A", 82], ["Product B", 14], ["Product C", 56], ["Product D", 0]] }, (s) => `
+        <span class="dm-m">${s.p.length} products · ${s.p.filter((x) => x[1] < 15).length} need attention</span>
+        ${s.p.map((x, i) => `<div class="dm-row"><span style="flex:1">${esc(x[0])}</span>${dmChip(...st(x[1]))}<button class="dm-btn o sm" data-a="q" data-v="${i}:-5">−5</button><b>${x[1]}</b><button class="dm-btn o sm" data-a="q" data-v="${i}:5">+5</button></div>`).join("")}
+        <div class="dm-add"><input name="n" placeholder="New product" value="${inVal(s, "n")}" data-enter="add"><input name="q" type="number" min="0" placeholder="Qty" style="width:80px" value="${inVal(s, "q")}" data-enter="add"><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`,
+      { q: (v, s) => { const [i, d] = v.split(":").map(Number); s.p[i][1] = Math.max(0, s.p[i][1] + d); },
+        add: (v, s) => { const n = s.in.n.trim(), q = parseInt(s.in.q, 10); if (!n || !(q >= 0)) { s.err = "Enter a product name and a quantity."; return; } s.p.push([n, q]); s.in = {}; } });
+    },
+    /* 5 Payroll */
+    (h) => {
+      const E = [["Employee 001", "Operations", 25000], ["Employee 002", "Finance", 28000], ["Employee 003", "Sales", 22000]];
+      app(h, { e: 1, slip: false }, (s) => {
+        const e = E[s.e], al = +inVal(s, "al", 3500) || 0, de = +inVal(s, "de", 2870) || 0;
+        return `<div class="dm-tabs">${E.map((x, i) => `<button class="dm-btn o sm${s.e === i ? " on" : ""}" data-a="e" data-v="${i}">${x[0]}</button>`).join("")}</div>
+          <div class="dm-row"><b>${e[0]}</b><span class="dm-m">${e[1]} · basic ${money(e[2])}</span></div>
+          <div class="dm-add"><input name="al" type="number" min="0" placeholder="Allowances" value="${inVal(s, "al", 3500)}"><input name="de" type="number" min="0" placeholder="Deductions" value="${inVal(s, "de", 2870)}"></div>
+          <button class="dm-btn" data-a="go">Compute payslip</button>
+          ${s.slip ? `<div class="dm-done"><span class="dm-m">Payslip · ${e[0]}</span><span>Basic ${money(e[2])} + allowances ${money(al)} − deductions ${money(de)}</span><b class="dm-big">Net pay ${money(e[2] + al - de)}</b></div>` : ""}`;
+      }, { e: (v, s) => { s.e = +v; s.slip = false; }, go: (v, s) => { s.slip = true; } });
+    },
+    /* 6 Hotel */
+    (h) => {
+      app(h, { n: 2, r: [["Standard", 2800, 0], ["Deluxe", 4200, 0], ["Suite", 6500, 0]] }, (s) => `
+        <div class="dm-row"><span>Nights</span><span><button class="dm-btn o sm" data-a="n" data-v="-1">−</button> <b>${s.n}</b> <button class="dm-btn o sm" data-a="n" data-v="1">+</button></span></div>
+        ${s.r.map((r, i) => `<div class="dm-row"><span style="flex:1"><b>${r[0]}</b><br><span class="dm-m">${money(r[1])} / night</span></span>${r[2] ? `${dmChip("Booked · " + money(r[2]), "wn")}<button class="dm-btn o sm" data-a="out" data-v="${i}">Check out</button>` : `${dmChip("Available", "ok")}<button class="dm-btn sm" data-a="book" data-v="${i}">Book ${money(r[1] * s.n)}</button>`}</div>`).join("")}`,
+      { n: (v, s) => { s.n = Math.min(14, Math.max(1, s.n + +v)); }, book: (v, s) => { s.r[+v][2] = s.r[+v][1] * s.n; }, out: (v, s) => { s.r[+v][2] = 0; } });
+    },
+    /* 7 Enrollment */
+    (h) => {
+      const S = [["CS 201", "Data Structures", 3], ["CS 202", "Database Systems", 3], ["MATH 201", "Discrete Mathematics", 3], ["ENG 102", "Technical Writing", 3], ["CS 210", "Object-Oriented Programming", 3]];
+      app(h, { sel: [], ok: false }, (s) => {
+        const u = s.sel.reduce((t, i) => t + S[i][2], 0);
+        return s.ok
+          ? `<div class="dm-done"><b class="dm-big">Enrolled</b><span>${s.sel.length} subjects · ${u} units · A.Y. 2026–2027</span><button class="dm-btn" data-a="reset">Start over</button></div>`
+          : `<span class="dm-m">Pick subjects (max 12 units)</span>
+            ${S.map((x, i) => `<button class="dm-row${s.sel.includes(i) ? " on" : ""}" data-a="t" data-v="${i}"><b>${x[0]}</b><span style="flex:1">${x[1]}</span><span class="dm-m">${x[2]} units</span></button>`).join("")}
+            <div class="dm-row"><span><b>${u}</b> units selected</span><button class="dm-btn" data-a="go"${u ? "" : " disabled"}>Enroll</button></div>${dmErr(s)}`;
+      }, { t: (v, s) => { const i = +v; if (s.sel.includes(i)) s.sel = s.sel.filter((x) => x !== i); else if ((s.sel.length + 1) * 3 > 12) s.err = "Maximum of 12 units reached."; else s.sel.push(i); },
+        go: (v, s) => { s.ok = true; }, reset: (v, s) => { s.sel = []; s.ok = false; } });
+    },
+    /* 8 Point of Sale */
+    (h) => {
+      const P = [["Coffee", 45], ["Sandwich", 80], ["Burger", 120], ["Juice", 65], ["Cake", 95], ["Water", 30]];
+      const tot = (s) => Object.entries(s.c).reduce((t, [i, q]) => t + P[i][1] * q, 0);
+      app(h, { c: {}, rc: null }, (s) => {
+        const T = tot(s);
+        return s.rc
+          ? `<div class="dm-done"><b>Receipt</b>${s.rc.l.map((l) => `<span>${l}</span>`).join("")}<span>Total ${money(s.rc.t)} · Cash ${money(s.rc.cash)}</span><b class="dm-big">Change ${money(s.rc.cash - s.rc.t)}</b><button class="dm-btn" data-a="new">New sale</button></div>`
+          : `<div class="dm-seats" style="grid-template-columns:repeat(3,1fr)">${P.map((p, i) => `<button class="dm-seat" style="padding:12px 4px;font-size:.8rem" data-a="add" data-v="${i}">${p[0]}<br>${money(p[1])}</button>`).join("")}</div>
+            ${Object.keys(s.c).map((i) => `<div class="dm-row"><span style="flex:1">${P[i][0]}</span><button class="dm-btn o sm" data-a="q" data-v="${i}:-1">−</button><b>${s.c[i]}</b><button class="dm-btn o sm" data-a="q" data-v="${i}:1">+</button><b>${money(P[i][1] * s.c[i])}</b></div>`).join("") || '<span class="dm-m">Tap a product to add it</span>'}
+            <div class="dm-row"><span>Total</span><b class="dm-big">${money(T)}</b></div>
+            <div class="dm-add"><input name="cash" type="number" min="0" placeholder="Cash received" value="${inVal(s, "cash")}" data-enter="pay"><button class="dm-btn" data-a="pay"${T ? "" : " disabled"}>Charge</button></div>${dmErr(s)}`;
+      }, { add: (v, s) => { s.c[v] = (s.c[v] || 0) + 1; },
+        q: (v, s) => { const [i, d] = v.split(":"); s.c[i] += +d; if (s.c[i] <= 0) delete s.c[i]; },
+        pay: (v, s) => { const t = tot(s), cash = parseFloat(s.in.cash); if (!t) return; if (!(cash >= t)) { s.err = "Cash received must cover the total."; return; } s.rc = { t, cash, l: Object.entries(s.c).map(([i, q]) => `${q} × ${P[i][0]}`) }; },
+        new: (v, s) => { s.c = {}; s.rc = null; s.in = {}; } });
+    },
+    /* 9 Task Management */
+    (h) => {
+      app(h, { f: "All", pr: "Medium", t: [["Finish OOP project", "High", 0], ["Review SQL joins", "Medium", 1], ["Push code to GitHub", "Low", 0]] }, (s) => {
+        const d = s.t.filter((x) => x[2]).length, pc = s.t.length ? Math.round((d / s.t.length) * 100) : 0, C = { High: "bad", Medium: "wn", Low: "ok" };
+        return `<span class="dm-m">${pc}% done · ${d} of ${s.t.length}</span><div class="dm-bar"><i style="width:${pc}%"></i></div>
+          <div class="dm-tabs">${["All", "Active", "Done"].map((t) => `<button class="dm-btn o sm${s.f === t ? " on" : ""}" data-a="f" data-v="${t}">${t}</button>`).join("")}</div>
+          ${s.t.map((x, i) => ({ x, i })).filter((o) => s.f === "All" || (s.f === "Done") === !!o.x[2]).map((o) => `<div class="dm-row"><button class="dm-btn o sm" data-a="c" data-v="${o.i}" aria-label="Toggle done">${o.x[2] ? "✓" : "○"}</button><span style="flex:1;${o.x[2] ? "text-decoration:line-through;opacity:.5" : ""}">${esc(o.x[0])}</span>${dmChip(o.x[1], C[o.x[1]])}<button class="dm-btn o sm" data-a="d" data-v="${o.i}" aria-label="Delete">✕</button></div>`).join("")}
+          <div class="dm-add"><input name="t" placeholder="New task" value="${inVal(s, "t")}" data-enter="add"><button class="dm-btn o" data-a="p">${s.pr}</button><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`;
+      }, { f: (v, s) => { s.f = v; }, c: (v, s) => { s.t[+v][2] ^= 1; }, d: (v, s) => { s.t.splice(+v, 1); },
+        p: (v, s) => { s.pr = { High: "Medium", Medium: "Low", Low: "High" }[s.pr]; },
+        add: (v, s) => { const t = s.in.t.trim(); if (!t) { s.err = "Type a task first."; return; } s.t.push([t, s.pr, 0]); s.in = {}; } });
+    }
+    ];
+    const runDemo = (i) => DEMOS[i]($("pd-demo"));
+
+    /* Project previews: a 3D device scene you can drag, plus a flat live demo */
     function initProjects() {
       const dlg = $("project-dlg");
-      const stage = $("pd-stage");
+      const pd3 = $("pd3");
+      const scene = $("pd3-scene");
+      const rig = $("pd3-rig");
+      const devEl = $("pd3-dev");
+      const hint = $("pd3-hint");
       const n = CONFIG.projects.length;
-      let cur = 0;
+      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+      const fill = (key, fn) => dlg.querySelectorAll(`[data-f="${key}"]`).forEach(fn);
+
+      let cur = 0, demoFor = -1, live = false, liveTimer = 0;
+
+      /* ---- Rotation: drag or swipe to turn, hover to tilt, idle sway, eases back to front ---- */
+      const pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 };
+      let drag = null, hovering = false, amt = 0, raf = 0;
+
+      function frame(now) {
+        raf = requestAnimationFrame(frame);
+        const calm = reducedMotion.matches;
+        const idle = !drag && !hovering && !live && !calm;
+        amt += ((idle ? 1 : 0) - amt) * 0.04;           // sway fades in and out smoothly
+        const k = calm ? 1 : 0.1;
+        pos.x += (tgt.x - pos.x) * k;
+        pos.y += (tgt.y - pos.y) * k;
+        const rx = pos.x + Math.sin(now / 2400) * 2 * amt;
+        const ry = pos.y + Math.sin(now / 1800) * 6 * amt;
+        rig.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }
+      const startLoop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+      const stopLoop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+      scene.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("button, a")) return;   // never block the buttons
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, rx: tgt.x, ry: tgt.y, on: false };
+      });
+      scene.addEventListener("pointermove", (e) => {
+        if (drag && e.pointerId === drag.id) {
+          const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (!drag.on && Math.hypot(dx, dy) > 5) {
+            drag.on = true;
+            scene.setPointerCapture(e.pointerId);
+            scene.classList.add("grab");
+            hint.classList.add("gone");
+          }
+          if (drag.on) {
+            tgt.y = clamp(drag.ry + dx * 0.35, -40, 40);
+            tgt.x = clamp(drag.rx - dy * 0.25, -18, 18);
+          }
+          return;
+        }
+        if (e.pointerType === "mouse") {
+          const r = scene.getBoundingClientRect();
+          hovering = true;
+          tgt.y = ((e.clientX - r.left) / r.width - 0.5) * 20;
+          tgt.x = (0.5 - (e.clientY - r.top) / r.height) * 10;
+        }
+      });
+      const endDrag = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null; hovering = false;
+        scene.classList.remove("grab");
+        tgt.x = 0; tgt.y = 0;                            // ease back to facing front
+      };
+      scene.addEventListener("pointerup", endDrag);
+      scene.addEventListener("pointercancel", endDrag);
+      scene.addEventListener("pointerleave", () => { if (!drag) { hovering = false; tgt.x = 0; tgt.y = 0; } });
+
+      /* ---- 3D view <-> live demo ---- */
+      function setLive(on) {
+        live = on;
+        pd3.classList.toggle("live", on);
+        clearTimeout(liveTimer);
+        if (on) {
+          tgt.x = 0; tgt.y = 0;                          // device turns to face front while it fades away
+          if (demoFor !== cur) { runDemo(cur); demoFor = cur; }
+          liveTimer = setTimeout(stopLoop, 700);
+        } else startLoop();
+      }
 
       function show(i, dir) {
         cur = (i + n) % n;
-        const p = CONFIG.projects[cur];
+        const p = CONFIG.projects[cur], [type, sceneName, brand] = LOOK[cur];
         $("pd-count").textContent = `${pad(cur)} / ${String(n).padStart(2, "0")}`;
-        stage.style.setProperty("--pa", LOOK[cur][2]);
-        stage.innerHTML = stageHTML(cur);
-        $("pd-title").textContent = p.name;
-        $("pd-desc").textContent = p.desc;
-        $("pd-tags").innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join("");
-        $("pd-note").textContent = `Interface preview on a ${DEVICE_NAME[LOOK[cur][0]]} mockup, drawn with sample data to show what this project is for. It is not a screenshot of the running program.`;
-        const a = $("pd-link");
-        a.hidden = !p.link;
-        if (p.link) a.href = p.link;
+        pd3.style.setProperty("--pa", brand);
+        devEl.innerHTML = deviceHTML(type, sceneName, p.name);   // fresh device, so its entrance animation replays
+        fill("kind", (e) => { e.textContent = DEVICE_NAME[type] + " interface"; });
+        fill("title", (e) => { e.textContent = p.name; });
+        fill("desc", (e) => { e.textContent = p.desc; });
+        fill("tags", (e) => { e.innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join(""); });
+        fill("link", (a) => { a.hidden = !p.link; if (p.link) a.href = p.link; });
+        $("pd3-livetitle").textContent = p.name;
+        demoFor = -1;
+        tgt.x = 0; tgt.y = 0;
+        setLive(false);
+        rig.classList.remove("go"); void rig.offsetWidth; rig.classList.add("go");   // replay the cards' entrance
         if (dir && !reducedMotion.matches) {
-          stage.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+          scene.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: "none" }],
+            { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
         }
       }
-      const open = (i) => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); show(i, 0); dlg.showModal(); };
+      const open = (i) => {
+        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        show(i, 0);
+        dlg.showModal();
+        startLoop();
+      };
 
       const grid = $("project-grid");
       grid.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) open(Number(c.dataset.i)); });
@@ -966,23 +1231,20 @@
         const c = e.target.closest(".card");
         if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i)); }
       });
+
       $("pd-prev").addEventListener("click", () => show(cur - 1, -1));
       $("pd-next").addEventListener("click", () => show(cur + 1, 1));
       $("pd-close").addEventListener("click", () => dlg.close());
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) return dlg.close();
+        if (e.target.closest("[data-demo]")) setLive(true);
+        else if (e.target.closest("[data-back]")) setLive(false);
+      });
       dlg.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft") show(cur - 1, -1);
         else if (e.key === "ArrowRight") show(cur + 1, 1);
       });
-
-      /* The device follows the pointer a little */
-      stage.addEventListener("pointermove", (e) => {
-        if (reducedMotion.matches) return;
-        const r = stage.getBoundingClientRect();
-        stage.style.setProperty("--ry", ((e.clientX - r.left) / r.width - 0.5) * 12 + "deg");
-        stage.style.setProperty("--rx", (0.5 - (e.clientY - r.top) / r.height) * 12 + "deg");
-      });
-      stage.addEventListener("pointerleave", () => { stage.style.setProperty("--rx", "0deg"); stage.style.setProperty("--ry", "0deg"); });
+      dlg.addEventListener("close", () => { stopLoop(); clearTimeout(liveTimer); });
 
       /* Floating only runs while a card is on screen; the device settles in the first time it is seen */
       const io = new IntersectionObserver((es) => es.forEach((e) => {

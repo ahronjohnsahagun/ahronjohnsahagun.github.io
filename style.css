@@ -431,8 +431,8 @@ h1 {
   justify-self: end;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid var(--frame);                /* thin, slightly blue-gray border */
-  border-radius: 0;                              /* square corners */
+  border: 1px solid var(--frame);            
+  border-radius: 0;                            
   background: #000;
   transition: border-color 0.25s, box-shadow 0.25s;
   animation: wipeDown 1.2s cubic-bezier(0.7, 0, 0.2, 1) 0.25s backwards;   /* curtain reveal */

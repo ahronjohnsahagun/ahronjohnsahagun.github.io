@@ -424,7 +424,6 @@ h1 {
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
-/* ============ Portrait (photo fits the border) ============ */
 .portrait-wrap {
   position: relative;
   width: 100%;

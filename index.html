@@ -39,6 +39,9 @@
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4M10 17h4"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
   </svg>
 
   <div class="progress" id="progress"></div>
@@ -147,8 +150,17 @@
     <section id="about" class="reveal">
       <div class="sec-head"><span class="label">01 / About</span></div>
       <h2>A bit about me</h2>
-      <p class="about-text" id="about-text"></p>
-      <ul class="skills" id="skills"></ul>
+
+      <div class="about-grid">
+        <p class="about-text" id="about-text"></p>
+        <div class="about-stats" id="about-stats"></div>
+      </div>
+
+      <div class="skills-head">
+        <h3>What I work with</h3>
+        <span class="label" id="skills-count"></span>
+      </div>
+      <div class="skills" id="skills"></div>
     </section>
 
     <section id="projects" class="reveal">
@@ -239,23 +251,31 @@
       headline: "Ahron John G.\nSahagun",
       about: "A Computer Science student at Saint Louis University in the Philippines. I enjoy working with Java, solving problems, and building applications that turn ideas into reality. I'm always looking to learn new things, improve my skills, and gain experience as I work toward becoming a Software Engineer.",
 
+      /* Phrases in the about text that get highlighted (must match the text exactly) */
+      aboutHighlights: ["Saint Louis University", "Java", "Software Engineer"],
+
+      /* [label, value, icon id] */
       info: [
-        ["Based in", "Philippines"],
-        ["Studying", "Computer Science"],
-        ["Focus", "Java, Software Engineering"]
+        ["Based in", "Philippines", "i-pin"],
+        ["University", "Saint Louis University", "i-cap"],
+        ["Studying", "Computer Science", "i-code"],
+        ["Focus", "Java, Software Engineering", "i-layers"]
       ],
 
       skills: [
-        "Java Programming Fundamentals",
-        "Object-Oriented Programming (OOP)",
-        "Data Structures and Algorithms",
-        "Java Collections Framework",
-        "Exception Handling",
-        "File Handling and I/O",
-        "Database Connectivity (JDBC & MySQL)",
-        "CRUD Operations",
-        "Debugging and Troubleshooting",
-        "Git and GitHub Version Control"
+        { group: "Java core", items: [
+          "Java Programming Fundamentals",
+          "Object-Oriented Programming (OOP)",
+          "Java Collections Framework",
+          "Exception Handling" ] },
+        { group: "Data & storage", items: [
+          "File Handling and I/O",
+          "Database Connectivity (JDBC & MySQL)",
+          "CRUD Operations" ] },
+        { group: "Problem solving & tools", items: [
+          "Data Structures and Algorithms",
+          "Debugging and Troubleshooting",
+          "Git and GitHub Version Control" ] }
       ],
 
       email: "ahron.sahagun2008@gmail.com",
@@ -348,11 +368,11 @@
       });
     }
 
-    function setThemePref(pref, origin) {
+    function setThemePref(pref) {
       themePref = pref;
       try { localStorage.setItem("theme", pref); } catch (e) {}
       syncThemeButtons();
-      changeTheme(resolveTheme(pref), origin);
+      changeTheme(resolveTheme(pref));
     }
 
     function initTheme() {
@@ -360,7 +380,7 @@
       syncThemeButtons();
 
       document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-        btn.addEventListener("click", () => setThemePref(btn.dataset.themeChoice, btn));
+        btn.addEventListener("click", () => setThemePref(btn.dataset.themeChoice));
       });
 
       // While "system" is selected, follow the OS setting
@@ -390,7 +410,12 @@
     /* Static content */
     function renderContent() {
       document.title = `${CONFIG.name} | Portfolio`;
-      $("about-text").textContent = CONFIG.about;
+
+      // About text with highlighted phrases
+      let about = esc(CONFIG.about);
+      CONFIG.aboutHighlights.forEach((h) => { about = about.split(esc(h)).join(`<b>${esc(h)}</b>`); });
+      $("about-text").innerHTML = about;
+
       $("fallback").textContent = CONFIG.initials;
       $("tag").textContent = `@${CONFIG.handle} · ${CONFIG.location}`;
       $("footer-name").textContent = CONFIG.name;
@@ -413,11 +438,26 @@
       $("link-gh").href = gh;
       $("side-gh").href = gh;
 
-      $("skills").innerHTML = CONFIG.skills
-        .map((s, i) => `<li><span>${pad(i)}</span>${esc(s)}</li>`).join("");
+      // Stats (numbers count up when scrolled into view)
+      const totalSkills = CONFIG.skills.reduce((n, g) => n + g.items.length, 0);
+      $("about-stats").innerHTML = [
+        [CONFIG.projects.length, "Projects built"],
+        [totalSkills, "Skills"],
+        ["Java", "Main language"]
+      ].map(([v, l]) => `<div><b${typeof v === "number" ? ` data-to="${v}"` : ""}>${esc(v)}</b><span class="label">${l}</span></div>`).join("");
 
-      $("strip").innerHTML = CONFIG.info
-        .map(([k, v]) => `<div><span class="label">${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+      // Grouped skills
+      $("skills-count").textContent = `${totalSkills} skills · ${CONFIG.skills.length} areas`;
+      $("skills").innerHTML = CONFIG.skills.map((g, i) => `
+        <article class="sk-card">
+          <div class="sk-top"><span class="sk-idx">${pad(i)}</span><span class="label">${g.items.length} skills</span></div>
+          <h4>${esc(g.group)}</h4>
+          <ul>${g.items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        </article>`).join("");
+
+      // Info strip with icons
+      $("strip").innerHTML = CONFIG.info.map(([k, v, ic]) =>
+        `<div><svg class="icon" aria-hidden="true"><use href="#${ic}"/></svg><span class="label">${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
 
       renderProjects();
     }
@@ -478,9 +518,29 @@
       update();
     }
 
+    /* Stat numbers count up once when they scroll into view */
+    function initStats() {
+      const nums = [...document.querySelectorAll("#about-stats [data-to]")];
+      if (reducedMotion.matches) return;
+      nums.forEach((n) => { n.textContent = "0"; });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          const to = Number(e.target.dataset.to), t0 = performance.now();
+          (function step(now) {
+            const p = Math.min((now - t0) / 900, 1);
+            e.target.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+      }, { threshold: 0.8 });
+      nums.forEach((n) => io.observe(n));
+    }
+
     /* Stagger index for cards, skills, info strip, hero pills and sidebar items */
     function initStagger() {
-      document.querySelectorAll(".skills li, .card").forEach((el, i) => {
+      document.querySelectorAll(".sk-card, .card").forEach((el, i) => {
         el.style.setProperty("--i", i % 10);
       });
       document.querySelectorAll(".strip > div").forEach((el, i) => el.style.setProperty("--i", i));
@@ -574,7 +634,7 @@
         { group: "Go to", label: "Contact", run: jump("#contact") },
         ...CONFIG.projects.map((p, i) => ({ group: "Project", label: p.name, run: jump("#project-" + i) })),
         { group: "Action", label: currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme",
-          run: () => setThemePref(currentTheme() === "dark" ? "light" : "dark", $("theme-switch")) },
+          run: () => setThemePref(currentTheme() === "dark" ? "light" : "dark") },
         { group: "Action", label: "Copy email address", run: () => copyEmail() },
         { group: "Action", label: "Open GitHub", run: () => window.open("https://github.com/" + CONFIG.githubUser, "_blank", "noopener") },
         { group: "Action", label: "Start typing test", run: () => openTypingTest() }
@@ -966,7 +1026,7 @@
         [".hero .actions", "up", ".btn", "pop"],
         ["#portrait-wrap", "wipe"], ["#tag", "left"],
         [".strip", "up", "div"],
-        ["#about .sec-head", "wipex"], ["#about h2", "up"], [".about-text", "up"], [".skills", "up", "li"],
+        ["#about .sec-head", "wipex"], ["#about h2", "up"], [".about-text", "up"], [".about-stats", "up", "div"], [".skills-head", "up"], [".skills", "up", ".sk-card", "pop"],
         ["#projects .sec-head", "wipex"], ["#projects h2", "up"], [".card", "pop"],
         ["#contact .contact", "up"], ["footer", "up"]
       ];
@@ -991,7 +1051,7 @@
       /* Scroll phase roles: which cursor prefers which kind of part */
       const rolesOf = (el) =>
         el.matches(".sec-head, h2") ? [0] :
-        el.matches(".about-text, .skills") ? [1] :
+        el.matches(".about-text, .about-stats, .skills") ? [1] :
         el.matches(".card") ? [2, 3] : [3, 0];
 
       /* Overlay: trail canvas, cursors and selection boxes */
@@ -1381,6 +1441,7 @@
     initPalette();
     initTypingTest();
     initShortcuts();
+    initStats();
     initAssemble(typing);
   </script>
 

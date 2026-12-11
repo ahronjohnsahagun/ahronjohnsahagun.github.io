@@ -419,7 +419,6 @@ h1 {
 .btn.fill { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.fill:hover { opacity: 0.88; background: var(--fg); }
 
-/* ============ Entrance choreography (hero) ============ */
 .hero-in {
   animation: fadeUp 0.9s var(--ease-out) backwards;
   animation-delay: calc(var(--d, 0) * 1ms);

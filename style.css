@@ -286,7 +286,6 @@ kbd {
 .menu-btn:hover { background: var(--card-hover); border-color: var(--accent); }
 .menu-btn:active { transform: scale(0.92); }
 
-/* ============ Hero ============ */
 .hero {
   position: relative;
   isolation: isolate;

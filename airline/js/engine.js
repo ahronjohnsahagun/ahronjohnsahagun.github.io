@@ -209,7 +209,7 @@
     Y: { name: "Economy", mult: 1 },
     W: { name: "Premium Economy", mult: 1.65 },
     J: { name: "Business", mult: 3.4 },
-    F: { name: "First", mult: 6.2 }
+    F: { name: "First Class", mult: 6.2 }
   };
   function baggage(A, cabin) {
     if (A.model === "lcc" && cabin === "Y") return { cabin: "7 kg", checked: "Not included", short: "7 kg cabin bag" };

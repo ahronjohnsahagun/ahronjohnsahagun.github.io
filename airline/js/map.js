@@ -78,17 +78,19 @@
       ${opts.mode === "route" ? "" : `<div class="map-tools"><label>${UI.icon("pin")} Flying from <select class="m-origin" aria-label="Map origin">${["MNL", "CEB", "CRK", "SIN", "HKG", "ICN", "HND", "DXB", "LHR", "JFK", "SYD"].map((c) => `<option value="${c}" ${c === opts.origin ? "selected" : ""}>${E.AP[c].city} (${c})</option>`).join("")}</select></label><span class="muted small">Tap a gold marker to explore a destination.</span></div>`}
       <div class="map-stage">
         <svg class="map-svg" viewBox="0 ${Y0} ${W} ${H}" role="${opts.mode === "route" ? "img" : "application"}" aria-label="${opts.mode === "route" ? "Map of the selected route" : "World map of featured destinations"}">
-          <defs><g id="${id}w"><rect x="0" y="${Y0}" width="${W}" height="${H}" fill="transparent"/><path class="grat" d="${graticule()}" vector-effect="non-scaling-stroke"/><path class="land" vector-effect="non-scaling-stroke"/><g class="apts"></g><g class="arcs"></g><g class="pins"></g></g></defs>
+          <defs><style>.land{fill:var(--land,#cfe3d4);stroke:var(--landline,#8fb59b);stroke-width:.5}.grat{fill:none;stroke:rgba(255,255,255,.35);stroke-width:.5}.arc{fill:none;stroke:#2f7de1;stroke-width:1.8;stroke-linecap:round}.arc.faint{stroke:#f4b860;stroke-width:1;opacity:.5;stroke-dasharray:3 4}.arc.leg{stroke:#f4b860}.apt{fill:#5a7396;opacity:.55}.apt.hub{fill:#2f7de1;opacity:.9}.feat{fill:#f4b860;stroke:#fff;stroke-width:1.5;cursor:pointer}.feat.sel{fill:#2f7de1}.origin{fill:#0b1b33;stroke:#fff;stroke-width:2}.ring{fill:none;stroke:#f4b860;stroke-width:1.4}</style><g id="${id}w"><rect x="0" y="${Y0}" width="${W}" height="${H}" fill="transparent"/><path class="grat" d="${graticule()}" vector-effect="non-scaling-stroke"/><path class="land" vector-effect="non-scaling-stroke"/><g class="apts"></g><g class="arcs"></g><g class="pins"></g></g></defs>
           <use href="#${id}w" x="-${W}"/><use href="#${id}w"/><use href="#${id}w" x="${W}"/>
         </svg>
         <div class="map-zoom"><button type="button" data-z="1.6" aria-label="Zoom in">+</button><button type="button" data-z="0.625" aria-label="Zoom out">−</button></div>
         <div class="map-info-host"></div>
       </div>
+      <div class="spot-host"></div>
       <p class="map-note">${opts.mode === "route" ? "Route shown as great-circle paths between airports · simulated, not an actual flight track" : "Routes are illustrative great-circle paths from the selected origin · fares are sample data"} · Map data © Natural Earth</p>
     </div>`;
     const svg = host.querySelector(".map-svg"), world = svg.querySelector(`#${id}w`);
     const land = world.querySelector(".land"), aptG = world.querySelector(".apts"), arcG = world.querySelector(".arcs"), pinG = world.querySelector(".pins");
-    const info = host.querySelector(".map-info-host");
+    const info = host.querySelector(".map-info-host"), spotHost = host.querySelector(".spot-host"), card = host.querySelector(".map-card");
+    if ("IntersectionObserver" in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { card.classList.add("in"); o.disconnect(); } }, { threshold: 0.25 }).observe(card); else card.classList.add("in");
     loadLand().then((d) => { if (d) land.setAttribute("d", d); });
 
     let origin = opts.origin || "MNL", sel = null;
@@ -109,13 +111,13 @@
 
     function drawExplore() {
       const O = E.AP[origin];
-      let arcs = "", pins = "";
+      let arcs = "", pins = "", pinN = 0;
       (opts.featured || []).forEach((f) => {
         const D = E.AP[f.code]; if (!D || D.code === O.code) return;
         const on = sel === f.code;
         arcs += `<path class="arc ${on ? "draw" : "faint"}" d="${pathOf(gc(O, D))}" vector-effect="non-scaling-stroke"/>`;
         const lon = unwrap(O.lon, D.lon);
-        pins += `<circle class="feat ${on ? "sel" : ""}" cx="${px(lon).toFixed(1)}" cy="${py(D.lat).toFixed(1)}" data-r="${on ? 6 : 4.2}" r="4"/>`;
+        pins += `<circle class="ring" style="--i:${pinN}" cx="${px(lon).toFixed(1)}" cy="${py(D.lat).toFixed(1)}" r="5"/><circle style="--i:${pinN++}" class="feat ${on ? "sel" : ""}" cx="${px(lon).toFixed(1)}" cy="${py(D.lat).toFixed(1)}" data-r="${on ? 6 : 4.2}" r="4"/>`;
         pins += `<text x="${(px(lon) + 6).toFixed(1)}" y="${(py(D.lat) - 6).toFixed(1)}">${esc(f.label || D.city)}</text>`;
       });
       pins += `<circle class="origin" cx="${px(O.lon)}" cy="${py(O.lat)}" data-r="5" r="5"/><text class="code" x="${px(O.lon) + 7}" y="${py(O.lat) + 12}">${O.code}</text>`;
@@ -135,7 +137,10 @@
         ${fare ? `<div class="row">Sample economy fares from <b style="color:var(--ink)">${UI.money(fare)}</b> one way in ${UI.fmtLong(date).replace(/ \d{4}$/, "")}</div>` : `<div class="row">No sample flights on this pair.</div>`}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm pri m-s">${UI.icon("search")} Search flights</button>${f.dest ? `<button type="button" class="btn sm m-v">About ${esc(f.label || D.city)}</button>` : ""}</div>
       </div>`;
-      info.querySelector(".m-x").onclick = () => { sel = null; info.innerHTML = ""; drawExplore(); };
+      const sp = (window.SPOTS || {})[f.dest], DS = (window.DESTINATIONS || []).find((x) => x.id === f.dest);
+      spotHost.innerHTML = sp && DS ? `<div class="spots"><div class="spots-h"><span class="eyebrow">Spotlight · ${esc(D.country)}</span><b>Mga magagandang lugar sa ${esc(f.label || D.city)}</b></div><div class="spot-row">${sp.map((x, i) => `<article class="spot" style="--d:${i * 0.12}s"><div class="spot-img" style="--tint:${DS.tint}"><img src="${UI.unsplash(DS.photo, 700)}&h=420&crop=focalpoint&fp-x=${x.fp[0]}&fp-y=${x.fp[1]}&fp-z=${x.fp[2]}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()"></div><div class="spot-b"><h5>${esc(x.n)}</h5><p>${esc(x.d)}</p></div></article>`).join("")}<article class="spot best"><div class="spot-b"><span class="eyebrow">Best time</span><h5>${esc(DS.best)}</h5><p>${esc(DS.blurb)}</p></div></article></div></div>` : "";
+      if (spotHost.firstChild) setTimeout(() => spotHost.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+      info.querySelector(".m-x").onclick = () => { sel = null; info.innerHTML = ""; spotHost.innerHTML = ""; drawExplore(); };
       info.querySelector(".m-s").onclick = () => opts.onSearch && opts.onSearch(O.code, D.code, f.dest);
       const v = info.querySelector(".m-v"); if (v) v.onclick = () => opts.onView && opts.onView(f.dest);
     }

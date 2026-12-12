@@ -260,5 +260,35 @@
   const unsplash = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
   const img = (id, w, alt) => id ? `<img src="${unsplash(id, w)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('img-fail');this.remove()">` : "";
 
-  window.UI = { $, $$, esc, icon, flag, money, php, getCurrency, setCurrency, toast, airportField, dateField, paxField, closePop, fmtLong, weekday, unsplash, img, short };
+  /* ---------- Cabin dropdown ---------- */
+  const CABIN_BLURB = { Y: "Great-value fares, standard seat", W: "More legroom, extra baggage", J: "Wider seats, priority service", F: "Private suites, top-tier service" };
+  function cabinField(field, opts) {
+    const btn = field.querySelector(".fbtn"), cabins = () => Object.entries(E.CABINS);
+    const paint = () => {
+      const cur = opts.get(), c = Object.fromEntries(cabins())[cur];
+      btn.innerHTML = `<span class="flbl">Cabin</span><span class="fval">${c ? esc(c.name) : ""}</span><span class="fsub">${esc(CABIN_BLURB[cur] || "")}</span><svg class="ic cab-chev" aria-hidden="true"><use href="#i-chev"/></svg>`;
+      btn.setAttribute("aria-label", `Cabin: ${c ? c.name : ""}`);
+    };
+    paint();
+    btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", () => {
+      if (field.classList.contains("open")) return closePop();
+      const pop = document.createElement("div");
+      pop.className = "pop cabpop"; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-label", "Cabin class");
+      openPop(field, pop);
+      const cur = opts.get();
+      pop.innerHTML = cabins().map(([k, c]) => `<button type="button" role="option" class="copt" data-c="${k}" aria-selected="${k === cur}"><span class="co-t"><b>${esc(c.name)}</b><span>${esc(CABIN_BLURB[k] || "")}</span></span><svg class="ic co-ck" aria-hidden="true"><use href="#i-check"/></svg></button>`).join("");
+      const items = [...pop.querySelectorAll(".copt")];
+      (items.find((b) => b.dataset.c === cur) || items[0]).focus();
+      pop.addEventListener("click", (e) => { const b = e.target.closest(".copt"); if (!b) return; opts.set(b.dataset.c); paint(); closePop(true); });
+      pop.addEventListener("keydown", (e) => {
+        const i = items.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      });
+    });
+    return { paint };
+  }
+
+  window.UI = { $, $$, esc, icon, flag, money, php, getCurrency, setCurrency, toast, airportField, dateField, paxField, cabinField, closePop, fmtLong, weekday, unsplash, img, short };
 })();

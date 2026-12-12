@@ -17,7 +17,66 @@
     tp:   { L: 240, H: 30, prop: true, wing: 96, tail: 50, ttail: true, label: "Twin turboprop" }
   };
 
+
+  /* ---------- Type-accurate aircraft: real length, fuselage, tail, wingtips, engines, deck and windows ---------- */
+  // id: [length m, fuselage dia m, fin height m, wingspan m, engines, nacelle dia m, wingtip, extra]
+  const SPEC = {
+    "a220-100": [35, 3.5, 6.7, 35.1, 2, 2.0, "rk"], "a220-300": [38.7, 3.5, 6.7, 35.1, 2, 2.0, "rk"],
+    a319: [33.8, 4.14, 6.5, 35.8, 2, 2.3, "sk"], a320: [37.6, 4.14, 6.5, 35.8, 2, 2.3, "sk"], a320neo: [37.6, 4.14, 6.5, 35.8, 2, 2.6, "sk"],
+    a321: [44.5, 4.14, 6.5, 35.8, 2, 2.3, "sk"], a321neo: [44.5, 4.14, 6.5, 35.8, 2, 2.6, "sk"], a321xlr: [44.5, 4.14, 6.5, 35.8, 2, 2.6, "sk"],
+    "a330-200": [58.8, 5.64, 10, 60.3, 2, 3.0, "wl"], "a330-300": [63.7, 5.64, 10, 60.3, 2, 3.0, "wl"], "a330-900": [63.7, 5.64, 10, 64, 2, 3.2, "sk"],
+    "a340-300": [63.7, 5.64, 10, 60.3, 4, 2.1, "wl"], "a340-600": [75.4, 5.64, 10, 63.5, 4, 2.4, "wl"],
+    "a350-900": [66.8, 5.96, 9.4, 64.8, 2, 3.0, "rk", "mask"], "a350-1000": [73.8, 5.96, 9.4, 64.8, 2, 3.2, "rk", "mask"],
+    a380: [72.7, 7.1, 13, 79.8, 4, 3.0, "ft", "deck"],
+    "b737-700": [33.6, 3.76, 7.5, 35.8, 2, 1.9, "bl"], "b737-800": [39.5, 3.76, 7.5, 35.8, 2, 1.9, "bl"], "b737-8": [39.5, 3.76, 7.5, 35.9, 2, 2.0, "st"], "b737-9": [42.2, 3.76, 7.5, 35.9, 2, 2.0, "st"],
+    "b747-400": [70.7, 6.5, 10.5, 64.4, 4, 2.6, "wl", "hump"], "b747-8": [76.3, 6.5, 10.5, 68.4, 4, 2.7, "rk", "hump"],
+    "b757-200": [47.3, 3.76, 8.5, 38, 2, 2.8, "bl"], "b757-300": [54.4, 3.76, 8.5, 38, 2, 2.8, "bl"],
+    "b767-300er": [54.9, 5.03, 9.5, 47.6, 2, 2.8, "rk"], "b767-400er": [61.4, 5.03, 9.5, 51.9, 2, 2.9, "rk"],
+    "b777-200er": [63.7, 6.2, 10.5, 60.9, 2, 3.4, "no"], "b777-300er": [73.9, 6.2, 10.5, 64.8, 2, 3.4, "no"], "b777-9": [76.7, 6.2, 10.5, 71.8, 2, 3.7, "rk"],
+    "b787-8": [56.7, 5.77, 9.7, 60.1, 2, 2.9, "rk"], "b787-9": [62.8, 5.77, 9.7, 60.1, 2, 2.9, "rk"], "b787-10": [68.3, 5.77, 9.7, 60.1, 2, 2.9, "rk"],
+    e170: [29.9, 3.0, 5.7, 26, 2, 1.7, "no"], e175: [31.7, 3.0, 5.7, 26, 2, 1.7, "no"], e190: [36.2, 3.0, 5.7, 28.7, 2, 1.9, "no"], e195: [38.7, 3.0, 5.7, 28.7, 2, 1.9, "no"], e195e2: [41.5, 3.0, 5.7, 35.1, 2, 2.0, "rk"],
+    atr72: [27.2, 2.8, 4.4, 27.1, 2, 0, "no", "prop"], dh8d: [32.8, 2.7, 4.2, 28.4, 2, 0, "no", "prop"]
+  };
+  function real(id, color, opts) {
+    const [Lm, Dm, Fm, Sm, ne, Nm, wt, ex = ""] = SPEC[id], K = 5.4, L = Lm * K, h = Dm * K, fin = Fm * K, W = 440, x0 = (W - L) / 2, base = 100, top = base - h, nx = x0 + L, prop = ex === "prop";
+    const gid = "r" + Math.random().toString(36).slice(2, 7), mid = top + h / 2, sw = Sm * 1.55, wx = x0 + L * (prop ? 0.46 : 0.4), f = (n) => n.toFixed(1);
+    const body = `M${f(nx)},${f(base - h * 0.4)} C${f(nx)},${f(top + h * 0.12)} ${f(nx - h * 1.1)},${f(top)} ${f(nx - h * 2.4)},${f(top)} L${f(x0 + L * 0.2)},${f(top)} C${f(x0 + L * 0.1)},${f(top)} ${f(x0 + L * 0.03)},${f(top + h * 0.12)} ${f(x0)},${f(top + h * 0.3)} L${f(x0)},${f(top + h * 0.46)} C${f(x0 + L * 0.05)},${f(top + h * 0.72)} ${f(x0 + L * 0.12)},${f(base)} ${f(x0 + L * 0.24)},${f(base)} L${f(nx - h * 2.1)},${f(base)} C${f(nx - h * 0.7)},${f(base)} ${f(nx)},${f(base - h * 0.18)} ${f(nx)},${f(base - h * 0.4)}Z`;
+    const rr = x0 + L * 0.05, fin_ = prop ? `M${f(x0 + L * 0.02)},${f(top + 2)} L${f(x0 + L * 0.0)},${f(top - fin)} L${f(x0 + L * 0.06)},${f(top - fin)} L${f(x0 + L * 0.13)},${f(top + 2)}Z` : `M${f(x0 + L * 0.2)},${f(top + 1)} L${f(rr + fin * 0.5)},${f(top - fin)} L${f(x0 + L * 0.012 + 3)},${f(top - fin)} L${f(rr)},${f(top + h * 0.14)}Z`;
+    const stab = prop ? `M${f(x0 - 8)},${f(top - fin + 1)} L${f(x0 + L * 0.14)},${f(top - fin + 1)} L${f(x0 + L * 0.13)},${f(top - fin + 5)} L${f(x0 - 8)},${f(top - fin + 5)}Z` : `M${f(x0 + L * 0.03)},${f(top + h * 0.34)} L${f(x0 + L * 0.15)},${f(top + h * 0.46)} L${f(x0 + L * 0.1)},${f(top + h * 0.56)} L${f(x0 - 6)},${f(top + h * 0.5)}Z`;
+    const wing = prop ? `M${f(wx)},${f(top + 2)} L${f(wx + 70)},${f(top + 2)} L${f(wx + 70)},${f(top + 7)} L${f(wx)},${f(top + 8)}Z` : `M${f(wx)},${f(base - h * 0.3)} L${f(wx + sw * 0.75)},${f(base - 2)} L${f(wx + sw * 0.75 - 9)},${f(base + 5)} L${f(wx - 16)},${f(base + 8)}Z`;
+    const tx = wx + sw * 0.75, tipY = base;
+    const tip = { sk: `M${f(tx - 4)},${f(tipY)} L${f(tx + 5)},${f(tipY - 14)} L${f(tx + 9)},${f(tipY - 14)} L${f(tx + 3)},${f(tipY + 5)}Z`, bl: `M${f(tx - 8)},${f(tipY)} C${f(tx)},${f(tipY - 4)} ${f(tx + 6)},${f(tipY - 10)} ${f(tx + 8)},${f(tipY - 17)} L${f(tx + 12)},${f(tipY - 17)} L${f(tx + 6)},${f(tipY + 5)}Z`, st: `M${f(tx - 8)},${f(tipY)} L${f(tx + 6)},${f(tipY - 15)} L${f(tx + 10)},${f(tipY - 15)} L${f(tx + 4)},${f(tipY + 11)} L${f(tx + 1)},${f(tipY + 11)}Z`, wl: `M${f(tx - 4)},${f(tipY)} L${f(tx + 5)},${f(tipY - 11)} L${f(tx + 9)},${f(tipY - 11)} L${f(tx + 4)},${f(tipY + 5)}Z`, rk: `M${f(tx - 22)},${f(tipY)} L${f(tx + 10)},${f(tipY - 9)} L${f(tx + 10)},${f(tipY - 4)} L${f(tx - 8)},${f(tipY + 5)}Z`, ft: `M${f(tx - 4)},${f(tipY)} L${f(tx + 2)},${f(tipY - 9)} L${f(tx + 6)},${f(tipY - 9)} L${f(tx + 5)},${f(tipY + 8)}Z`, no: "" }[wt];
+    let eng = "";
+    const nd = Nm * K, nl = nd * 2.1, spots = ne === 4 ? [wx - 6, wx + L * 0.11] : [wx - 4];
+    if (prop) [wx + 14, wx + 52].forEach((ex2) => { eng += `<rect x="${f(ex2)}" y="${f(top + 1)}" width="26" height="10" rx="5" fill="url(#${gid}e)"/><ellipse cx="${f(ex2 + 29)}" cy="${f(top + 6)}" rx="1.6" ry="16" fill="#0b1b33" opacity=".3"/>`; });
+    else spots.forEach((ex2, i) => { const ey = base + (ne === 4 && i ? -nd * 0.05 : nd * 0.08); eng += `<rect x="${f(ex2)}" y="${f(ey)}" width="${f(nl)}" height="${f(nd)}" rx="${f(nd / 2)}" fill="url(#${gid}e)" stroke="#8c99ae" stroke-width=".5"/><ellipse cx="${f(ex2 + nl - 1)}" cy="${f(ey + nd / 2)}" rx="${f(Math.max(1.6, nd * 0.12))}" ry="${f(nd * 0.4)}" fill="#0b1b33" opacity=".7"/>`; });
+    let win = "", wy = top + h * 0.3;
+    const ws = 4.3, wa = x0 + L * 0.2, wb = nx - h * 2.5;
+    for (let x = wa; x < wb; x += ws) win += `<rect x="${f(x)}" y="${f(wy)}" width="2.2" height="${f(Math.max(2.4, h * 0.1))}" rx="1.1"/>`;
+    if (ex === "deck") { for (let x = wa + 8; x < wb - 4; x += ws) win += `<rect x="${f(x)}" y="${f(top + h * 0.5)}" width="2.2" height="${f(h * 0.08)}" rx="1.1"/>`; }
+    let hump = "";
+    if (ex === "hump") { const a = nx - h * 4.3, b = nx - h * 1.9; hump = `<path d="M${f(a)},${f(top)} C${f(a + h * 0.7)},${f(top - h * 0.34)} ${f(b - h * 0.5)},${f(top - h * 0.34)} ${f(b)},${f(top)}Z" fill="url(#${gid}b)" stroke="#b5c0d0" stroke-width=".7"/>`; for (let x = a + h * 0.9; x < b - h * 0.45; x += ws) win += `<rect x="${f(x)}" y="${f(top - h * 0.24)}" width="2.2" height="3" rx="1.1"/>`; }
+    const cockpit = ex === "mask" ? `<path d="M${f(nx - h * 1.45)},${f(top + h * 0.2)} C${f(nx - h * 0.9)},${f(top + h * 0.2)} ${f(nx - h * 0.3)},${f(top + h * 0.3)} ${f(nx - h * 0.08)},${f(top + h * 0.46)} L${f(nx - h * 1.1)},${f(top + h * 0.42)}Z" fill="#101a2c"/>` : `<path d="M${f(nx - h * 1.15)},${f(top + h * 0.2)} L${f(nx - h * 0.4)},${f(top + h * 0.26)} L${f(nx - h * 0.18)},${f(top + h * 0.42)} L${f(nx - h * 1.0)},${f(top + h * 0.4)}Z" fill="#1c2b44"/>`;
+    const doors = [x0 + L * 0.17, nx - h * 3.1, (x0 + nx) / 2 + L * 0.06].map((d) => `<rect x="${f(d)}" y="${f(top + h * 0.22)}" width="${f(h * 0.2)}" height="${f(h * 0.5)}" rx="2"/>`).join("");
+    const gy = base + Math.max(nd, 15) + 10, gw = Math.max(3.4, h * 0.14);
+    const gear = prop ? "" : `<g fill="#33415a"><rect x="${f(nx - h * 2.7)}" y="${base}" width="2.4" height="${f(gy - base - 3)}" fill="#6f7c92"/><circle cx="${f(nx - h * 2.7 + 1.2)}" cy="${f(gy - 3)}" r="${f(gw * 0.8)}"/><rect x="${f(wx + sw * 0.18)}" y="${base}" width="2.8" height="${f(gy - base - 4)}" fill="#6f7c92"/><circle cx="${f(wx + sw * 0.18 + 1.4)}" cy="${f(gy - 4)}" r="${f(gw)}"/><circle cx="${f(wx + sw * 0.18 + gw * 2.2)}" cy="${f(gy - 4)}" r="${f(gw)}"/></g>`;
+    const minY = Math.min(top - fin, top - (ex === "hump" ? h * 0.34 : 0)) - 10, H2 = gy + 14 - minY;
+    return `<svg viewBox="0 ${f(minY)} ${W} ${f(H2)}" role="img" aria-label="${opts.label || id} side-view illustration" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef2f8"/><stop offset="1" stop-color="#bcc8da"/></linearGradient>
+      <linearGradient id="${gid}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f6"/><stop offset="1" stop-color="#8e9bb0"/></linearGradient>
+      <linearGradient id="${gid}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${shade(color, -0.3)}"/></linearGradient></defs>
+      <ellipse cx="${W / 2}" cy="${f(gy + 3)}" rx="${f(L * 0.5)}" ry="4" fill="#0b1b33" opacity=".12"/>
+      <path d="${stab}" fill="#c3ccda"/><path d="${fin_}" fill="url(#${gid}t)"/>${hump}
+      <path d="${body}" fill="url(#${gid}b)" stroke="#aebad0" stroke-width=".8"/>
+      <path d="M${f(x0 + L * 0.2)},${f(base - h * 0.2)} L${f(nx - h * 2.4)},${f(base - h * 0.2)}" stroke="${color}" stroke-width="${f(Math.max(2.4, h * 0.1))}" opacity=".9"/>
+      <path d="M${f(x0 + L * 0.012)},${f(top + h * 0.42)} C${f(x0 + L * 0.06)},${f(top + h * 0.7)} ${f(x0 + L * 0.12)},${f(base - 1)} ${f(x0 + L * 0.24)},${f(base - 1)} L${f(x0 + L * 0.24)},${f(base - h * 0.2)}Z" fill="url(#${gid}t)" opacity=".85"/>
+      <g fill="none" stroke="#9aa8bf" stroke-width=".6">${doors}</g><g fill="#2a3a55" opacity=".78">${win}</g>${cockpit}
+      <path d="${wing}" fill="#c9d2df" stroke="#a9b5c8" stroke-width=".6"/>${tip ? `<path d="${tip}" fill="url(#${gid}t)"/>` : ""}${eng}${gear}</svg>`;
+  }
+  const specOf = (id) => SPEC[id] ? { len: SPEC[id][0], span: SPEC[id][3], eng: SPEC[id][4] } : null;
+
   function aircraft(shape, color = "#2f7de1", opts = {}) {
+    if (opts.id && SPEC[opts.id]) return real(opts.id, color, opts);
     const s = SHAPES[shape] || SHAPES.nb;
     const W = 440, Hh = 150, x0 = (W - s.L) / 2, base = 92, top = base - s.H;
     const nose = x0 + s.L, mid = base - s.H / 2;
@@ -82,15 +141,13 @@
   const WIN = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#9cc7f2"/><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h * 0.45}" rx="${(w - 4) / 2}" fill="#d9ecff" opacity=".7"/>`;
 
   // Economy: looking down the aisle at rows of 3-3 seats, overhead bins
-  function economy() {
+  function economy(groups) {
     let rows = "";
+    const G = groups && groups.length ? groups : [3, 3], n = G.reduce((a, b) => a + b, 0), gap = 0.8;
     for (let i = 5; i >= 0; i--) {
-      const k = 1 - i * 0.12, y = 150 - i * 15, w = 44 * k, h = 52 * k, g = 6 * k;
-      const left = 160 - 30 * k - 3 * (w + g), right = 160 + 30 * k;
-      for (let j = 0; j < 3; j++) {
-        rows += seatE(left + j * (w + g), y - h, w, h, i);
-        rows += seatE(right + j * (w + g), y - h, w, h, i);
-      }
+      const k = 1 - i * 0.12, y = 150 - i * 15, cw = 300 * k, w = cw / (n + (G.length - 1) * gap + 0.2), h = Math.min(52 * k, w * 1.18);
+      let x = 160 - cw / 2;
+      G.forEach((g) => { for (let j = 0; j < g; j++) { rows += seatE(x, y - h, w * 0.94, h, i); x += w; } x += gap * w; });
     }
     return scene("#1d3557", `<rect width="320" height="200" fill="url(#ebg)"/>
       <path d="M0 0h320v46c-40 12-100 18-160 18S40 58 0 46z" fill="#e8edf4"/>
@@ -170,7 +227,7 @@
   }
 
   const CABIN_ART = { Y: economy, W: premium, J: business, F: first };
-  const cabin = (c) => (CABIN_ART[c] || economy)();
+  const cabin = (c, groups) => (CABIN_ART[c] || economy)(groups);
 
-  window.Art = { aircraft, cabin, SHAPES, shade };
+  window.Art = { aircraft, cabin, SHAPES, shade, specOf };
 })();

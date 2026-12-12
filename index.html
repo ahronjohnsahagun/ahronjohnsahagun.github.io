@@ -1024,23 +1024,27 @@
     }
     /* Card banner for the live project: pure CSS/SVG, so the card stays light; the real app opens large from the dialog */
     const bannerHTML = () => {
-      const C = { MNL: [452, 176], HND: [506, 118], SIN: [402, 232], SYD: [486, 292], DXB: [300, 168], LHR: [206, 96] };
+      const C = { MNL: [452, 176], HND: [506, 118], SIN: [402, 232], SYD: [486, 292], DXB: [300, 168], LHR: [206, 96], LAX: [60, 150] };
       const arc = (a, b, lift) => { const [x1, y1] = C[a], [x2, y2] = C[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - lift; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`; };
       const routes = [["MNL", "HND", 34], ["MNL", "SIN", 26], ["MNL", "SYD", 40], ["MNL", "DXB", 78], ["MNL", "LHR", 120]];
-      return `<div class="bn" aria-hidden="true">
+      return `<div class="bn" aria-hidden="true"><i class="bn-orb a"></i><i class="bn-orb b"></i>
         <svg class="bn-map" viewBox="0 0 600 340" preserveAspectRatio="xMaxYMid meet">
-          <defs><linearGradient id="bnArc" x1="0" x2="1"><stop offset="0" stop-color="#f6b95b" stop-opacity=".05"/><stop offset="1" stop-color="#f6b95b" stop-opacity=".9"/></linearGradient></defs>
-          ${routes.map(([a, b, l]) => `<path d="${arc(b, a, l)}" fill="none" stroke="url(#bnArc)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 5"/>`).join("")}
-          ${Object.keys(C).map((k) => `<g transform="translate(${C[k][0]} ${C[k][1]})"><circle r="${k === "MNL" ? 6 : 3.4}" fill="${k === "MNL" ? "#f6b95b" : "#7db4ff"}"/>${k === "MNL" ? '<circle r="12" fill="none" stroke="#f6b95b" stroke-opacity=".45"/>' : ""}<text x="8" y="-7" font-family="Geist Mono, ui-monospace, monospace" font-size="9" fill="#a9c2e6">${k}</text></g>`).join("")}
+          <defs><linearGradient id="bnArc" x1="0" x2="1"><stop offset="0" stop-color="#f6b95b" stop-opacity=".1"/><stop offset="1" stop-color="#ffd48a"/></linearGradient></defs>
+          ${routes.map(([a, b, l]) => `<path class="bn-arc" d="${arc(b, a, l)}" fill="none" stroke="url(#bnArc)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 6"/>`).join("")}
+          ${Object.keys(C).filter((k) => k !== "LAX").map((k) => `<g transform="translate(${C[k][0]} ${C[k][1]})"><circle r="${k === "MNL" ? 6 : 3.6}" fill="${k === "MNL" ? "#f6b95b" : "#7db4ff"}"/>${k === "MNL" ? '<circle class="bn-ring" r="12" fill="none" stroke="#f6b95b" stroke-opacity=".6"/>' : ""}<text x="8" y="-7" font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" fill="#c4d6f2">${k}</text></g>`).join("")}
         </svg>
         <div class="bn-copy">
-          <div class="bn-logo"><i></i>Lakbay</div>
+          <div class="bn-logo"><i></i>Lakbay<span>Live app</span></div>
           <h4>Every journey starts <em>with a lakbay.</em></h4>
-          <p>Search, compare, pick a seat and fly. A full flight booking app, running live.</p>
+          <p>Search, compare, pick a seat and fly. A full flight booking app, running live in your browser.</p>
+          <ul class="bn-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>Real time zones</li></ul>
         </div>
         <div class="bn-pass"><div class="bn-pass-top"><span>Boarding pass</span><b>DEMO</b></div>
           <div class="bn-route"><strong>MNL</strong><svg viewBox="0 0 40 12" width="36" height="11"><path d="M1 6h34m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>HND</strong></div>
-          <div class="bn-fine">Sample flight · not a real booking</div></div>
+          <div class="bn-grid"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
+          <i class="bn-bars"></i></div>
+        <div class="bn-float f1"><b>From ₱4,980</b><span>Manila → Tokyo</span></div>
+        <div class="bn-float f2"><i></i>Seat 3C reserved</div>
         <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li></ul>
         <span class="bn-cta">▶ Open live demo</span>
       </div>`;
@@ -1060,6 +1064,7 @@
             <span class="idx">${pad(i)}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
+            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li></ul>' : ""}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
             <span class="more">Try live demo <b>↗</b></span>
           </div></article>`;

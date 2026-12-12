@@ -208,9 +208,9 @@
   function acCard(seg, color) {
     const T = E.TYPES[seg.type], al = E.AL[seg.carrier], map = E.seatMap(seg);
     const total = Object.values(E.seatCount(seg.config)).reduce((a, b) => a + b, 0);
-    return `<div class="ac-card"><div class="ac-art">${Art.aircraft(T.shape, color)}<span class="illus">Illustration</span></div><div><h4>${esc(seg.flight)} · ${esc(T.name)} <span class="tag">${T.category}</span></h4>
+    return `<div class="ac-card"><div class="ac-art">${Art.aircraft(T.shape, color, { id: T.id })}<span class="illus">Illustration</span></div><div><h4>${esc(seg.flight)} · ${esc(T.name)} <span class="tag">${T.category}</span></h4>
       <div class="small muted">${seg.from} → ${seg.to} · ${esc(al.name)}</div>
-      <div class="ac-specs"><div><span>Manufacturer</span><b>${esc(T.maker)}</b></div><div><span>ICAO type</span><b class="mono">${T.icao}</b></div><div><span>Typical range</span><b>${T.range.toLocaleString()} km</b></div><div><span>Simulated seats</span><b>${total}</b></div><div><span>Layout</span><b>${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</b></div></div></div></div>`;
+      <div class="ac-specs"><div><span>Manufacturer</span><b>${esc(T.maker)}</b></div><div><span>ICAO type</span><b class="mono">${T.icao}</b></div>${(Art.specOf(T.id) ? `<div><span>Length</span><b>${Art.specOf(T.id).len} m</b></div><div><span>Wingspan</span><b>${Art.specOf(T.id).span} m</b></div><div><span>Engines</span><b>${Art.specOf(T.id).eng}</b></div>` : "")}<div><span>Typical range</span><b>${T.range.toLocaleString()} km</b></div><div><span>Simulated seats</span><b>${total}</b></div><div><span>Layout</span><b>${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</b></div></div></div></div>`;
   }
   function cabinStep() {
     A.title("Cabin class");
@@ -229,7 +229,7 @@
           const ok = f.fares[c] != null, fare = ok ? f.fares[c] : null, seg = f.segs[0], cab = ok ? E.CONFIGS[seg.config].cabins.find((x) => x.c === c) : null, bag = E.baggage(E.AL[f.carrier], c);
           const delta = ok ? fare - f.fares[cur] : 0;
           return `<button type="button" class="ccard" role="radio" aria-checked="${cur === c}" data-c="${c}" ${ok ? "" : "disabled"} aria-label="${E.CABINS[c].name}${ok ? "" : ", not available on this journey"}">
-            <div class="cc-art">${Art.cabin(c)}<span class="glass illus" style="font-size:10px;padding:2px 8px">Illustration</span><span class="cc-check">${icon("check")}</span></div>
+            <div class="cc-art">${Art.cabin(c, cab && cab.groups.map((g) => g.length))}<span class="glass illus" style="font-size:10px;padding:2px 8px">Illustration</span>${cab ? `<span class="cc-lay">${cab.groups.map((g) => g.length).join("-")} layout</span>` : ""}<span class="cc-check">${icon("check")}</span></div>
             <div class="cc-b"><h4>${E.CABINS[c].name}</h4><p>${CAB_FEAT[c]}</p>
               ${ok ? `<ul class="cc-feat"><li>${icon("check")}${esc(cab.seat)}</li><li>${icon("check")}Pitch ${esc(cab.pitch)} · layout ${cab.groups.map((g) => g.length).join("-")}</li><li>${icon("check")}${esc(bag.short)}</li><li>${icon("check")}${c === "Y" ? "Seat selection from a small fee" : "Seat selection included"}</li></ul>
               <div class="cc-price"><b>${money(fare)}</b><span>${cur === c ? "selected" : delta > 0 ? "+" + money(delta) : money(delta)} per adult</span></div>`
@@ -336,17 +336,20 @@
     }
     const C = S.contact;
     main.innerHTML = `<div class="wrap">${progress(5)}<div class="bk-layout"><div class="panel"><div class="panel-h"><div><h2>Who's travelling?</h2><p>Enter names in Latin letters, as they will appear on travel documents. This demo asks for no passport, gender or payment details.</p></div></div>
+      <div class="pf-tips"><span>${icon("check")}Names as on your travel ID</span><span>${icon("info")}No passport or payment needed</span><span>${icon("clock")}Takes about a minute</span></div><div class="pf-meter" aria-live="polite"><div class="pf-bar"><i id="pf-fill"></i></div><span id="pf-txt"></span></div>
       <form id="pf" novalidate>${S.passengers.map((p, i) => `<fieldset class="pax-form" style="border:1px solid var(--line)"><legend class="sr">Passenger ${i + 1}</legend><h4><i>${i + 1}</i> Passenger ${i + 1} <span class="tag">${p.type}</span>${p.type === "Infant" ? `<span class="small muted">Travels on an adult's lap</span>` : ""}</h4>
-        <div class="form-grid"><label class="fl"><span>First name</span><input class="inp" data-f="first" data-i="${i}" value="${esc(p.first)}" autocomplete="given-name" maxlength="40"><span class="em"></span></label>
-          <label class="fl"><span>Middle name <em>(optional)</em></span><input class="inp" data-f="middle" data-i="${i}" value="${esc(p.middle)}" autocomplete="additional-name" maxlength="40"><span class="em"></span></label>
-          <label class="fl"><span>Last name</span><input class="inp" data-f="last" data-i="${i}" value="${esc(p.last)}" autocomplete="family-name" maxlength="40"><span class="em"></span></label>
+        <div class="form-grid"><label class="fl"><span>First name</span><input class="inp" placeholder="e.g. Juan" data-f="first" data-i="${i}" value="${esc(p.first)}" autocomplete="given-name" maxlength="40"><span class="em"></span></label>
+          <label class="fl"><span>Middle name <em>(optional)</em></span><input class="inp" placeholder="Optional" data-f="middle" data-i="${i}" value="${esc(p.middle)}" autocomplete="additional-name" maxlength="40"><span class="em"></span></label>
+          <label class="fl"><span>Last name</span><input class="inp" placeholder="e.g. Dela Cruz" data-f="last" data-i="${i}" value="${esc(p.last)}" autocomplete="family-name" maxlength="40"><span class="em"></span></label>
           <label class="fl"><span>Date of birth</span><input class="inp" type="date" data-f="dob" data-i="${i}" value="${p.dob}" min="${dobRange(p.type).min}" max="${dobRange(p.type).max}"><span class="em"></span></label>
           <label class="fl s2"><span>Nationality</span><select class="inp" data-f="nationality" data-i="${i}">${E.COUNTRIES.map((c) => `<option value="${c.cc}" ${c.cc === p.nationality ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div></fieldset>`).join("")}
         <fieldset class="pax-form" style="border:1px solid var(--line)"><legend class="sr">Contact</legend><h4><i>@</i> Contact details <span class="small muted">for the booking confirmation (not sent anywhere)</span></h4>
-          <div class="form-grid"><label class="fl s2"><span>Email</span><input class="inp" type="email" id="em" value="${esc(C.email)}" autocomplete="email"><span class="em"></span></label>
-          <div class="fl"><span>Mobile phone</span><div class="phone"><select class="inp" id="dial" aria-label="Country code">${DIAL.map(([d, c]) => `<option value="${d}" ${d === C.dial ? "selected" : ""}>${d} ${c}</option>`).join("")}</select><input class="inp" id="ph" inputmode="tel" value="${esc(C.phone)}" autocomplete="tel-national" aria-label="Phone number"></div><span class="em"></span></div></div></fieldset>
+          <div class="form-grid"><label class="fl s2"><span>Email</span><input class="inp" type="email" placeholder="name@example.com" id="em" value="${esc(C.email)}" autocomplete="email"><span class="em"></span></label>
+          <div class="fl"><span>Mobile phone</span><div class="phone"><select class="inp" id="dial" aria-label="Country code">${DIAL.map(([d, c]) => `<option value="${d}" ${d === C.dial ? "selected" : ""}>${d} ${c}</option>`).join("")}</select><input class="inp" placeholder="917 123 4567" id="ph" inputmode="tel" value="${esc(C.phone)}" autocomplete="tel-national" aria-label="Phone number"></div><span class="em"></span></div></div></fieldset>
         <div class="bk-nav"><a class="btn" href="#/book/seats">← Seats</a><span class="err" id="perr" role="alert"></span><button class="btn pri lg" type="submit">Review booking →</button></div></form></div><div id="asd">${aside(5)}</div></div></div>`;
     const form = $("#pf");
+    const meter = () => { const need = [...form.querySelectorAll('[data-f="first"],[data-f="last"],[data-f="dob"],#em,#ph')], ok = need.filter((x) => x.value.trim()).length; $("#pf-fill").style.width = Math.round((ok / need.length) * 100) + "%"; $("#pf-txt").textContent = ok === need.length ? "All set. Ready to review" : `${ok} of ${need.length} required fields done`; };
+    form.addEventListener("input", meter); form.addEventListener("change", meter); meter();
     const setErr = (el, m) => { const l = el.closest(".fl"); l.classList.toggle("bad", !!m); const em = l.querySelector(".em"); if (em) em.textContent = m || ""; el.setAttribute("aria-invalid", !!m); };
     const check = {
       first: (v) => !v.trim() ? "Enter a first name" : !NAME_RE.test(v.trim()) ? "Use Latin letters only (A–Z)" : "",

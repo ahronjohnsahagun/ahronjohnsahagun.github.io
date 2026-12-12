@@ -78,7 +78,7 @@
         <div class="field dep-field"><button type="button" class="fbtn"></button></div>
         <div class="field ret-field"><button type="button" class="fbtn"></button></div>
         <div class="field pax-field"><button type="button" class="fbtn"></button></div>
-        <label class="field cabin-field"><span class="flbl">Cabin</span><select class="cabin-sel" aria-label="Cabin class">${Object.entries(E.CABINS).map(([k, c]) => `<option value="${k}" ${k === q.cabin ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>
+        <div class="field cabin-field"><button type="button" class="fbtn"></button></div>
         <button class="btn pri sf-go" type="submit">${icon("search")} Search flights</button>
       </div></form>`;
     const form = host.querySelector("form"), grid = form.querySelector(".sf-grid");
@@ -103,7 +103,7 @@
       if (q.trip === "round" && (!q.ret || q.ret < q.dep)) q.ret = E.addDays(q.dep, 7);
       ret.paint();
     }));
-    form.querySelector(".cabin-sel").addEventListener("change", (e) => { q.cabin = e.target.value; });
+    UI.cabinField(form.querySelector(".cabin-field"), { get: () => q.cabin, set: (c) => { q.cabin = c; } });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       $$(".field", form).forEach(clearErr);
@@ -232,10 +232,11 @@
     title("International flights");
     const routes = (window.FEATURED_ROUTES || []).map(([f, t, id]) => ({ f, t, d: dest(id), best: SAMPLE_WINDOW(f, t) }));
     const ns = nonstopsFrom("MNL").slice(0, 8);
-    main.innerHTML = `<section class="hero"><div class="hero-bg" style="background-image:url('${UI.unsplash(window.HERO_PHOTO, 1800)}')"></div>
+    main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-bg" style="background-image:url('${UI.unsplash(window.HERO_PHOTO, 1800)}')"></div>
         <div class="wrap"><span class="eyebrow" style="color:var(--gold)">Lakbay · from Manila to the world</span>
           <h1>Every journey starts <em>with a lakbay.</em></h1>
           <p class="lead">Search ${E.AIRPORTS.length} airports in ${new Set(E.AIRPORTS.map((a) => a.cc)).size} countries, compare ${E.AIRLINES.length} airlines, pick your cabin and seat, and walk away with a boarding pass — all in a portfolio demo running on sample data.</p>
+          <div class="hero-hl">${[["seat","Live seat maps"],["ticket","PDF boarding passes"],["clock","Local-time accurate"],["globe","6 world regions"]].map(([i, t]) => `<span>${icon(i)}${t}</span>`).join("")}</div>
           <div class="hero-stats"><div><b>${E.AIRPORTS.length}</b><span>Airports</span></div><div><b>${E.AIRLINES.length}</b><span>Airlines</span></div><div><b>${Object.keys(E.TYPES).length}</b><span>Aircraft types</span></div><div><b>4</b><span>Cabin classes</span></div></div></div></section>
       <div class="wrap search-dock" id="search"></div>
 
@@ -258,13 +259,15 @@
       <section class="sec wrap reveal" aria-labelledby="h-map"><div class="sec-head"><div><span class="eyebrow">Explore</span><h2 class="display" id="h-map">The world, <em>one tap away</em></h2><p>Drag to pan, use + and − to zoom. Choose an origin to redraw the routes.</p></div></div><div id="home-map"></div></section>
 
       <section class="sec reveal" aria-labelledby="h-al"><div class="wrap sec-head"><div><span class="eyebrow">Airlines</span><h2 class="display" id="h-al">${E.AIRLINES.length} airlines, <em>six regions</em></h2></div><a class="btn" href="#/airlines">Airline directory ${icon("chev")}</a></div>
-        <div class="marquee" aria-label="Airlines in the demo"><div class="marquee-track">${[...E.AIRLINES, ...E.AIRLINES].map((a, i) => `<a class="mq-item" href="#/airlines?al=${a.code}" ${i >= E.AIRLINES.length ? 'aria-hidden="true" tabindex="-1"' : ""}>${D.logoHTML(a.code, "sm")}${esc(a.name)}</a>`).join("")}</div></div></section>
+        <div class="marquee" aria-label="Airlines in the demo">${[E.AIRLINES, E.AIRLINES.slice().reverse()].map((L, r) => `<div class="marquee-track${r ? " rev" : ""}">${[...L, ...L].map((a, i) => `<a class="mq-item" href="#/airlines?al=${a.code}" ${i >= L.length ? 'aria-hidden="true" tabindex="-1"' : ""}>${D.logoHTML(a.code, "sm")}${esc(a.name)}<small>${a.code}</small></a>`).join("")}</div>`).join("")}</div></section>
 
       <section class="sec wrap reveal" aria-labelledby="h-gtk"><div class="sec-head"><div><span class="eyebrow">Good to know</span><h2 class="display" id="h-gtk">Before you <em>fly</em></h2></div></div>
-        <div class="gtk"><div><span class="ib">${icon("bag")}</span><h3>Sample baggage rules</h3><p>The demo uses one simple policy for every airline. Real allowances differ by airline, route and fare.</p>
-          <table class="bag-t"><tr><td>Economy (full-service)</td><td>1 × 23 kg</td></tr><tr><td>Economy (low-cost)</td><td>Cabin 7 kg only</td></tr><tr><td>Premium Economy</td><td>2 × 23 kg</td></tr><tr><td>Business</td><td>2 × 32 kg</td></tr><tr><td>First</td><td>3 × 32 kg</td></tr></table></div>
-          <div><span class="ib">${icon("clock")}</span><h3>Local times, everywhere</h3><p>Departure times use the origin airport's time zone and arrivals use the destination's, with daylight-saving time applied from the IANA time-zone database. Crossing the date line can make a flight “arrive before it leaves”.</p></div>
-          <div><span class="ib">${icon("info")}</span><h3>What's real here</h3><p>Airports, countries, time zones, airline hubs, fleets and aircraft types come from real reference data. Schedules, fares, seat maps, availability and bookings are simulated, and no payment is ever taken.</p></div></div></section>`;
+        <div class="gtk"><div class="gk"><em class="gn">01</em><span class="ib">${icon("bag")}</span><h3>Sample baggage rules</h3><p>The demo uses one simple policy for every airline. Real allowances differ by airline, route and fare.</p>
+          <table class="bag-t"><tr><td>Economy (full-service)</td><td>1 × 23 kg</td></tr><tr><td>Economy (low-cost)</td><td>Cabin 7 kg only</td></tr><tr><td>Premium Economy</td><td>2 × 23 kg</td></tr><tr><td>Business</td><td>2 × 32 kg</td></tr><tr><td>First Class</td><td>3 × 32 kg</td></tr></table></div>
+          <div class="gk"><em class="gn">02</em><span class="ib">${icon("clock")}</span><h3>Local times, everywhere</h3><p>Departure times use the origin airport's time zone and arrivals use the destination's, with daylight-saving time applied from the IANA time-zone database. Crossing the date line can make a flight “arrive before it leaves”.</p></div>
+          <div class="gk"><em class="gn">03</em><span class="ib">${icon("info")}</span><h3>What's real here</h3><p>Airports, countries, time zones, airline hubs, fleets and aircraft types come from real reference data. Schedules, fares, seat maps, availability and bookings are simulated, and no payment is ever taken.</p></div></div></section>
+      <section class="wrap reveal"><div class="cta-band"><div><span class="eyebrow" style="color:var(--gold)">Ready for takeoff?</span><h2 class="display">Your next <em>lakbay</em> is one search away.</h2><p>Pick a route, choose your seat and download your boarding pass in under two minutes.</p></div><button type="button" class="btn pri lg cta-go">Search flights</button></div></section>`;
+    main.querySelector(".cta-go").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     heroForm = searchForm($("#search"));
     destGrid($("#home-dest"), window.DESTINATIONS.slice(0, 6));
     window.WorldMap.create($("#home-map"), { mode: "explore", origin: "MNL", featured: window.DESTINATIONS.map((d) => ({ code: d.code, label: d.city, dest: d.id })),
@@ -344,7 +347,7 @@
       <div><h3 style="font-size:15px;margin-bottom:6px">Hubs</h3>${a.hubs.map((h) => E.AP[h] ? `<div class="small" style="padding:4px 0">${flag(E.AP[h].cc)} <b class="mono">${h}</b> ${esc(E.AP[h].name)}, ${esc(E.AP[h].city)}</div>` : "").join("")}</div>
       <div><h3 style="font-size:15px">Fleet</h3><p class="small muted">Passenger aircraft as of mid-2026 (public sources). Configurations are simulated typical layouts, not the airline's certified seat maps.</p>
         <div style="overflow-x:auto"><table class="fleet-table"><thead><tr><th>Aircraft</th><th>Status</th><th>Simulated layout</th></tr></thead><tbody>
-        ${fleet.map((f) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="ac-thumb">${Art.aircraft(f.type.shape, a.color)}</span><span><b>${esc(f.type.name)}</b><br><span class="small muted mono">${f.type.icao} · ${f.type.range.toLocaleString()} km</span></span></div></td>
+        ${fleet.map((f) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="ac-thumb">${Art.aircraft(f.type.shape, a.color, { id: f.type.id })}</span><span><b>${esc(f.type.name)}</b><br><span class="small muted mono">${f.type.icao} · ${f.type.range.toLocaleString()} km</span></span></div></td>
           <td><span class="tag ${f.status === "Active" ? "ok" : f.status === "On order" ? "brand" : ""}">${f.status}</span></td><td class="small">${esc(cabinsOf(f.config))}<br><span class="muted">${seats(f.config)} seats</span></td></tr>`).join("")}</tbody></table></div>
         <p class="small muted" style="margin-top:6px">Aircraft drawings are illustrations in the airline's colour, not photographs.</p></div>
       <a class="btn pri" href="${searchHash(Object.assign({}, S.q, { from: a.hubs[0], to: S.q.to && S.q.to !== a.hubs[0] ? S.q.to : "" }))}" ${S.q.to && S.q.to !== a.hubs[0] ? "" : `data-hub="${a.hubs[0]}"`}>${icon("plane")} Fly from ${E.AP[a.hubs[0]] ? esc(E.AP[a.hubs[0]].city) : a.hubs[0]}</a>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lakbay · International flight booking (portfolio demo)</title>
+  <meta name="description" content="Lakbay: an international flight booking demo by Ahron John Sahagun. Sample schedules and fares, real airports, airlines and time zones.">
+  <meta name="theme-color" content="#0b1b33">
+  <script>
+    /* Theme before paint. ?theme= (set by the portfolio mockups) wins, then the saved choice, then the OS */
+    (function () {
+      var q = new URLSearchParams(location.search), t = q.get("theme"), s = null;
+      try { s = localStorage.getItem("lakbay.theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = (s === "light" || s === "dark") ? s : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+      if (q.get("embed")) document.documentElement.dataset.embed = q.get("embed");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/docs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="demo-strip" role="note"><span class="dot"></span>Portfolio demo · sample schedules, fares &amp; seat availability · no real bookings or payments</div>
+
+  <header class="top" id="top">
+    <a class="brand" href="#/" aria-label="Lakbay home"><span class="lk-mark" aria-hidden="true"></span><b>Lakbay</b></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-nav="home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#/destinations" data-nav="destinations"><svg class="ic"><use href="#i-globe"/></svg><span>Destinations</span></a>
+      <a href="#/flights" data-nav="flights"><svg class="ic"><use href="#i-plane"/></svg><span>Flights</span></a>
+      <a href="#/airlines" data-nav="airlines"><svg class="ic"><use href="#i-tail"/></svg><span>Airlines</span></a>
+      <a href="#/bookings" data-nav="bookings"><svg class="ic"><use href="#i-ticket"/></svg><span>My Bookings</span><i class="badge" id="nav-count" hidden></i></a>
+    </nav>
+    <div class="top-tools">
+      <label class="cur"><span class="sr">Display currency</span><select id="currency" aria-label="Display currency"></select></label>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle dark mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="foot" id="foot">
+    <div class="foot-in">
+      <div><a class="brand" href="#/"><span class="lk-mark" aria-hidden="true"></span><b>Lakbay</b></a>
+        <p>A portfolio demonstration by Ahron John Sahagun. Flight schedules, fares, seat availability and bookings are simulated. Nothing here is a live offer or a real reservation.</p></div>
+      <div><h4>Data</h4><p>Airports: curated list in the OurAirports schema · Countries: ISO 3166 via the browser's Unicode CLDR data · Fleets compiled from public information (mid-2026) · Cabin layouts simulated · Photos: Unsplash · Airline logos are trademarks of their owners, shown for identification.</p></div>
+      <div><h4>Explore</h4><p><a href="#/destinations">Destinations</a> · <a href="#/flights">Flights</a> · <a href="#/airlines">Airlines</a> · <a href="#/bookings">My Bookings</a></p></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+    <symbol id="i-tail" viewBox="0 0 24 24"><path d="M4 20h16M6 20 9 4h4l3 9h4l-2 7"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path d="M7 3v9a3 3 0 0 0 3 3h7M5 21v-4h12l2 4M17 15v-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></symbol>
+  </svg>
+
+  <!-- Data (classic scripts so the demo also runs from file://) -->
+  <script src="js/data/airports.js"></script>
+  <script src="js/data/airlines.js"></script>
+  <script src="js/data/fleet.js"></script>
+  <script src="js/data/destinations.js"></script>
+  <script src="js/lib/qr.js"></script>
+  <script src="js/lib/pdf-widths.js"></script>
+  <script src="js/lib/pdf.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/flow.js"></script>
+</body>
+</html>

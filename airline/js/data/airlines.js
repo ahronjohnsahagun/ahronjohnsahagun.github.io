@@ -1,0 +1,126 @@
+/* Airline directory
+   ----------------------------------------------------------------------------
+   Operating commercial passenger airlines (as of late 2026), grouped by region.
+
+     [IATA code, airline name, ISO country, region, hub airports, model, alliance, brand colour, cabins]
+
+   model:   "full" = full-service carrier, "lcc" = low-cost carrier
+   cabins:  Y economy · W premium economy · J business · F first (what the demo fare engine may sell)
+   Logos are trademarks of their owners. They are loaded by IATA code from a public airline-logo CDN
+   purely to identify each carrier; if a logo cannot load, a monogram in the brand colour is shown. */
+window.AIRLINES_RAW = [
+  // ---------- Asia-Pacific ----------
+  ["PR", "Philippine Airlines", "PH", "Asia-Pacific", ["MNL", "CEB"], "full", "", "#0a3a85", "YWJ"],
+  ["5J", "Cebu Pacific", "PH", "Asia-Pacific", ["MNL", "CEB", "CRK"], "lcc", "", "#f6c400", "Y"],
+  ["Z2", "Philippines AirAsia", "PH", "Asia-Pacific", ["MNL", "CEB"], "lcc", "", "#e2231a", "Y"],
+  ["AK", "AirAsia", "MY", "Asia-Pacific", ["KUL", "BKI", "PEN"], "lcc", "", "#e2231a", "Y"],
+  ["SQ", "Singapore Airlines", "SG", "Asia-Pacific", ["SIN"], "full", "Star Alliance", "#1d2f6f", "YWJF"],
+  ["TR", "Scoot", "SG", "Asia-Pacific", ["SIN"], "lcc", "", "#f7d117", "Y"],
+  ["JL", "Japan Airlines", "JP", "Asia-Pacific", ["HND", "NRT", "KIX"], "full", "oneworld", "#cc0000", "YWJF"],
+  ["NH", "All Nippon Airways (ANA)", "JP", "Asia-Pacific", ["HND", "NRT", "KIX"], "full", "Star Alliance", "#13448f", "YWJF"],
+  ["MM", "Peach Aviation", "JP", "Asia-Pacific", ["KIX", "NRT", "OKA"], "lcc", "", "#d6006f", "Y"],
+  ["ZG", "ZIPAIR", "JP", "Asia-Pacific", ["NRT"], "lcc", "", "#0b1f2a", "YJ"],
+  ["KE", "Korean Air", "KR", "Asia-Pacific", ["ICN", "GMP"], "full", "SkyTeam", "#00a1de", "YJF"],
+  ["OZ", "Asiana Airlines", "KR", "Asia-Pacific", ["ICN", "GMP"], "full", "Star Alliance", "#b8004c", "YJ"],
+  ["7C", "Jeju Air", "KR", "Asia-Pacific", ["ICN", "GMP", "CJU"], "lcc", "", "#ff5000", "Y"],
+  ["CX", "Cathay Pacific", "HK", "Asia-Pacific", ["HKG"], "full", "oneworld", "#006564", "YWJF"],
+  ["HX", "Hong Kong Airlines", "HK", "Asia-Pacific", ["HKG"], "full", "", "#b21f2d", "YJ"],
+  ["UO", "HK Express", "HK", "Asia-Pacific", ["HKG"], "lcc", "", "#6a1b9a", "Y"],
+  ["BR", "EVA Air", "TW", "Asia-Pacific", ["TPE"], "full", "Star Alliance", "#00704a", "YWJ"],
+  ["CI", "China Airlines", "TW", "Asia-Pacific", ["TPE"], "full", "SkyTeam", "#c4007a", "YWJ"],
+  ["JX", "STARLUX Airlines", "TW", "Asia-Pacific", ["TPE"], "full", "", "#9c7b4a", "YWJF"],
+  ["CA", "Air China", "CN", "Asia-Pacific", ["PEK", "CTU"], "full", "Star Alliance", "#c8102e", "YWJF"],
+  ["MU", "China Eastern Airlines", "CN", "Asia-Pacific", ["PVG", "SHA", "KMG"], "full", "SkyTeam", "#0b2a5b", "YWJ"],
+  ["CZ", "China Southern Airlines", "CN", "Asia-Pacific", ["CAN", "PKX"], "full", "", "#0071bc", "YWJ"],
+  ["HU", "Hainan Airlines", "CN", "Asia-Pacific", ["HAK", "PEK"], "full", "", "#c8102e", "YJ"],
+  ["TG", "Thai Airways", "TH", "Asia-Pacific", ["BKK"], "full", "Star Alliance", "#4b2b7f", "YJ"],
+  ["PG", "Bangkok Airways", "TH", "Asia-Pacific", ["BKK", "USM"], "full", "", "#0090c5", "YJ"],
+  ["FD", "Thai AirAsia", "TH", "Asia-Pacific", ["DMK"], "lcc", "", "#e2231a", "Y"],
+  ["MH", "Malaysia Airlines", "MY", "Asia-Pacific", ["KUL"], "full", "oneworld", "#003e7e", "YJ"],
+  ["GA", "Garuda Indonesia", "ID", "Asia-Pacific", ["CGK", "DPS"], "full", "SkyTeam", "#00759e", "YJ"],
+  ["VN", "Vietnam Airlines", "VN", "Asia-Pacific", ["HAN", "SGN"], "full", "SkyTeam", "#00557a", "YWJ"],
+  ["VJ", "VietJet Air", "VN", "Asia-Pacific", ["SGN", "HAN"], "lcc", "", "#e31d1a", "Y"],
+  ["BI", "Royal Brunei Airlines", "BN", "Asia-Pacific", ["BWN"], "full", "", "#1d2a4b", "YJ"],
+  ["AI", "Air India", "IN", "Asia-Pacific", ["DEL", "BOM"], "full", "Star Alliance", "#d6001c", "YWJF"],
+  ["6E", "IndiGo", "IN", "Asia-Pacific", ["DEL", "BOM", "BLR"], "lcc", "", "#1d1f6b", "YJ"],
+  ["UL", "SriLankan Airlines", "LK", "Asia-Pacific", ["CMB"], "full", "oneworld", "#0b3b7a", "YJ"],
+  ["BG", "Biman Bangladesh Airlines", "BD", "Asia-Pacific", ["DAC"], "full", "", "#0a6b3a", "YJ"],
+  ["KC", "Air Astana", "KZ", "Asia-Pacific", ["ALA", "NQZ"], "full", "", "#b3995d", "YJ"],
+  ["HY", "Uzbekistan Airways", "UZ", "Asia-Pacific", ["TAS"], "full", "", "#0f5aa8", "YJ"],
+  ["QF", "Qantas Airways", "AU", "Asia-Pacific", ["SYD", "MEL", "BNE", "PER"], "full", "oneworld", "#e0001b", "YWJF"],
+  ["VA", "Virgin Australia", "AU", "Asia-Pacific", ["BNE", "SYD", "MEL"], "full", "", "#cc0033", "YJ"],
+  ["JQ", "Jetstar Airways", "AU", "Asia-Pacific", ["MEL", "SYD", "BNE"], "lcc", "", "#ff5f00", "YJ"],
+  ["NZ", "Air New Zealand", "NZ", "Asia-Pacific", ["AKL", "CHC"], "full", "Star Alliance", "#000000", "YWJ"],
+  ["FJ", "Fiji Airways", "FJ", "Asia-Pacific", ["NAN"], "full", "oneworld", "#1b2a52", "YJ"],
+
+  // ---------- Middle East ----------
+  ["EK", "Emirates", "AE", "Middle East", ["DXB"], "full", "", "#d71921", "YWJF"],
+  ["EY", "Etihad Airways", "AE", "Middle East", ["AUH"], "full", "", "#bd8b13", "YJF"],
+  ["FZ", "flydubai", "AE", "Middle East", ["DXB"], "lcc", "", "#00558c", "YJ"],
+  ["G9", "Air Arabia", "AE", "Middle East", ["SHJ"], "lcc", "", "#e1251b", "Y"],
+  ["QR", "Qatar Airways", "QA", "Middle East", ["DOH"], "full", "oneworld", "#5c0632", "YJF"],
+  ["SV", "Saudia", "SA", "Middle East", ["JED", "RUH"], "full", "SkyTeam", "#006c35", "YJF"],
+  ["WY", "Oman Air", "OM", "Middle East", ["MCT"], "full", "oneworld", "#7a5c2e", "YJ"],
+  ["GF", "Gulf Air", "BH", "Middle East", ["BAH"], "full", "", "#9b7a3b", "YJ"],
+  ["KU", "Kuwait Airways", "KW", "Middle East", ["KWI"], "full", "", "#0d4ea2", "YJ"],
+  ["RJ", "Royal Jordanian", "JO", "Middle East", ["AMM"], "full", "oneworld", "#2b2b2b", "YJ"],
+  ["LY", "El Al Israel Airlines", "IL", "Middle East", ["TLV"], "full", "", "#0d2a6d", "YWJ"],
+
+  // ---------- Europe ----------
+  ["BA", "British Airways", "GB", "Europe", ["LHR", "LGW"], "full", "oneworld", "#075aaa", "YWJF"],
+  ["VS", "Virgin Atlantic", "GB", "Europe", ["LHR", "MAN"], "full", "SkyTeam", "#da0530", "YWJ"],
+  ["U2", "easyJet", "GB", "Europe", ["LGW", "MAN", "GVA"], "lcc", "", "#ff6600", "Y"],
+  ["EI", "Aer Lingus", "IE", "Europe", ["DUB"], "full", "", "#008374", "YJ"],
+  ["FR", "Ryanair", "IE", "Europe", ["DUB", "STN", "BCN"], "lcc", "", "#073590", "Y"],
+  ["LH", "Lufthansa", "DE", "Europe", ["FRA", "MUC"], "full", "Star Alliance", "#05164d", "YWJF"],
+  ["AF", "Air France", "FR", "Europe", ["CDG", "ORY"], "full", "SkyTeam", "#002157", "YWJF"],
+  ["KL", "KLM Royal Dutch Airlines", "NL", "Europe", ["AMS"], "full", "SkyTeam", "#00a1de", "YWJ"],
+  ["TK", "Turkish Airlines", "TR", "Europe", ["IST"], "full", "Star Alliance", "#c70a0c", "YWJ"],
+  ["PC", "Pegasus Airlines", "TR", "Europe", ["SAW"], "lcc", "", "#fdb913", "Y"],
+  ["LX", "Swiss International Air Lines", "CH", "Europe", ["ZRH", "GVA"], "full", "Star Alliance", "#e2001a", "YWJF"],
+  ["OS", "Austrian Airlines", "AT", "Europe", ["VIE"], "full", "Star Alliance", "#e30613", "YWJ"],
+  ["SN", "Brussels Airlines", "BE", "Europe", ["BRU"], "full", "Star Alliance", "#0b1f5c", "YWJ"],
+  ["IB", "Iberia", "ES", "Europe", ["MAD"], "full", "oneworld", "#d7192d", "YWJ"],
+  ["UX", "Air Europa", "ES", "Europe", ["MAD"], "full", "SkyTeam", "#0a3a7a", "YJ"],
+  ["VY", "Vueling", "ES", "Europe", ["BCN"], "lcc", "", "#ffcc00", "Y"],
+  ["TP", "TAP Air Portugal", "PT", "Europe", ["LIS", "OPO"], "full", "Star Alliance", "#00a651", "YJ"],
+  ["AZ", "ITA Airways", "IT", "Europe", ["FCO", "LIN"], "full", "Star Alliance", "#0a2a6b", "YWJ"],
+  ["AY", "Finnair", "FI", "Europe", ["HEL"], "full", "oneworld", "#0b1560", "YWJ"],
+  ["SK", "Scandinavian Airlines (SAS)", "SE", "Europe", ["CPH", "ARN", "OSL"], "full", "SkyTeam", "#000f64", "YWJ"],
+  ["DY", "Norwegian", "NO", "Europe", ["OSL", "ARN", "CPH"], "lcc", "", "#d81939", "Y"],
+  ["FI", "Icelandair", "IS", "Europe", ["KEF"], "full", "", "#0a2c6b", "YJ"],
+  ["LO", "LOT Polish Airlines", "PL", "Europe", ["WAW"], "full", "Star Alliance", "#11397e", "YWJ"],
+  ["W6", "Wizz Air", "HU", "Europe", ["BUD", "WAW", "OTP"], "lcc", "", "#c6007e", "Y"],
+  ["A3", "Aegean Airlines", "GR", "Europe", ["ATH"], "full", "Star Alliance", "#1d4b8f", "YJ"],
+
+  // ---------- North America ----------
+  ["AA", "American Airlines", "US", "North America", ["DFW", "CLT", "MIA", "ORD", "PHL", "JFK", "LAX"], "full", "oneworld", "#0078d2", "YWJ"],
+  ["DL", "Delta Air Lines", "US", "North America", ["ATL", "DTW", "MSP", "JFK", "LAX", "SEA", "SLC", "BOS"], "full", "SkyTeam", "#c01933", "YWJ"],
+  ["UA", "United Airlines", "US", "North America", ["ORD", "EWR", "IAH", "SFO", "IAD", "DEN", "LAX", "GUM"], "full", "Star Alliance", "#002244", "YWJ"],
+  ["WN", "Southwest Airlines", "US", "North America", ["DEN", "LAS", "PHX", "ATL", "AUS"], "lcc", "", "#304cb2", "Y"],
+  ["AS", "Alaska Airlines", "US", "North America", ["SEA", "PDX", "SFO", "ANC", "HNL"], "full", "oneworld", "#01426a", "YJ"],
+  ["B6", "JetBlue", "US", "North America", ["JFK", "BOS"], "full", "", "#0033a0", "YJ"],
+  ["AC", "Air Canada", "CA", "North America", ["YYZ", "YVR", "YUL"], "full", "Star Alliance", "#d22630", "YWJ"],
+  ["WS", "WestJet", "CA", "North America", ["YYC", "YYZ"], "full", "", "#00a3ad", "YWJ"],
+  ["AM", "Aeroméxico", "MX", "North America", ["MEX"], "full", "SkyTeam", "#0b2343", "YJ"],
+  ["Y4", "Volaris", "MX", "North America", ["MEX", "GDL"], "lcc", "", "#a12885", "Y"],
+
+  // ---------- Latin America ----------
+  ["CM", "Copa Airlines", "PA", "Latin America", ["PTY"], "full", "Star Alliance", "#0a2b6b", "YJ"],
+  ["AV", "Avianca", "CO", "Latin America", ["BOG"], "full", "", "#da291c", "YJ"],
+  ["LA", "LATAM Airlines", "CL", "Latin America", ["SCL", "GRU", "LIM", "BOG"], "full", "", "#1b0088", "YWJ"],
+  ["AR", "Aerolíneas Argentinas", "AR", "Latin America", ["EZE", "AEP"], "full", "SkyTeam", "#0d8dcf", "YJ"],
+  ["G3", "GOL Linhas Aéreas", "BR", "Latin America", ["GRU", "GIG", "BSB"], "lcc", "", "#ff7020", "Y"],
+  ["AD", "Azul Brazilian Airlines", "BR", "Latin America", ["GRU", "BSB"], "full", "", "#0b2c84", "YJ"],
+
+  // ---------- Africa ----------
+  ["ET", "Ethiopian Airlines", "ET", "Africa", ["ADD"], "full", "Star Alliance", "#078930", "YJ"],
+  ["KQ", "Kenya Airways", "KE", "Africa", ["NBO"], "full", "SkyTeam", "#c8102e", "YJ"],
+  ["MS", "EgyptAir", "EG", "Africa", ["CAI"], "full", "Star Alliance", "#0a2a5b", "YJ"],
+  ["SA", "South African Airways", "ZA", "Africa", ["JNB"], "full", "Star Alliance", "#00205b", "YJ"],
+  ["AT", "Royal Air Maroc", "MA", "Africa", ["CMN"], "full", "oneworld", "#c8102e", "YJ"],
+  ["WB", "RwandAir", "RW", "Africa", ["KGL"], "full", "", "#00a1de", "YJ"],
+  ["MK", "Air Mauritius", "MU", "Africa", ["MRU"], "full", "", "#c8102e", "YJ"],
+  ["TU", "Tunisair", "TN", "Africa", ["TUN"], "full", "", "#e2001a", "YJ"],
+  ["HF", "Air Côte d'Ivoire", "CI", "Africa", ["ABJ"], "full", "", "#f77f00", "YJ"]
+];

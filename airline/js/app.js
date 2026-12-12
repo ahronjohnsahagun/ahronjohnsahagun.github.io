@@ -1,0 +1,397 @@
+/* Lakbay app shell: state, router, search form, and the browse pages
+   (home, destinations, airlines, my bookings). The booking flow lives in js/flow.js. */
+(function () {
+  "use strict";
+  const E = window.Engine, D = window.Docs, UI = window.UI, Art = window.Art;
+  const { $, $$, esc, icon, flag, money } = UI;
+  const main = $("#main");
+
+  /* ---------- State (draft survives reloads and going back; cleared after booking) ---------- */
+  const DRAFT = "lakbay.draft";
+  const blankQ = () => ({ trip: "round", from: "MNL", to: "", dep: E.addDays(E.todayKey(), 21), ret: E.addDays(E.todayKey(), 28), pax: { adults: 1, children: 0, infants: 0 }, cabin: "Y" });
+  let S = { q: blankQ(), sel: null, cabins: {}, seats: {}, bags: 0, passengers: [], contact: { email: "", dial: "+63", phone: "" }, ack: false };
+  try { const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null"); if (d && d.q) S = Object.assign(S, d); } catch (e) {}
+  // a stale draft (dates in the past) starts fresh
+  if (S.q.dep < E.todayKey()) { S.q.dep = E.addDays(E.todayKey(), 21); S.q.ret = E.addDays(E.todayKey(), 28); }
+  if (S.sel && S.sel.out && S.sel.out.segs[0].dep < Date.now()) S.sel = null;
+  const save = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify(S)); } catch (e) {} };
+  const resetBooking = () => { S.sel = null; S.cabins = {}; S.seats = {}; S.bags = 0; S.ack = false; save(); };
+
+  /* ---------- Router ---------- */
+  const views = {};
+  function parse() {
+    const h = location.hash.replace(/^#/, "") || "/";
+    const [path, qs] = h.split("?");
+    return { path, parts: path.split("/").filter(Boolean), params: new URLSearchParams(qs || "") };
+  }
+  const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
+  let lastPath = null;
+  function render() {
+    UI.closePop();
+    closeDrawer();
+    const r = parse();
+    const key = r.parts[0] || "home";
+    const view = views[key] || views.home;
+    $$(".nav a").forEach((a) => {
+      const on = a.dataset.nav === (key === "book" || key === "booking" ? (key === "booking" ? "bookings" : "flights") : key) || (key === "home" && a.dataset.nav === "home");
+      a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    const samePage = lastPath === r.path;
+    lastPath = r.path;
+    view(r);
+    if (!samePage) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+    reveal();
+    updateCount();
+  }
+  window.addEventListener("hashchange", render);
+
+  /* ---------- Shared bits ---------- */
+  function reveal() {
+    const els = $$(".reveal:not(.in)");
+    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -40px" });
+    els.forEach((e) => io.observe(e));
+  }
+  function updateCount() {
+    const n = E.listBookings().filter((b) => b.status !== "Cancelled").length, el = $("#nav-count");
+    el.hidden = !n; el.textContent = n;
+  }
+  const title = (t) => { document.title = `${t} · Lakbay (portfolio demo)`; };
+  const qsOf = (q) => `from=${q.from}&to=${q.to}&dep=${q.dep}${q.trip === "round" ? `&ret=${q.ret}` : ""}&ad=${q.pax.adults}&ch=${q.pax.children}&in=${q.pax.infants}&c=${q.cabin}&trip=${q.trip}`;
+  const searchHash = (q) => `#/flights?${qsOf(q)}`;
+  const dest = (id) => (window.DESTINATIONS || []).find((d) => d.id === id);
+  const destByCode = (code) => (window.DESTINATIONS || []).find((d) => d.code === code);
+  function cityPhoto(code) { const d = destByCode(code); return d ? d.photo : null; }
+
+  /* ---------- Search form (hero, results page, destination pages) ---------- */
+  function searchForm(host, opts = {}) {
+    const q = JSON.parse(JSON.stringify(S.q));
+    if (opts.preset) Object.assign(q, opts.preset);
+    host.innerHTML = `<form class="sf" novalidate aria-label="Search flights">
+      <div class="sf-top"><div class="seg" role="radiogroup" aria-label="Trip type">
+        <button type="button" role="radio" data-trip="round" aria-checked="${q.trip === "round"}">Round trip</button>
+        <button type="button" role="radio" data-trip="one" aria-checked="${q.trip === "one"}">One way</button></div>
+        <span class="tag demo">Sample schedules &amp; fares</span></div>
+      <div class="sf-grid ${q.trip === "one" ? "ow" : ""}">
+        <div class="field from-field"><button type="button" class="fbtn"></button><button type="button" class="swap" aria-label="Swap origin and destination">${icon("swap")}</button></div>
+        <div class="field to-field"><button type="button" class="fbtn"></button></div>
+        <div class="field dep-field"><button type="button" class="fbtn"></button></div>
+        <div class="field ret-field"><button type="button" class="fbtn"></button></div>
+        <div class="field pax-field"><button type="button" class="fbtn"></button></div>
+        <label class="field cabin-field"><span class="flbl">Cabin</span><select class="cabin-sel" aria-label="Cabin class">${Object.entries(E.CABINS).map(([k, c]) => `<option value="${k}" ${k === q.cabin ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>
+        <button class="btn pri sf-go" type="submit">${icon("search")} Search flights</button>
+      </div></form>`;
+    const form = host.querySelector("form"), grid = form.querySelector(".sf-grid");
+    const fromF = form.querySelector(".from-field"), toF = form.querySelector(".to-field"), depF = form.querySelector(".dep-field"), retF = form.querySelector(".ret-field");
+    const clearErr = (f) => { f.classList.remove("invalid"); const e = f.querySelector(".ferr"); if (e) e.remove(); };
+    const from = UI.airportField(fromF, { label: "From", get: () => q.from, set: (c) => { q.from = c; clearErr(fromF); dep.paint(); }, other: () => q.to });
+    const to = UI.airportField(toF, { label: "To", get: () => q.to, set: (c) => { q.to = c; clearErr(toF); }, other: () => q.from });
+    const fares = (k, which) => (q.from && q.to ? E.lowestFare(which === "ret" ? q.to : q.from, which === "ret" ? q.from : q.to, k, q.cabin) : null);
+    const setDates = (v) => { q.dep = v.dep; if (q.trip === "round") q.ret = v.ret; clearErr(depF); if (v.ret) clearErr(retF); dep.paint(); ret.paint(); };
+    const dep = UI.dateField(depF, { label: "Depart", mode: "dep", get: () => q, set: setDates, fares });
+    const ret = UI.dateField(retF, { label: "Return", mode: "ret", get: () => q, set: setDates, fares });
+    const pax = UI.paxField(form.querySelector(".pax-field"), { get: () => q.pax, set: (p) => { q.pax = p; } });
+    form.querySelector(".swap").addEventListener("click", (e) => {
+      if (!q.to) { UI.toast("Choose a destination first."); return; }
+      [q.from, q.to] = [q.to, q.from]; from.paint(); to.paint();
+      e.currentTarget.classList.toggle("spin");
+    });
+    form.querySelectorAll("[data-trip]").forEach((b) => b.addEventListener("click", () => {
+      q.trip = b.dataset.trip;
+      form.querySelectorAll("[data-trip]").forEach((x) => x.setAttribute("aria-checked", x === b));
+      grid.classList.toggle("ow", q.trip === "one");
+      if (q.trip === "round" && (!q.ret || q.ret < q.dep)) q.ret = E.addDays(q.dep, 7);
+      ret.paint();
+    }));
+    form.querySelector(".cabin-sel").addEventListener("change", (e) => { q.cabin = e.target.value; });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      $$(".field", form).forEach(clearErr);
+      const errs = [];
+      const err = (f, m) => { f.classList.add("invalid"); f.insertAdjacentHTML("beforeend", `<span class="ferr" role="alert">${m}</span>`); errs.push(f); };
+      if (!q.from) err(fromF, "Choose where you're flying from");
+      if (!q.to) err(toF, "Choose a destination");
+      else if (q.from === q.to) err(toF, "Destination must differ from origin");
+      else if (q.from && E.distKm(E.AP[q.from], E.AP[q.to]) < 120) err(toF, "These airports are too close for a flight");
+      if (!q.dep) err(depF, "Choose a departure date");
+      else if (q.dep < E.todayKey()) err(depF, "Departure can't be in the past");
+      if (q.trip === "round") { if (!q.ret) err(retF, "Choose a return date"); else if (q.ret < q.dep) err(retF, "Return must be on or after departure"); }
+      if (errs.length) { errs[0].querySelector(".fbtn").focus(); return; }
+      S.q = q; save();
+      if (opts.onSubmit) opts.onSubmit(q);
+      go(searchHash(q));
+    });
+    return { q, prefill(code) { q.to = code; to.paint(); } };
+  }
+
+  /* ---------- Drawer (destination + airline details) ---------- */
+  let drawerReturn = null;
+  function openDrawer(html, label) {
+    closeDrawer();
+    drawerReturn = document.activeElement;
+    const bg = document.createElement("div"); bg.className = "drawer-bg"; bg.id = "drawer-bg";
+    const dr = document.createElement("aside"); dr.className = "drawer"; dr.id = "drawer"; dr.setAttribute("role", "dialog"); dr.setAttribute("aria-modal", "true"); dr.setAttribute("aria-label", label);
+    dr.innerHTML = html;
+    document.body.append(bg, dr);
+    bg.addEventListener("click", closeDrawer);
+    dr.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Tab") { const f = $$("button, a[href], input, select", dr); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+    });
+    const c = dr.querySelector(".drawer-close"); if (c) { c.addEventListener("click", closeDrawer); c.focus(); }
+    return dr;
+  }
+  function closeDrawer() {
+    const d = $("#drawer"), b = $("#drawer-bg");
+    if (!d) return;
+    d.remove(); if (b) b.remove();
+    if (drawerReturn && drawerReturn.focus) drawerReturn.focus();
+    drawerReturn = null;
+  }
+
+  function destDrawer(id) {
+    const d = dest(id); if (!d) return;
+    const A = E.AP[d.code], O = E.AP[S.q.from && S.q.from !== d.code ? S.q.from : "MNL"];
+    const date = E.addDays(E.todayKey(), 30), fare = E.lowestFare(O.code, d.code, date, "Y");
+    const local = E.fmtTime(Date.now(), A.tz);
+    const dr = openDrawer(`<div class="drawer-img" style="--tint:${d.tint}">${UI.img(d.photo, 960, `${d.city}`)}<h2>${esc(d.city)}</h2><button type="button" class="drawer-close" aria-label="Close">${icon("x")}</button></div>
+      <div class="drawer-b">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${flag(d.cc)} <b>${esc(A.country)}</b> ${d.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+        <p>${esc(d.blurb)}</p>
+        <div class="info-grid">
+          <div><span>Main airport</span><b>${esc(A.name)} (${A.code}${A.icao ? ` · ${A.icao}` : ""})</b></div>
+          <div><span>Local time now</span><b>${local} · ${E.gmt(A.tz, Date.now())}</b></div>
+          <div><span>Best time to visit</span><b>${esc(d.best)}</b></div>
+          <div><span>From ${O.city} (${O.code})</span><b>${Math.round(E.distKm(O, A)).toLocaleString()} km · ≈ ${E.fmtDur(E.blockMinutes(O, A))}</b></div>
+        </div>
+        <p class="note">${icon("info")}<span>${esc(d.info)}</span></p>
+        ${fare ? `<p class="small muted">Sample economy fares from <b style="color:var(--ink)">${money(fare)}</b> one way per adult (${UI.fmtLong(date)}). Sample data, not a live offer.</p>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri d-go">${icon("search")} Search flights to ${esc(d.city)}</button><button type="button" class="btn d-pre">Set as destination</button></div>
+      </div>`, `${d.city} destination details`);
+    dr.querySelector(".d-go").onclick = () => { const q = Object.assign({}, S.q, { from: O.code, to: d.code }); S.q = q; save(); closeDrawer(); go(searchHash(q)); };
+    dr.querySelector(".d-pre").onclick = () => { prefillDest(d.code); closeDrawer(); };
+  }
+  function prefillDest(code) {
+    if (S.q.from === code) { UI.toast("That's your origin. Pick a different origin first."); return; }
+    S.q.to = code; save();
+    if (parse().parts.length === 0 && heroForm) { heroForm.prefill(code); $(".search-dock").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); }
+    else go("#/");
+    UI.toast(`Destination set to ${E.AP[code].city} (${code}). Choose your dates and search.`);
+  }
+
+  /* ---------- Destination cards ---------- */
+  function destCard(d, i) {
+    const A = E.AP[d.code];
+    return `<article class="dcard" style="--tint:${d.tint}">${UI.img(d.photo, 900, "")}
+      <div class="dc-top"><span class="glass">${flag(d.cc)} ${esc(A.country)}</span><span class="glass mono">${d.code}</span></div>
+      <div class="dc-body"><h3>${esc(d.city)}</h3><div class="dc-c">${d.tags.slice(0, 3).join(" · ")}</div><p>${esc(d.blurb)}</p>
+        <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button></div></div></article>`;
+  }
+  function wireDest(root) {
+    root.addEventListener("click", (e) => {
+      const p = e.target.closest("[data-pre]"); if (p) { prefillDest(p.dataset.pre); return; }
+      const d = e.target.closest("[data-dest]"); if (d) destDrawer(d.dataset.dest);
+    });
+  }
+  const TAGS = ["All", "City", "Beach", "Culture", "Food", "Nature"];
+  function destGrid(host, list, opts = {}) {
+    let tag = "All", text = "";
+    host.innerHTML = `<div class="filters-row" role="toolbar" aria-label="Filter destinations">${TAGS.map((t) => `<button type="button" class="chip ${t === "All" ? "on" : ""}" data-t="${t}" aria-pressed="${t === "All"}">${t}</button>`).join("")}
+      ${opts.search ? `<input class="inp-search" style="max-width:280px;margin-left:auto;padding-top:7px;padding-bottom:7px" type="search" placeholder="Search destinations" aria-label="Search destinations">` : ""}</div><div class="dest-grid"></div>`;
+    const grid = host.querySelector(".dest-grid");
+    const draw = () => {
+      const f = list.filter((d) => (tag === "All" || d.tags.includes(tag)) && (!text || `${d.city} ${E.AP[d.code].country} ${d.code}`.toLowerCase().includes(text)));
+      grid.innerHTML = f.length ? f.map(destCard).join("") : `<div class="empty" style="grid-column:1/-1"><h3>No destinations match</h3><p>Try another filter.</p></div>`;
+    };
+    host.querySelector(".filters-row").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-t]"); if (!b) return;
+      tag = b.dataset.t; $$("[data-t]", host).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); draw();
+    });
+    const s = host.querySelector(".inp-search"); if (s) s.addEventListener("input", () => { text = s.value.trim().toLowerCase(); draw(); });
+    wireDest(grid); draw();
+  }
+
+  /* ---------- Home ---------- */
+  let heroForm = null;
+  const SAMPLE_WINDOW = (from, to) => {
+    // cheapest sample day over two weeks starting three weeks out
+    let best = null;
+    for (let i = 21; i < 35; i++) { const k = E.addDays(E.todayKey(), i), f = E.lowestFare(from, to, k, "Y"); if (f && (!best || f < best.f)) best = { f, k }; }
+    return best;
+  };
+  let nonstopCache = null;
+  function nonstopsFrom(code) {
+    if (nonstopCache && nonstopCache.code === code) return nonstopCache.list;
+    const O = E.AP[code];
+    const list = E.AIRPORTS.filter((A) => A.cc !== O.cc && A.code !== O.code).map((A) => ({ A, carriers: E.AIRLINES.filter((al) => al.cabins.includes("Y") && E.canFly(al, O, A, "Y")) }))
+      .filter((x) => x.carriers.length).sort((a, b) => b.carriers.length - a.carriers.length || E.distKm(O, a.A) - E.distKm(O, b.A));
+    nonstopCache = { code, list };
+    return list;
+  }
+  views.home = function () {
+    title("International flights");
+    const routes = (window.FEATURED_ROUTES || []).map(([f, t, id]) => ({ f, t, d: dest(id), best: SAMPLE_WINDOW(f, t) }));
+    const ns = nonstopsFrom("MNL").slice(0, 8);
+    main.innerHTML = `<section class="hero"><div class="hero-bg" style="background-image:url('${UI.unsplash(window.HERO_PHOTO, 1800)}')"></div>
+        <div class="wrap"><span class="eyebrow" style="color:var(--gold)">Lakbay · from Manila to the world</span>
+          <h1>Every journey starts <em>with a lakbay.</em></h1>
+          <p class="lead">Search ${E.AIRPORTS.length} airports in ${new Set(E.AIRPORTS.map((a) => a.cc)).size} countries, compare ${E.AIRLINES.length} airlines, pick your cabin and seat, and walk away with a boarding pass — all in a portfolio demo running on sample data.</p>
+          <div class="hero-stats"><div><b>${E.AIRPORTS.length}</b><span>Airports</span></div><div><b>${E.AIRLINES.length}</b><span>Airlines</span></div><div><b>${Object.keys(E.TYPES).length}</b><span>Aircraft types</span></div><div><b>4</b><span>Cabin classes</span></div></div></div></section>
+      <div class="wrap search-dock" id="search"></div>
+
+      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Fifteen places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
+
+      <section class="sec wrap reveal" aria-labelledby="h-deals"><div class="sec-head"><div><span class="eyebrow">From Manila</span><h2 class="display" id="h-deals">Popular routes <em>from MNL</em></h2><p>Lowest sample economy fare per adult, one way, over a two-week window. Generated sample data, not live prices.</p></div><span class="tag demo">Sample fares</span></div>
+        <div class="deals">${routes.map((r) => `<a class="deal" href="${searchHash(Object.assign({}, blankQ(), { trip: "one", from: r.f, to: r.t, dep: r.best ? r.best.k : E.addDays(E.todayKey(), 21) }))}">
+          <div class="deal-img" style="--tint:${r.d.tint}">${UI.img(r.d.photo, 600, "")}<span class="glass">${flag(r.d.cc)} ${esc(r.d.city)}</span></div>
+          <div class="deal-b"><div class="route-mini">${r.f}<i></i>${icon("plane")}<i></i>${r.t}</div>
+            <div class="deal-meta"><span>${Math.round(E.distKm(E.AP[r.f], E.AP[r.t])).toLocaleString()} km</span><span>≈ ${E.fmtDur(E.blockMinutes(E.AP[r.f], E.AP[r.t]))} nonstop</span></div>
+            <div class="deal-price"><div><small>From · ${r.best ? UI.fmtLong(r.best.k) : "—"}</small><b>${r.best ? money(r.best.f) : "—"}</b></div><span class="btn sm">View</span></div></div></a>`).join("")}</div></section>
+
+      <section class="sec wrap reveal" aria-labelledby="h-ns"><div class="sec-head"><div><span class="eyebrow">Nonstop vs. connecting</span><h2 class="display" id="h-ns">Fly <em>nonstop</em> from Manila</h2><p>International airports reachable without a connection in the demo network, by number of airlines.</p></div></div>
+        <div class="ns-wrap"><div class="ns-list">${ns.map((x) => `<a class="ns-row" href="${searchHash(Object.assign({}, S.q, { from: "MNL", to: x.A.code }))}"><span><span class="r">MNL → ${x.A.code}</span> <span class="s">${flag(x.A.cc)} ${esc(x.A.city)}, ${esc(x.A.country)}</span></span><span class="s">≈ ${E.fmtDur(E.blockMinutes(E.AP.MNL, x.A))}</span><span style="display:flex;gap:3px">${x.carriers.slice(0, 3).map((a) => D.logoHTML(a.code, "sm")).join("")}</span></a>`).join("")}</div>
+          <div class="legend-card"><h3 style="font-size:17px">Reading a route</h3>
+            <div><div class="lg-route"><u>${icon("plane")}</u><i></i><u>${icon("pin")}</u></div><p class="small" style="margin-top:8px"><b>Nonstop</b> — one flight, no stops. Shortest total time; usually priced higher.</p></div>
+            <div><div class="lg-route"><u>${icon("plane")}</u><i></i><u class="stop">HUB</u><i class="d"></i><u>${icon("pin")}</u></div><p class="small" style="margin-top:8px"><b>Connecting</b> — change planes at a hub such as DXB, SIN or DOH. Longer, often cheaper, and layovers are shown on every result.</p></div>
+            <p class="note">${icon("clock")}<span>All flight times are displayed in the local time of each airport. A <b>+1</b> marks an arrival on the next calendar day.</span></p></div></div></section>
+
+      <section class="sec wrap reveal" aria-labelledby="h-map"><div class="sec-head"><div><span class="eyebrow">Explore</span><h2 class="display" id="h-map">The world, <em>one tap away</em></h2><p>Drag to pan, use + and − to zoom. Choose an origin to redraw the routes.</p></div></div><div id="home-map"></div></section>
+
+      <section class="sec reveal" aria-labelledby="h-al"><div class="wrap sec-head"><div><span class="eyebrow">Airlines</span><h2 class="display" id="h-al">${E.AIRLINES.length} airlines, <em>six regions</em></h2></div><a class="btn" href="#/airlines">Airline directory ${icon("chev")}</a></div>
+        <div class="marquee" aria-label="Airlines in the demo"><div class="marquee-track">${[...E.AIRLINES, ...E.AIRLINES].map((a, i) => `<a class="mq-item" href="#/airlines?al=${a.code}" ${i >= E.AIRLINES.length ? 'aria-hidden="true" tabindex="-1"' : ""}>${D.logoHTML(a.code, "sm")}${esc(a.name)}</a>`).join("")}</div></div></section>
+
+      <section class="sec wrap reveal" aria-labelledby="h-gtk"><div class="sec-head"><div><span class="eyebrow">Good to know</span><h2 class="display" id="h-gtk">Before you <em>fly</em></h2></div></div>
+        <div class="gtk"><div><span class="ib">${icon("bag")}</span><h3>Sample baggage rules</h3><p>The demo uses one simple policy for every airline. Real allowances differ by airline, route and fare.</p>
+          <table class="bag-t"><tr><td>Economy (full-service)</td><td>1 × 23 kg</td></tr><tr><td>Economy (low-cost)</td><td>Cabin 7 kg only</td></tr><tr><td>Premium Economy</td><td>2 × 23 kg</td></tr><tr><td>Business</td><td>2 × 32 kg</td></tr><tr><td>First</td><td>3 × 32 kg</td></tr></table></div>
+          <div><span class="ib">${icon("clock")}</span><h3>Local times, everywhere</h3><p>Departure times use the origin airport's time zone and arrivals use the destination's, with daylight-saving time applied from the IANA time-zone database. Crossing the date line can make a flight “arrive before it leaves”.</p></div>
+          <div><span class="ib">${icon("info")}</span><h3>What's real here</h3><p>Airports, countries, time zones, airline hubs, fleets and aircraft types come from real reference data. Schedules, fares, seat maps, availability and bookings are simulated, and no payment is ever taken.</p></div></div></section>`;
+    heroForm = searchForm($("#search"));
+    destGrid($("#home-dest"), window.DESTINATIONS.slice(0, 6));
+    window.WorldMap.create($("#home-map"), { mode: "explore", origin: "MNL", featured: window.DESTINATIONS.map((d) => ({ code: d.code, label: d.city, dest: d.id })),
+      onSearch: (f, t) => { const q = Object.assign({}, S.q, { from: f, to: t }); S.q = q; save(); go(searchHash(q)); }, onView: destDrawer });
+  };
+
+  /* ---------- Destinations + browse by country ---------- */
+  views.destinations = function () {
+    title("Destinations");
+    main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">Destinations</span><h1>Find your next <em style="color:var(--brand)">lakbay</em></h1><p>Fifteen featured destinations, plus every airport in the demo, browsable by country.</p></header>
+      <section class="sec" style="padding-top:28px" id="all-dest"></section>
+      <section class="sec reveal" aria-labelledby="h-cb"><div class="sec-head"><div><span class="eyebrow">Browse by country</span><h2 class="display" id="h-cb">${E.COUNTRIES.length} countries &amp; territories</h2><p>Country names come from the ISO 3166 list in your browser's Unicode data. Countries without an airport in the demo dataset are shown greyed out.</p></div></div>
+        <div class="cb"><div><input class="inp-search" type="search" id="cb-q" placeholder="Search countries" aria-label="Search countries" style="margin-bottom:10px"><div class="cb-list" id="cb-list" role="listbox" aria-label="Countries"></div></div><div class="cb-apts" id="cb-apts" aria-live="polite"></div></div></section></div>`;
+    destGrid($("#all-dest"), window.DESTINATIONS, { search: true });
+    const counts = {}; E.AIRPORTS.forEach((a) => { counts[a.cc] = (counts[a.cc] || 0) + 1; });
+    let cur = "PH";
+    const list = $("#cb-list"), apts = $("#cb-apts");
+    const drawList = (t = "") => {
+      const f = E.COUNTRIES.filter((c) => c.name.toLowerCase().includes(t) || c.cc.toLowerCase() === t);
+      list.innerHTML = f.map((c) => `<button type="button" role="option" aria-selected="${c.cc === cur}" class="${c.cc === cur ? "on" : ""} ${counts[c.cc] ? "" : "none"}" data-cc="${c.cc}">${flag(c.cc)} ${esc(c.name)}<span class="n">${counts[c.cc] || "—"}</span></button>`).join("") || `<p class="combo-empty">No country matches.</p>`;
+    };
+    const drawApts = () => {
+      const a = E.AIRPORTS.filter((x) => x.cc === cur).sort((x, y) => x.tier - y.tier || x.city.localeCompare(y.city));
+      apts.innerHTML = a.length ? a.map((x) => `<div class="apt-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${x.code}</b><span class="muted small">${x.icao || ""}</span></div><span><strong>${esc(x.city)}</strong></span><span class="muted">${esc(x.name)}</span><span class="muted small">${x.tier === 1 ? "Major hub" : x.tier === 2 ? "International" : "Regional"} · ${E.gmt(x.tz, Date.now())}</span>
+        <div class="acts"><button type="button" class="btn sm" data-from="${x.code}">Fly from</button><button type="button" class="btn sm pri" data-to="${x.code}">Fly to</button></div></div>`).join("")
+        : `<div class="empty" style="grid-column:1/-1"><div class="em-ic">${icon("globe")}</div><h3>${esc(E.countryName(cur))}</h3><p>This country isn't in the demo's airport list yet. The list covers major international and regional airports; the build script in <code>tools/</code> can import the full OurAirports dataset.</p></div>`;
+    };
+    list.addEventListener("click", (e) => { const b = e.target.closest("[data-cc]"); if (!b) return; cur = b.dataset.cc; drawList($("#cb-q").value.trim().toLowerCase()); drawApts(); });
+    $("#cb-q").addEventListener("input", (e) => drawList(e.target.value.trim().toLowerCase()));
+    apts.addEventListener("click", (e) => {
+      const f = e.target.closest("[data-from]"), t = e.target.closest("[data-to]");
+      if (f) { if (S.q.to === f.dataset.from) S.q.to = ""; S.q.from = f.dataset.from; save(); UI.toast(`Origin set to ${E.AP[S.q.from].city}.`); go("#/"); }
+      if (t) prefillDest(t.dataset.to);
+    });
+    drawList(); drawApts();
+    setTimeout(() => { const on = list.querySelector(".on"); if (on) list.scrollTop = on.offsetTop - 60; }, 0);
+  };
+
+  /* ---------- Airlines directory ---------- */
+  const REGIONS = ["Asia-Pacific", "Middle East", "Europe", "North America", "Latin America", "Africa"];
+  views.airlines = function (r) {
+    title("Airlines");
+    let region = "All", alliance = "All", text = "";
+    main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">Airline directory</span><h1>${E.AIRLINES.length} airlines</h1><p>Codes, hubs and fleets. Fleets were compiled from public information as of mid-2026 and list passenger aircraft only; cabin layouts are simulated.</p></header>
+      <div class="dir-tools" style="margin-top:20px"><input class="inp-search" type="search" id="al-q" placeholder="Search by airline, IATA/ICAO code, country or hub" aria-label="Search airlines">
+        <label class="cur"><span class="sr">Alliance</span><select id="al-all" aria-label="Alliance">${["All", "Star Alliance", "oneworld", "SkyTeam", "None"].map((a) => `<option>${a}</option>`).join("")}</select></label></div>
+      <div class="filters-row" role="toolbar" aria-label="Region">${["All", ...REGIONS].map((g) => `<button type="button" class="chip ${g === "All" ? "on" : ""}" data-g="${g}" aria-pressed="${g === "All"}">${g}</button>`).join("")}</div>
+      <div id="al-out" aria-live="polite"></div></div>`;
+    const out = $("#al-out");
+    const draw = () => {
+      const t = text.toLowerCase();
+      const f = E.AIRLINES.filter((a) => (region === "All" || a.region === region) && (alliance === "All" || (alliance === "None" ? !a.alliance : a.alliance === alliance))
+        && (!t || `${a.name} ${a.code} ${a.icao || ""} ${a.country} ${a.hubs.join(" ")}`.toLowerCase().includes(t)));
+      if (!f.length) { out.innerHTML = `<div class="empty"><div class="em-ic">${icon("tail")}</div><h3>No airlines match</h3><p>Try a different name, code or region.</p></div>`; return; }
+      out.innerHTML = REGIONS.map((g) => { const l = f.filter((a) => a.region === g); return l.length ? `<h2 class="region-h">${g} <span>${l.length}</span></h2><div class="al-grid">${l.map(alCard).join("")}</div>` : ""; }).join("");
+    };
+    const alCard = (a) => `<button type="button" class="al-card" data-al="${a.code}" aria-label="${esc(a.name)} details"><div class="al-row">${D.logoHTML(a.code)}<div><b>${esc(a.name)}</b><span class="s">${flag(a.cc)} ${esc(a.country)}</span></div></div>
+      <div class="al-codes"><span class="tag mono">IATA ${a.code}</span>${a.icao ? `<span class="tag mono">ICAO ${a.icao}</span>` : ""}${a.alliance ? `<span class="tag brand">${a.alliance}</span>` : ""}${a.model === "lcc" ? `<span class="tag">Low-cost</span>` : ""}</div>
+      <span class="small muted">Hubs ${a.hubs.join(" · ")} · ${a.active.length} active type${a.active.length === 1 ? "" : "s"}</span></button>`;
+    $(".filters-row").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; region = b.dataset.g; $$("[data-g]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); draw(); });
+    $("#al-q").addEventListener("input", (e) => { text = e.target.value.trim(); draw(); });
+    $("#al-all").addEventListener("change", (e) => { alliance = e.target.value; draw(); });
+    out.addEventListener("click", (e) => { const c = e.target.closest("[data-al]"); if (c) airlineDrawer(c.dataset.al); });
+    draw();
+    const pre = r.params.get("al"); if (pre && E.AL[pre]) airlineDrawer(pre);
+  };
+  function airlineDrawer(code) {
+    const a = E.AL[code];
+    const cabinsOf = (cfg) => E.configCabins(cfg).map((c) => E.CABINS[c].name).join(" · ");
+    const seats = (cfg) => { const s = E.seatCount(cfg); return Object.values(s).reduce((x, y) => x + y, 0); };
+    const order = { Active: 0, "On order": 1, Retired: 2 };
+    const fleet = a.fleet.slice().sort((x, y) => order[x.status] - order[y.status]);
+    const dr = openDrawer(`<div class="drawer-b" style="padding-top:22px">
+      <div style="display:flex;justify-content:space-between;gap:10px"><div class="al-row">${D.logoHTML(a.code, "lg")}<div><b style="font-size:20px">${esc(a.name)}</b><span class="s">${flag(a.cc)} ${esc(a.country)} · ${a.region}</span></div></div><button type="button" class="icon-btn drawer-close" aria-label="Close">${icon("x")}</button></div>
+      <div class="info-grid"><div><span>IATA / ICAO</span><b class="mono">${a.code} / ${a.icao || "—"}</b></div><div><span>Alliance</span><b>${a.alliance || "None"}</b></div>
+        <div><span>Business model</span><b>${a.model === "lcc" ? "Low-cost carrier" : "Full-service carrier"}</b></div><div><span>Cabins in active fleet</span><b>${a.cabins.split("").map((c) => E.CABINS[c].name).join(", ")}</b></div></div>
+      <div><h3 style="font-size:15px;margin-bottom:6px">Hubs</h3>${a.hubs.map((h) => E.AP[h] ? `<div class="small" style="padding:4px 0">${flag(E.AP[h].cc)} <b class="mono">${h}</b> ${esc(E.AP[h].name)}, ${esc(E.AP[h].city)}</div>` : "").join("")}</div>
+      <div><h3 style="font-size:15px">Fleet</h3><p class="small muted">Passenger aircraft as of mid-2026 (public sources). Configurations are simulated typical layouts, not the airline's certified seat maps.</p>
+        <div style="overflow-x:auto"><table class="fleet-table"><thead><tr><th>Aircraft</th><th>Status</th><th>Simulated layout</th></tr></thead><tbody>
+        ${fleet.map((f) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="ac-thumb">${Art.aircraft(f.type.shape, a.color)}</span><span><b>${esc(f.type.name)}</b><br><span class="small muted mono">${f.type.icao} · ${f.type.range.toLocaleString()} km</span></span></div></td>
+          <td><span class="tag ${f.status === "Active" ? "ok" : f.status === "On order" ? "brand" : ""}">${f.status}</span></td><td class="small">${esc(cabinsOf(f.config))}<br><span class="muted">${seats(f.config)} seats</span></td></tr>`).join("")}</tbody></table></div>
+        <p class="small muted" style="margin-top:6px">Aircraft drawings are illustrations in the airline's colour, not photographs.</p></div>
+      <a class="btn pri" href="${searchHash(Object.assign({}, S.q, { from: a.hubs[0], to: S.q.to && S.q.to !== a.hubs[0] ? S.q.to : "" }))}" ${S.q.to && S.q.to !== a.hubs[0] ? "" : `data-hub="${a.hubs[0]}"`}>${icon("plane")} Fly from ${E.AP[a.hubs[0]] ? esc(E.AP[a.hubs[0]].city) : a.hubs[0]}</a>
+    </div>`, `${a.name} details`);
+    const h = dr.querySelector("[data-hub]");
+    if (h) h.addEventListener("click", (e) => { e.preventDefault(); S.q.from = h.dataset.hub; if (S.q.to === S.q.from) S.q.to = ""; save(); closeDrawer(); go("#/"); UI.toast(`Origin set to ${E.AP[S.q.from].city}. Choose a destination.`); });
+  }
+
+  /* ---------- My bookings ---------- */
+  views.bookings = function () {
+    title("My Bookings");
+    const list = E.listBookings();
+    main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">My Bookings</span><h1>Your trips</h1><p>Demo bookings are saved in this browser only. Nothing is sent to an airline.</p></header>
+      <form class="dir-tools" id="find" style="margin:22px 0" novalidate><input class="inp-search" id="find-q" placeholder="Find by booking reference, e.g. K7Q2XM" aria-label="Booking reference" maxlength="6" autocapitalize="characters"><button class="btn" type="submit">Find booking</button></form>
+      <div class="bk-list">${list.length ? list.map((b) => {
+        const o = b.itins[0], segs = D.segments(b), first = segs[0], last = b.itins.length > 1 ? b.itins[1].segs.slice(-1)[0] : o.segs.slice(-1)[0];
+        return `<a class="bk-card ${b.status === "Cancelled" ? "cancelled" : ""}" href="#/booking/${b.pnr}">
+          <div class="pnr-col"><div class="pnr">${b.pnr}</div><span class="tag ${b.status === "Cancelled" ? "bad" : "ok"}">${b.status === "Cancelled" ? "Cancelled" : "Confirmed · demo"}</span></div>
+          <div><div class="rt">${o.from} ${b.itins.length > 1 ? "⇄" : "→"} ${o.to}</div><div class="meta"><span>${E.AP[o.from].city} – ${E.AP[o.to].city}</span><span>${E.fmtDate(first.dep, E.AP[first.from].tz)}${b.itins.length > 1 ? ` – ${E.fmtDate(last.arr, E.AP[last.to].tz)}` : ""}</span><span>${D.paxSummary(b.pax)}</span><span>${E.CABINS[b.cabin].name}</span></div></div>
+          <div class="amt">${E.money(b.price.total, "PHP")}<div class="small muted" style="font-weight:400">${UI.getCurrency() !== "PHP" ? money(b.price.total) : "total"}</div></div></a>`;
+      }).join("") : `<div class="empty"><div class="em-ic">${icon("ticket")}</div><h3>No bookings yet</h3><p>When you complete a demo booking, it appears here with its e-tickets and receipt.</p><div class="acts"><a class="btn pri" href="#/">Search flights</a><a class="btn" href="#/destinations">Browse destinations</a></div></div>`}</div></div>`;
+    $("#find").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = $("#find-q").value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(v)) { UI.toast("A booking reference has 6 letters and numbers."); return; }
+      if (E.getBooking(v)) go(`#/booking/${v}`); else UI.toast(`No booking ${v} in this browser.`);
+    });
+  };
+
+  /* ---------- Header controls: currency, theme, embedding ---------- */
+  const curSel = $("#currency");
+  curSel.innerHTML = Object.keys(E.RATES_PER_USD).map((c) => `<option value="${c}" ${c === UI.getCurrency() ? "selected" : ""}>${c}${c === "PHP" ? "" : " ≈"}</option>`).join("");
+  curSel.addEventListener("change", () => { UI.setCurrency(curSel.value); render(); UI.toast(curSel.value === "PHP" ? "Showing prices in Philippine peso." : `Showing ${curSel.value} estimates at fixed demo rates. You'd be charged in PHP.`); });
+  function setTheme(t, persist) {
+    document.documentElement.dataset.theme = t;
+    $("#theme-btn use").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
+    $("#theme-btn").setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    if (persist) try { localStorage.setItem("lakbay.theme", t); } catch (e) {}
+  }
+  setTheme(document.documentElement.dataset.theme);
+  $("#theme-btn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
+  // the portfolio page keeps embedded copies in step with its own theme
+  window.addEventListener("message", (e) => { const d = e.data; if (d && d.type === "lakbay-theme" && (d.theme === "light" || d.theme === "dark")) setTheme(d.theme); });
+  // bookings made in another tab or in the other embedded device appear here too
+  window.addEventListener("storage", (e) => { if (e.key === "lakbay.bookings.v1") { updateCount(); const k = parse().parts[0]; if (k === "bookings" || k === "booking") render(); } });
+
+  window.App = { S, save, resetBooking, views, go, render, parse, searchForm, searchHash, qsOf, title, dest, destByCode, cityPhoto, openDrawer, closeDrawer, destDrawer, updateCount, blankQ, setS: (n) => { S = n; } };
+  document.addEventListener("DOMContentLoaded", render);
+  if (document.readyState !== "loading") setTimeout(render, 0);
+})();

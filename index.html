@@ -320,7 +320,7 @@
 
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
-        { name: "Airline Reservation System", desc: "A Java application concept for searching flights, managing passenger details, selecting seats, and handling reservations.", tags: ["Java", "JDBC", "Collections"], link: "" },
+        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines and aircraft, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
         { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
         { name: "Library Management System", desc: "Manages book records, search, borrowing, returns, and library inventory.", tags: ["Java", "Swing", "Collections"], link: "" },
         { name: "Banking Management System", desc: "Simulates bank account management, deposits, withdrawals, and transaction records.", tags: ["Java", "Exceptions", "File I/O"], link: "" },
@@ -373,6 +373,7 @@
       root.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]')
         .setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+      document.querySelectorAll("iframe[src^='airline/']").forEach((f) => { try { f.contentWindow.postMessage({ type: "lakbay-theme", theme }, "*"); } catch (e) {} });
     }
 
     function syncThemeButtons() {
@@ -803,12 +804,12 @@
        interface previews: they illustrate each project's purpose and are not screenshots.
        LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
     const LOOK = [
-      ["duo", "airline", "#2f7de1"], ["window", "ranking", "#7c5cf0"], ["monitor", "library", "#b7773a"],
+      ["live", "airline", "#2f7de1"], ["window", "ranking", "#7c5cf0"], ["monitor", "library", "#b7773a"],
       ["phone", "bank", "#0f9d7a"], ["laptop", "inventory", "#e0832a"], ["monitor", "payroll", "#c2457e"],
       ["laptop", "hotel", "#b08d3c"], ["window", "enroll", "#2a9d5c"], ["monitor", "pos", "#e5484d"],
       ["phone", "tasks", "#0ea5c6"]
     ];
-    const DEVICE_NAME = { duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
+    const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
 
     const sk = (w, c = "") => `<i class="u-b ${c}" style="width:${w}%"></i>`;
     const ch = (t, c = "") => `<span class="u-chip ${c}">${t}</span>`;
@@ -942,8 +943,15 @@
       }
     };
 
+    /* Live embed of the Lakbay app: a desktop monitor and an iPhone, each a real iframe of the same app at its own breakpoint */
+    const liveSrc = (mode) => `airline/index.html?embed=${mode}&theme=${root.dataset.theme === "light" ? "light" : "dark"}`;
+    const liveHTML = () => `<div class="device d-duo d-liveduo"><div class="d-monitor"><div class="d-lid"><div class="d-screen"><div class="lv" data-w="1440"><iframe title="Lakbay flight booking app, desktop layout" src="${liveSrc("desktop")}" loading="lazy" tabindex="-1"></iframe></div></div></div><div class="d-neck"></div><div class="d-foot"></div></div>
+      <div class="d-phone"><div class="d-screen"><div class="lv" data-w="390"><iframe title="Lakbay flight booking app, mobile layout" src="${liveSrc("phone")}" loading="lazy" tabindex="-1"></iframe></div></div><i class="d-isl"></i></div></div>`;
+    const lvRO = new ResizeObserver((es) => es.forEach((e) => { const f = e.target.firstElementChild, w = +e.target.dataset.w; if (f && e.contentRect.width) { f.style.width = w + "px"; f.style.height = (e.contentRect.height / (e.contentRect.width / w)) + "px"; f.style.transform = `scale(${e.contentRect.width / w})`; } }));
+    new MutationObserver(() => document.querySelectorAll(".lv:not([data-o])").forEach((el) => { el.dataset.o = 1; lvRO.observe(el); })).observe(document.body, { childList: true, subtree: true });
     function deviceHTML(type, scene, title) {
       const scr = (s, ph) => `<div class="d-screen"><div class="scr"><div class="sc${ph ? " ph" : ""}">${SCENES[s]()}</div></div></div>`;
+      if (type === "live") return liveHTML();
       if (type === "duo") return `<div class="device d-duo"><div class="d-laptop"><div class="d-lid">${scr(scene)}</div><div class="d-base"></div></div><div class="d-phone">${scr("boarding", 1)}<i class="d-isl"></i></div></div>`;
       if (type === "laptop") return `<div class="device d-laptop"><div class="d-lid">${scr(scene)}</div><div class="d-base"></div></div>`;
       if (type === "monitor") return `<div class="device d-monitor"><div class="d-lid">${scr(scene)}</div><div class="d-neck"></div><div class="d-foot"></div></div>`;
@@ -952,7 +960,7 @@
     }
     const stageHTML = (i) => {
       const p = CONFIG.projects[i], [dev, scene] = LOOK[i];
-      return `<span class="prev-tag">Interface preview</span><div class="float">${deviceHTML(dev, scene, p.name)}</div>`;
+      return `<span class="prev-tag">${LOOK[i][0] === "live" ? "Live app" : "Interface preview"}</span><div class="float">${deviceHTML(dev, scene, p.name)}</div>`;
     };
 
     function renderProjects() {
@@ -1114,7 +1122,11 @@
         add: (v, s) => { const t = s.in.t.trim(); if (!t) { s.err = "Type a task first."; return; } s.t.push([t, s.pr, 0]); s.in = {}; } });
     }
     ];
-    const runDemo = (i) => DEMOS[i]($("pd-demo"));
+    function liveDemo(host) {
+      host.innerHTML = `<div class="lv-tools"><div class="lv-seg" role="group" aria-label="Layout"><button type="button" aria-pressed="true" data-m="desktop">Desktop</button><button type="button" aria-pressed="false" data-m="phone">Mobile</button></div><a class="btn" href="airline/index.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><div class="lv-stage" data-m="desktop"><iframe title="Lakbay flight booking app" src="${liveSrc("desktop")}"></iframe></div>`;
+      host.querySelector(".lv-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; host.querySelectorAll(".lv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); const st = host.querySelector(".lv-stage"); st.dataset.m = b.dataset.m; st.firstElementChild.src = liveSrc(b.dataset.m); });
+    }
+    const runDemo = (i) => (LOOK[i][0] === "live" ? liveDemo($("pd-demo")) : DEMOS[i]($("pd-demo")));
 
     /* Project previews: a 3D device scene you can drag, plus a flat live demo */
     function initProjects() {
@@ -1209,6 +1221,10 @@
         fill("tags", (e) => { e.innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join(""); });
         fill("link", (a) => { a.hidden = !p.link; if (p.link) a.href = p.link; });
         $("pd3-livetitle").textContent = p.name;
+        const isLive = type === "live";
+        pd3.classList.toggle("wide", isLive);
+        $("pd3-hint").textContent = isLive ? "Live app · the screens are interactive. Drag the empty space to rotate" : "Drag to rotate · interface preview, not a screenshot";
+        dlg.querySelector(".pd3-note").textContent = isLive ? "Lakbay is a web app I built for this project. Airports, airlines and aircraft are real reference data; schedules, fares and seats are simulated. No real bookings." : "A web version of this idea running on sample data. It is not the Java program itself.";
         demoFor = -1;
         tgt.x = 0; tgt.y = 0;
         setLive(false);

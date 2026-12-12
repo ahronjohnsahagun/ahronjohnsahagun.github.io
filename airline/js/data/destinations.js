@@ -72,3 +72,15 @@ window.FEATURED_ROUTES = [
 ];
 
 window.HERO_PHOTO = "photo-1436491865332-7a61a109cc05";
+
+/* Home-page hero highlights. They rotate on their own and can be changed by the visitor (dots, arrows, swipe, ← →).
+   `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows.
+   Photos reuse the featured-destination photo ids, so each one is a real place from the list above. */
+window.HERO_SLIDES = [
+  { photo: "photo-1436491865332-7a61a109cc05", place: "Above the clouds", sub: "Your window seat is waiting. Pick a route and go.", dest: null, glow: "#f4b860", pos: "center 40%" },
+  { photo: "photo-1514282401047-d79a71a590e8", place: "Maldives", sub: "Overwater villas and house reefs, a seaplane away.", dest: "maldives", glow: "#22c3c8", pos: "center 55%" },
+  { photo: "photo-1540959733332-eab4deabeeaf", place: "Tokyo", sub: "Neon crossings and quiet shrines on the same street.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
+  { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
+  { photo: "photo-1537996194471-e657df975ab4", place: "Bali", sub: "Rice terraces, temple gates and surf-break sunsets.", dest: "bali", glow: "#9ad14b", pos: "center 50%" },
+  { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" }
+];

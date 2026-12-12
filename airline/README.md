@@ -9,3 +9,7 @@ Flow: Search → Flights → Cabin → Seats → Passengers → Summary → Conf
 
 External resources loaded at runtime (all with fallbacks): Google Fonts, flag-icons and world-atlas (jsDelivr), Unsplash photos, airline logos (pics.avs.io).
 Embedded in the portfolio via `?embed=desktop|phone&theme=light|dark`.
+
+## Map and hero (v10)
+- **World map** (`js/map.js`): dotted land (`js/data/landdots.js`, generated from Natural Earth by `tools/build-landdots.mjs`), one red pin per country in the airport data (199), pins merge into numbered clusters that split as you zoom. Flying from Manila by default; switch to any airport, or "Anywhere". Pins turn grey when a country is only reachable with a connection (same `canFly()` rules as the search engine). Search a country or city, tap a pin for airports, distance, sample fares and a "Search flights" shortcut.
+- **Hero highlights** (`window.HERO_SLIDES` in `js/data/destinations.js`): six photos rotate automatically (progress shown on the active dot). Visitors can use the dots, arrows, swipe, ← → keys, or pause. Add/remove slides by editing that array.

@@ -228,16 +228,79 @@
     nonstopCache = { code, list };
     return list;
   }
+
+  /* ---------- Hero carousel: rotates on its own (progress ring on the active dot), and the visitor can take over ---------- */
+  function heroCarousel(hero, slides) {
+    if (!hero || slides.length < 2) { if (hero) hero.querySelector(".hero-ctl").hidden = true; return; }
+    const els = [...hero.querySelectorAll(".hs")], dots = [...hero.querySelectorAll(".hd")], ctl = hero.querySelector(".hero-ctl");
+    const cap = { n: hero.querySelector(".hc-n"), p: hero.querySelector(".hc-p"), s: hero.querySelector(".hc-s"), go: hero.querySelector(".hc-go") };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.paused;
+    const ok = slides.map(() => true), loaded = new Set([0]);
+    let cur = 0, userPaused = !!still;
+    const load = (i) => {
+      if (loaded.has(i)) return; loaded.add(i);
+      const im = new Image();
+      im.onload = () => { els[i].style.backgroundImage = `url('${im.src}')`; };
+      im.onerror = () => { ok[i] = false; };
+      im.src = UI.unsplash(slides[i].photo, 1800);
+    };
+    const first = new Image(); first.onerror = () => { ok[0] = false; }; first.src = UI.unsplash(slides[0].photo, 1800);
+    const step = (from, d) => { let i = from; for (let n = 0; n < slides.length; n++) { i = (i + d + slides.length) % slides.length; if (ok[i]) return i; } return from; };
+    function show(i, manual) {
+      cur = i;
+      els.forEach((e, n) => e.classList.toggle("on", n === i));
+      dots.forEach((d, n) => { d.classList.toggle("on", n === i); d.setAttribute("aria-current", n === i ? "true" : "false"); d.classList.remove("run"); });
+      const h = slides[i];
+      hero.style.setProperty("--glow", h.glow || "#f4b860");
+      cap.n.textContent = `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      cap.p.textContent = h.place; cap.s.textContent = h.sub || "";
+      cap.go.textContent = h.dest ? `Explore ${h.place}` : "Search flights"; cap.go.dataset.dest = h.dest || "";
+      load(i); load(step(i, 1));
+      void dots[i].offsetWidth; // restart the progress animation
+      if (!userPaused) dots[i].classList.add("run");
+      if (manual) ctl.classList.add("touched");
+    }
+    const next = (manual) => show(step(cur, 1), manual), prev = (manual) => show(step(cur, -1), manual);
+    ctl.addEventListener("click", (e) => {
+      const d = e.target.closest(".hd"), a = e.target.closest(".hc-arrow"), p = e.target.closest(".hc-pause"), g = e.target.closest(".hc-go");
+      if (d) show(+d.dataset.i, true);
+      else if (a) (a.classList.contains("hc-next") ? next : prev)(true);
+      else if (p) { userPaused = !userPaused; p.setAttribute("aria-pressed", userPaused); p.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow"); ctl.classList.toggle("paused", userPaused); dots[cur].classList.toggle("run", !userPaused); }
+      else if (g) { if (g.dataset.dest) destDrawer(g.dataset.dest); else $("#search").scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
+    // the dot's progress animation ends → go to the next place
+    ctl.addEventListener("animationend", (e) => { if (e.target.closest(".hd") && !userPaused && hero.isConnected) next(false); });
+    // hold the current slide while the pointer or keyboard focus is on the controls
+    const hold = (v) => ctl.classList.toggle("hold", v);
+    ctl.addEventListener("pointerenter", () => hold(true)); ctl.addEventListener("pointerleave", () => hold(false));
+    ctl.addEventListener("focusin", () => hold(true)); ctl.addEventListener("focusout", () => hold(false));
+    document.addEventListener("visibilitychange", () => ctl.classList.toggle("hidden-tab", document.hidden));
+    ctl.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); next(true); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(true); } });
+    // swipe on touch screens
+    let sx = null, sy = 0;
+    hero.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) (dx < 0 ? next : prev)(true); }, { passive: true });
+    if (userPaused) { ctl.classList.add("paused"); const p = hero.querySelector(".hc-pause"); p.setAttribute("aria-pressed", "true"); p.setAttribute("aria-label", "Play slideshow"); }
+    show(0, false);
+  }
   views.home = function () {
     title("International flights");
     const routes = (window.FEATURED_ROUTES || []).map(([f, t, id]) => ({ f, t, d: dest(id), best: SAMPLE_WINDOW(f, t) }));
     const ns = nonstopsFrom("MNL").slice(0, 8);
-    main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-bg" style="background-image:url('${UI.unsplash(window.HERO_PHOTO, 1800)}')"></div>
+    const HS = window.HERO_SLIDES || [{ photo: window.HERO_PHOTO, place: "Above the clouds", sub: "", pos: "center 40%" }];
+    main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-slides" aria-hidden="true">${HS.map((h, i) => `<div class="hs${i === 0 ? " on" : ""}" data-i="${i}" style="background-position:${h.pos || "center"}${i === 0 ? `;background-image:url('${UI.unsplash(h.photo, 1800)}')` : ""}"></div>`).join("")}</div>
         <div class="wrap"><span class="eyebrow" style="color:var(--gold)">Lakbay · from Manila to the world</span>
           <h1>Every journey starts <em>with a lakbay.</em></h1>
           <p class="lead">Search ${E.AIRPORTS.length} airports in ${new Set(E.AIRPORTS.map((a) => a.cc)).size} countries, compare ${E.AIRLINES.length} airlines, pick your cabin and seat, and walk away with a boarding pass — all in a portfolio demo running on sample data.</p>
           <div class="hero-hl">${[["seat","Live seat maps"],["ticket","PDF boarding passes"],["clock","Local-time accurate"],["globe","6 world regions"]].map(([i, t]) => `<span>${icon(i)}${t}</span>`).join("")}</div>
-          <div class="hero-stats"><div><b>${E.AIRPORTS.length}</b><span>Airports</span></div><div><b>${E.AIRLINES.length}</b><span>Airlines</span></div><div><b>${Object.keys(E.TYPES).length}</b><span>Aircraft types</span></div><div><b>4</b><span>Cabin classes</span></div></div></div></section>
+          <div class="hero-stats"><div><b>${E.AIRPORTS.length}</b><span>Airports</span></div><div><b>${E.AIRLINES.length}</b><span>Airlines</span></div><div><b>${Object.keys(E.TYPES).length}</b><span>Aircraft types</span></div><div><b>4</b><span>Cabin classes</span></div></div></div>
+        <div class="hero-ctl wrap" role="group" aria-roledescription="carousel" aria-label="Featured places">
+          <div class="hc-cap" aria-live="polite"><span class="eyebrow hc-n"></span><b class="hc-p"></b><p class="hc-s"></p><button type="button" class="btn sm glassbtn hc-go"></button></div>
+          <div class="hc-nav"><button type="button" class="hc-arrow hc-prev" aria-label="Previous place">${icon("chev")}</button>
+            <div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div>
+            <button type="button" class="hc-arrow hc-next" aria-label="Next place">${icon("chev")}</button>
+            <button type="button" class="hc-pause" aria-pressed="false" aria-label="Pause slideshow"><svg class="ic hc-i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="ic hc-i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button></div>
+        </div></section>
       <div class="wrap search-dock" id="search"></div>
 
       <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Fifteen places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
@@ -256,7 +319,7 @@
             <div><div class="lg-route"><u>${icon("plane")}</u><i></i><u class="stop">HUB</u><i class="d"></i><u>${icon("pin")}</u></div><p class="small" style="margin-top:8px"><b>Connecting</b> — change planes at a hub such as DXB, SIN or DOH. Longer, often cheaper, and layovers are shown on every result.</p></div>
             <p class="note">${icon("clock")}<span>All flight times are displayed in the local time of each airport. A <b>+1</b> marks an arrival on the next calendar day.</span></p></div></div></section>
 
-      <section class="sec wrap reveal" aria-labelledby="h-map"><div class="sec-head"><div><span class="eyebrow">Explore</span><h2 class="display" id="h-map">The world, <em>one tap away</em></h2><p>Drag to pan, use + and − to zoom. Choose an origin to redraw the routes.</p></div></div><div id="home-map"></div></section>
+      <section class="sec wrap reveal" aria-labelledby="h-map"><div class="sec-head"><div><span class="eyebrow">Explore</span><h2 class="display" id="h-map">The world, <em>one tap away</em></h2><p>Every country in the flight data has a pin (${new Set(E.AIRPORTS.map((a) => a.cc)).size} of them). Start from Manila or switch “Flying from” to any airport, then tap a pin to see airports, nonstop options and sample fares.</p></div></div><div id="home-map"></div></section>
 
       <section class="sec reveal" aria-labelledby="h-al"><div class="wrap sec-head"><div><span class="eyebrow">Airlines</span><h2 class="display" id="h-al">${E.AIRLINES.length} airlines, <em>six regions</em></h2></div><a class="btn" href="#/airlines">Airline directory ${icon("chev")}</a></div>
         <div class="marquee" aria-label="Airlines in the demo">${[E.AIRLINES, E.AIRLINES.slice().reverse()].map((L, r) => `<div class="marquee-track${r ? " rev" : ""}">${[...L, ...L].map((a, i) => `<a class="mq-item" href="#/airlines?al=${a.code}" ${i >= L.length ? 'aria-hidden="true" tabindex="-1"' : ""}>${D.logoHTML(a.code, "sm")}${esc(a.name)}<small>${a.code}</small></a>`).join("")}</div>`).join("")}</div></section>
@@ -271,7 +334,8 @@
     heroForm = searchForm($("#search"));
     destGrid($("#home-dest"), window.DESTINATIONS.slice(0, 6));
     window.WorldMap.create($("#home-map"), { mode: "explore", origin: "MNL", featured: window.DESTINATIONS.map((d) => ({ code: d.code, label: d.city, dest: d.id })),
-      onSearch: (f, t) => { const q = Object.assign({}, S.q, { from: f, to: t }); S.q = q; save(); go(searchHash(q)); }, onView: destDrawer });
+      onSearch: (f, t) => { const q = Object.assign({}, S.q, { from: f, to: t }); S.q = q; save(); go(searchHash(q)); }, onFlyTo: prefillDest, onView: destDrawer });
+    heroCarousel(main.querySelector(".hero"), HS);
   };
 
   /* ---------- Destinations + browse by country ---------- */

@@ -252,8 +252,19 @@
       <div class="pd3-live">
         <div class="pd3-frame">
           <div class="pd3-bar">
-            <button class="btn" type="button" data-back>← Back to 3D</button>
-            <span class="label">Live demo · <span id="pd3-livetitle"></span></span>
+            <button class="btn" type="button" data-back>← <span class="hide-sm">Back to 3D</span><span class="show-sm">Back</span></button>
+            <div class="lv-seg lv-only" role="group" aria-label="Preview layout">
+              <button type="button" aria-pressed="true" data-m="desktop">Desktop</button>
+              <button type="button" aria-pressed="false" data-m="tablet">iPad</button>
+              <button type="button" aria-pressed="false" data-m="phone">Mobile</button>
+            </div>
+            <span class="label lv-title">Live demo · <span id="pd3-livetitle"></span></span>
+            <div class="lv-acts">
+              <a class="btn lv-only" id="lv-newtab" href="airline/index.html" target="_blank" rel="noopener" aria-label="Open in new tab">↗ <span class="hide-sm">New tab</span></a>
+              <button class="btn lv-only" type="button" id="lv-max" aria-pressed="false" aria-label="Maximize preview">⤢ <span class="hide-sm">Maximize</span></button>
+              <button class="btn lv-only" type="button" id="lv-fs" aria-pressed="false" aria-label="Enter full screen" hidden>⛶ <span class="hide-sm">Full screen</span></button>
+              <button class="btn" type="button" id="lv-close" aria-label="Close preview">✕</button>
+            </div>
           </div>
           <div class="pd-demo" id="pd-demo"></div>
           <p class="pd3-note">A web version of this idea running on sample data. It is not the Java program itself.</p>
@@ -945,8 +956,44 @@
 
     /* Live embed of the Lakbay app: a desktop monitor and an iPhone, each a real iframe of the same app at its own breakpoint */
     const liveSrc = (mode) => `airline/index.html?embed=${mode}&theme=${root.dataset.theme === "light" ? "light" : "dark"}`;
-    const liveHTML = () => `<div class="device d-duo d-liveduo"><div class="d-monitor"><div class="d-lid"><div class="d-screen"><div class="lv" data-w="1440"><iframe title="Lakbay flight booking app, desktop layout" src="${liveSrc("desktop")}" loading="lazy" tabindex="-1"></iframe></div></div></div><div class="d-neck"></div><div class="d-foot"></div></div>
-      <div class="d-phone"><div class="d-screen"><div class="lv" data-w="390"><iframe title="Lakbay flight booking app, mobile layout" src="${liveSrc("phone")}" loading="lazy" tabindex="-1"></iframe></div></div><i class="d-isl"></i></div></div>`;
+    /* Three-device showcase. Bodies are a front face plus stacked slices (real thickness); each screen is a live iframe at its own breakpoint */
+    const SL = (n, cls) => Array.from({ length: n }, (_, k) => `<i class="sl${cls && k === n - 1 ? " " + cls : ""}" style="--k:${k + 1}"></i>`).join("");
+    const lite = !!(navigator.connection && navigator.connection.saveData) || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 || !(window.CSS && CSS.supports("transform-style", "preserve-3d"));
+    const TRIO = { desktop: ["Desktop", 1440, "desktop layout"], tablet: ["iPad", 820, "iPad layout"], phone: ["iPhone", 390, "iPhone layout"] };
+    const screen3 = (d, eager) => `<div class="scr3"><div class="lv" data-w="${TRIO[d][1]}"><iframe title="Lakbay flight booking app, ${TRIO[d][2]}" data-mode="${d}" ${eager ? `src="${liveSrc(d)}"` : ""} loading="lazy" tabindex="-1"></iframe></div></div>`;
+    const SV = (b) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+    const ICON3 = {
+      desktop: SV('<rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><path d="M9 20.5h6M12 16v4.5"/>'),
+      tablet: SV('<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+      phone: SV('<rect x="7.5" y="2.5" width="9" height="19" rx="2.5"/><path d="M11 5.5h2"/>')
+    };
+    const hit = (d) => `<button type="button" class="hit" data-d="${d}" aria-label="Show the ${TRIO[d][0]} view"></button>`;
+    const liveHTML = () => `<div class="trio-wrap"><div class="trio${lite ? " lite" : ""}" data-focus="desktop"><div class="trio-rig">
+      <i class="gs gs-m"></i><i class="gs gs-t"></i><i class="gs gs-p"></i>
+      <div class="dv dv-mon on" data-d="desktop">
+        <div class="bs">${SL(5, "top")}</div><div class="nk">${SL(5)}</div>
+        <div class="face">${screen3("desktop", 1)}<i class="chin"></i>${hit("desktop")}</div>${SL(10)}
+      </div>
+      <div class="dv dv-pad" data-d="tablet">
+        <div class="face">${screen3("tablet", !lite)}<i class="cam"></i>${hit("tablet")}</div>${SL(6)}
+        <i class="sb r" style="top:14%;height:6%"></i><i class="sb r" style="top:22%;height:6%"></i><i class="sb t"></i>
+      </div>
+      <div class="dv dv-phn" data-d="phone">
+        <div class="face">${screen3("phone", !lite)}<i class="isl"></i>${hit("phone")}</div>${SL(7)}
+        <i class="sb l" style="top:13%;height:3.2%"></i><i class="sb l" style="top:19%;height:6.5%"></i><i class="sb l" style="top:27%;height:6.5%"></i><i class="sb r" style="top:23%;height:10%"></i>
+      </div>
+    </div></div>
+    <div class="trio-tabs" role="group" aria-label="Choose a device">${Object.keys(TRIO).map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === "desktop"}" aria-label="${TRIO[d][0]}" title="${TRIO[d][0]}">${ICON3[d]}</button>`).join("")}</div></div>`;
+    let trioPick = "desktop";
+    function trioFocus(wrap, d) {
+      const tr = wrap.querySelector(".trio"); if (!tr || !TRIO[d]) return;
+      tr.dataset.focus = d; trioPick = d;
+      tr.querySelectorAll(".dv").forEach((dv) => {
+        const on = dv.dataset.d === d; dv.classList.toggle("on", on);
+        const f = dv.querySelector("iframe"); if (on && f && !f.getAttribute("src")) f.src = liveSrc(d);
+      });
+      wrap.querySelectorAll(".trio-tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === d)));
+    }
     const lvRO = new ResizeObserver((es) => es.forEach((e) => { const f = e.target.firstElementChild, w = +e.target.dataset.w; if (f && e.contentRect.width) { f.style.width = w + "px"; f.style.height = (e.contentRect.height / (e.contentRect.width / w)) + "px"; f.style.transform = `scale(${e.contentRect.width / w})`; } }));
     new MutationObserver(() => document.querySelectorAll(".lv:not([data-o])").forEach((el) => { el.dataset.o = 1; lvRO.observe(el); })).observe(document.body, { childList: true, subtree: true });
     function deviceHTML(type, scene, title) {
@@ -1123,8 +1170,19 @@
     }
     ];
     function liveDemo(host) {
-      host.innerHTML = `<div class="lv-tools"><div class="lv-seg" role="group" aria-label="Layout"><button type="button" aria-pressed="true" data-m="desktop">Desktop</button><button type="button" aria-pressed="false" data-m="phone">Mobile</button></div><a class="btn" href="airline/index.html" target="_blank" rel="noopener">Open in new tab ↗</a></div><div class="lv-stage" data-m="desktop"><iframe title="Lakbay flight booking app" src="${liveSrc("desktop")}"></iframe></div>`;
-      host.querySelector(".lv-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; host.querySelectorAll(".lv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); const st = host.querySelector(".lv-stage"); st.dataset.m = b.dataset.m; st.firstElementChild.src = liveSrc(b.dataset.m); });
+      host.innerHTML = '<div class="lv-stage" data-m=""></div>';
+      setLiveMode(matchMedia("(max-width:760px)").matches ? "phone" : trioPick, true);
+    }
+    /* Desktop / iPad / Mobile preview. Desktop fills the stage; iPad is a true 820px layout scaled into an iPad frame; Mobile is a true 390px+ viewport */
+    function setLiveMode(m, init) {
+      const st = document.querySelector(".lv-stage"); if (!st) return;
+      document.querySelectorAll(".pd3-bar .lv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m)));
+      if (!init && st.dataset.m === m) return;
+      st.dataset.m = m; trioPick = m;
+      const src = liveSrc(m);
+      if (m === "tablet") st.innerHTML = `<div class="lv-pad"><div class="lv" data-w="820"><iframe title="Lakbay flight booking app, iPad layout" src="${src}" allow="fullscreen"></iframe></div><i class="lv-cam"></i></div>`;
+      else if (m === "phone") st.innerHTML = `<div class="lv-phone"><i class="lv-isl"></i><iframe class="lv-main" title="Lakbay flight booking app, mobile layout" src="${src}" allow="fullscreen"></iframe></div>`;
+      else st.innerHTML = `<iframe class="lv-main" title="Lakbay flight booking app" src="${src}" allow="fullscreen"></iframe>`;
     }
     const runDemo = (i) => (LOOK[i][0] === "live" ? liveDemo($("pd-demo")) : DEMOS[i]($("pd-demo")));
 
@@ -1201,6 +1259,8 @@
       function setLive(on) {
         live = on;
         pd3.classList.toggle("live", on);
+        dlg.classList.toggle("is-live", on && LOOK[cur][0] === "live");
+        if (!on) { dlg.classList.remove("max"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
         clearTimeout(liveTimer);
         if (on) {
           tgt.x = 0; tgt.y = 0;                          // device turns to face front while it fades away
@@ -1215,6 +1275,7 @@
         $("pd-count").textContent = `${pad(cur)} / ${String(n).padStart(2, "0")}`;
         pd3.style.setProperty("--pa", brand);
         devEl.innerHTML = deviceHTML(type, sceneName, p.name);   // fresh device, so its entrance animation replays
+        if (type === "live") trioFocus(devEl.querySelector(".trio-wrap"), trioPick);
         fill("kind", (e) => { e.textContent = DEVICE_NAME[type] + " interface"; });
         fill("title", (e) => { e.textContent = p.name; });
         fill("desc", (e) => { e.textContent = p.desc; });
@@ -1223,7 +1284,8 @@
         $("pd3-livetitle").textContent = p.name;
         const isLive = type === "live";
         pd3.classList.toggle("wide", isLive);
-        $("pd3-hint").textContent = isLive ? "Live app · the screens are interactive. Drag the empty space to rotate" : "Drag to rotate · interface preview, not a screenshot";
+        pd3.classList.toggle("has-lv", isLive);
+        $("pd3-hint").textContent = isLive ? (matchMedia("(pointer: coarse)").matches ? "Live app · pick a device, then use its screen" : "Live app · pick a device, use its screen, or drag empty space to rotate") : "Drag to rotate · interface preview, not a screenshot";
         dlg.querySelector(".pd3-note").textContent = isLive ? "Lakbay is a web app I built for this project. Airports, airlines and aircraft are real reference data; schedules, fares and seats are simulated. No real bookings." : "A web version of this idea running on sample data. It is not the Java program itself.";
         demoFor = -1;
         tgt.x = 0; tgt.y = 0;
@@ -1238,21 +1300,44 @@
         document.querySelectorAll("dialog[open]").forEach((d) => d.close());
         show(i, 0);
         dlg.showModal();
+        document.documentElement.classList.add("dlg-lock");
         startLoop();
       };
 
       const grid = $("project-grid");
-      grid.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) open(Number(c.dataset.i)); });
+      grid.addEventListener("click", (e) => {
+        const c = e.target.closest(".card"); if (!c) return;
+        const t = e.target.closest(".hit, .trio-tabs button");
+        if (t) {   // switch device; clicking the device that is already in front opens the preview
+          const wrap = t.closest(".trio-wrap"), d = t.dataset.d;
+          if (t.classList.contains("hit") && wrap.querySelector(".trio").dataset.focus === d) open(Number(c.dataset.i)); else trioFocus(wrap, d);
+          return;
+        }
+        open(Number(c.dataset.i));
+      });
       grid.addEventListener("keydown", (e) => {
         const c = e.target.closest(".card");
+        if (e.target.closest(".hit, .trio-tabs button")) return;   // let the buttons use their own click
         if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i)); }
       });
 
       $("pd-prev").addEventListener("click", () => show(cur - 1, -1));
       $("pd-next").addEventListener("click", () => show(cur + 1, 1));
       $("pd-close").addEventListener("click", () => dlg.close());
+      $("lv-close").addEventListener("click", () => dlg.close());
+      document.querySelector(".pd3-bar .lv-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setLiveMode(b.dataset.m); });
+      const maxBtn = $("lv-max"), fsBtn = $("lv-fs");
+      const setMax = (on) => { dlg.classList.toggle("max", on); maxBtn.setAttribute("aria-pressed", String(on)); maxBtn.setAttribute("aria-label", on ? "Restore preview size" : "Maximize preview"); maxBtn.lastElementChild.textContent = on ? "Restore" : "Maximize"; };
+      maxBtn.addEventListener("click", () => setMax(!dlg.classList.contains("max")));
+      if (dlg.requestFullscreen) {
+        fsBtn.hidden = false;
+        fsBtn.addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else dlg.requestFullscreen().catch(() => setMax(true)); });
+        document.addEventListener("fullscreenchange", () => { const on = document.fullscreenElement === dlg; fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); fsBtn.lastElementChild.textContent = on ? "Exit full screen" : "Full screen"; });
+      }
       dlg.addEventListener("click", (e) => {
         if (e.target === dlg) return dlg.close();
+        const t = e.target.closest(".trio .hit, .trio-tabs button");
+        if (t) return trioFocus(t.closest(".trio-wrap"), t.dataset.d);
         if (e.target.closest("[data-demo]")) setLive(true);
         else if (e.target.closest("[data-back]")) setLive(false);
       });
@@ -1260,7 +1345,7 @@
         if (e.key === "ArrowLeft") show(cur - 1, -1);
         else if (e.key === "ArrowRight") show(cur + 1, 1);
       });
-      dlg.addEventListener("close", () => { stopLoop(); clearTimeout(liveTimer); });
+      dlg.addEventListener("close", () => { stopLoop(); clearTimeout(liveTimer); document.documentElement.classList.remove("dlg-lock"); dlg.classList.remove("is-live", "max"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const lv = document.querySelector(".lv-stage iframe"); if (lv) lv.src = "about:blank"; });
 
       /* Floating only runs while a card is on screen; the device settles in the first time it is seen */
       const io = new IntersectionObserver((es) => es.forEach((e) => {

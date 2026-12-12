@@ -721,7 +721,7 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
   .sf-grid, .sf-grid.ow { grid-template-columns: 1fr; gap: 8px; }
   .swap { right: 14px; top: 100%; margin-top: -11px; transform: rotate(90deg); }
   .swap.spin { transform: rotate(270deg); }
-  .pop { position: fixed; left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px; width: auto !important; max-height: 82vh; overflow: auto; border-radius: 18px; animation: sheet .3s var(--ease); }
+  .pop { position: fixed; left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(74px + env(safe-area-inset-bottom)); width: auto !important; max-height: calc(100dvh - 150px); overflow: auto; border-radius: 18px; animation: sheet .3s var(--ease); }
   @keyframes sheet { from { transform: translateY(30px); opacity: 0; } }
   .sec { padding-top: 52px; }
   .deals { grid-template-columns: 1fr; }
@@ -745,7 +745,7 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .sumbar .btn { margin-left: 0; }
   .fuselage { padding: 0 8px 30px; }
-  .seat { --sz: 26px; }
+  .seat { --sz: 30px; } .fuse-scroll { max-height: 70vh; overscroll-behavior: contain; } .rfoot .lnk, .brand { min-height: 40px; align-items: center; } .day { height: 50px; }
   .sm-row.exit::before { left: -18px; } .sm-row.exit::after { right: -18px; }
 }
 @media (max-width: 420px) {
@@ -760,3 +760,11 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
 }
 /* Inside the portfolio's phone mockup the frame already provides the chrome */
 :root[data-embed="phone"] .demo-strip { font-size: 10.5px; }
+:root[data-embed="phone"] .demo-strip { padding-top: 20px; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .top { gap: 12px; padding: 0 16px; }
+  .nav { margin-left: 0; gap: 2px; }
+  .nav a { padding: 8px 10px; white-space: nowrap; }
+  .nav a .ic { display: none; }
+  .cur select { padding-left: 10px; }
+}

@@ -387,7 +387,7 @@
   setTheme(document.documentElement.dataset.theme);
   $("#theme-btn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
   // the portfolio page keeps embedded copies in step with its own theme
-  window.addEventListener("message", (e) => { const d = e.data; if (d && d.type === "lakbay-theme" && (d.theme === "light" || d.theme === "dark")) setTheme(d.theme); });
+  window.addEventListener("message", (e) => { const d = e.data; if (d && d.type === "lakbay-pause") { if (d.on) document.documentElement.dataset.paused = "1"; else delete document.documentElement.dataset.paused; return; } if (d && d.type === "lakbay-theme" && (d.theme === "light" || d.theme === "dark")) setTheme(d.theme); });
   // bookings made in another tab or in the other embedded device appear here too
   window.addEventListener("storage", (e) => { if (e.key === "lakbay.bookings.v1") { updateCount(); const k = parse().parts[0]; if (k === "bookings" || k === "booking") render(); } });
 

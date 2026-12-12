@@ -1649,3 +1649,10 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 
 .trio-tabs button { display: inline-grid; place-items: center; min-width: 40px; min-height: 36px; padding: 4px 12px; }
 @media (pointer: coarse) { .trio-tabs button { min-width: 46px; min-height: 42px; } }
+
+/* Performance: the trio holds three live apps, so keep its layer still (no continuous float), and avoid filter on shadows */
+.card.live .float:has(.trio-wrap), .pd3-dev .float { animation: none; }
+.gs { filter: none; }
+.dv, .trio-rig { backface-visibility: visible; }
+
+.hero.off::before, .tab-hidden *, .tab-hidden *::before, .tab-hidden *::after { animation-play-state: paused !important; }

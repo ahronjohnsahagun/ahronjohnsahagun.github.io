@@ -768,3 +768,7 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
   .nav a .ic { display: none; }
   .cur select { padding-left: 10px; }
 }
+
+/* Preview mode: a paused embed does not run looping animations, so idle screens cost nothing */
+:root[data-paused] *, :root[data-paused] *::before, :root[data-paused] *::after { animation-iteration-count: 1 !important; animation-play-state: paused !important; }
+:root[data-paused] .marquee-track, :root[data-paused] .skel { animation: none !important; }

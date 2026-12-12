@@ -253,11 +253,6 @@
         <div class="pd3-frame">
           <div class="pd3-bar">
             <button class="btn" type="button" data-back>← <span class="hide-sm">Back to 3D</span><span class="show-sm">Back</span></button>
-            <div class="lv-seg lv-only" role="group" aria-label="Preview device">
-              <button type="button" aria-pressed="true" data-m="desktop">Desktop</button>
-              <button type="button" aria-pressed="false" data-m="tablet">iPad</button>
-              <button type="button" aria-pressed="false" data-m="phone">iPhone</button>
-            </div>
             <span class="label lv-title">Live demo · <span id="pd3-livetitle"></span></span>
             <div class="lv-acts">
               <a class="btn lv-only" id="lv-newtab" href="airline/index.html" target="_blank" rel="noopener" aria-label="Open in new tab">↗ <span class="hide-sm">New tab</span></a>
@@ -1217,7 +1212,7 @@
     ];
     function liveDemo(host) {
       host.innerHTML = '<div class="lv-stage" data-m=""></div>';
-      setLiveMode(matchMedia("(max-width:760px)").matches ? "phone" : "desktop", true);
+      setLiveMode("desktop", true);
     }
     /* Desktop / iPad / Mobile preview. Desktop fills the stage; iPad is a true 820px layout scaled into an iPad frame; Mobile is a true 390px+ viewport */
     function setLiveMode(m, init) {

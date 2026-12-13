@@ -33,7 +33,7 @@
     const key = r.parts[0] || "home";
     const view = views[key] || views.home;
     $$(".nav a").forEach((a) => {
-      const on = a.dataset.nav === (key === "book" || key === "booking" ? (key === "booking" ? "bookings" : "flights") : key) || (key === "home" && a.dataset.nav === "home");
+      const on = a.dataset.nav === (key === "book" || key === "booking" ? (key === "booking" ? "bookings" : "flights") : key === "guide" ? "destinations" : key) || (key === "home" && a.dataset.nav === "home");
       a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const samePage = lastPath === r.path;
@@ -167,6 +167,7 @@
         <p class="note">${icon("info")}<span>${esc(d.info)}</span></p>
         ${fare ? `<p class="small muted">Sample economy fares from <b style="color:var(--ink)">${money(fare)}</b> one way per adult (${UI.fmtLong(date)}). Sample data, not a live offer.</p>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri d-go">${icon("search")} Search flights to ${esc(d.city)}</button><button type="button" class="btn d-pre">Set as destination</button></div>
+        ${window.GUIDES && window.GUIDES[d.id] ? `<a class="btn g-link" href="#/guide/${d.id}">${icon("globe")} Read the travel guide: places, food &amp; culture</a>` : ""}
       </div>`, `${d.city} destination details`);
     dr.querySelector(".d-go").onclick = () => { const q = Object.assign({}, S.q, { from: O.code, to: d.code }); S.q = q; save(); closeDrawer(); go(searchHash(q)); };
     dr.querySelector(".d-pre").onclick = () => { prefillDest(d.code); closeDrawer(); };
@@ -185,7 +186,7 @@
     return `<article class="dcard" style="--tint:${d.tint}">${UI.img(d.id, d.photo, 900, d.city)}
       <div class="dc-top"><span class="glass">${flag(d.cc)} ${esc(A.country)}</span><span class="glass mono">${d.code}</span></div>
       <div class="dc-body"><h3>${esc(d.city)}</h3><div class="dc-c">${d.tags.slice(0, 3).join(" · ")}</div><p>${esc(d.blurb)}</p>
-        <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button></div></div></article>`;
+        <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button>${window.GUIDES && window.GUIDES[d.id] ? `<a class="btn glassbtn" href="#/guide/${d.id}">Guide</a>` : ""}</div></div></article>`;
   }
   function wireDest(root) {
     root.addEventListener("click", (e) => {
@@ -230,7 +231,7 @@
         <span class="pk-n mono">${String(i + 1).padStart(2, "0")}</span><span class="pk-v" aria-hidden="true">${esc(d.city)}</span>
         <div class="pk-b"><span class="glass pk-tag">★ ${esc(p.tag)}</span><h3>${esc(d.city)}</h3><p class="pk-c">${esc(p.why)}</p>
           <div class="pk-m"><span>${flag(d.cc)} ${esc(A.country)}</span><span>Best: ${esc(d.best)}</span><span>≈ ${dur} from Manila</span></div>
-          <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button></div></div></article>`;
+          <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button>${window.GUIDES && window.GUIDES[d.id] ? `<a class="btn glassbtn" href="#/guide/${d.id}">Travel guide ${icon("chev")}</a>` : ""}</div></div></article>`;
     }).join("")}</div>`;
     const row = host.querySelector(".picks"), items = [...row.children];
     const open = (el, scroll) => {
@@ -385,6 +386,47 @@
   };
 
   /* ---------- Destinations + browse by country ---------- */
+  /* ---------- Travel guide: places, food and culture for one destination ---------- */
+  views.guide = function (r) {
+    const id = r.parts[1], d = dest(id), g = window.GUIDES && window.GUIDES[id];
+    if (!d || !g) { go("#/destinations"); return; }
+    title(`${d.city} travel guide`);
+    const A = E.AP[d.code], O = E.AP.MNL, dur = E.fmtDur(E.blockMinutes(O, A));
+    const ph = (slot, photo, w, alt, e) => `<span class="g-ph" aria-hidden="true">${e}</span>${UI.img(slot, photo, w, alt)}`;
+    const others = Object.keys(window.GUIDES).filter((k) => k !== id).map(dest).filter(Boolean);
+    const c = g.culture;
+    main.innerHTML = `<article class="guide" aria-labelledby="g-h1">
+      <header class="g-hero" style="--tint:${d.tint}">${UI.img(d.id, d.photo, 1800, d.city)}
+        <div class="wrap g-hero-in"><a class="g-back" href="#/destinations">← All destinations</a>
+          <span class="glass">${flag(d.cc)} ${esc(A.country)} · Travel guide</span><h1 id="g-h1">${esc(d.city)}</h1><p class="g-tag">${esc(g.tagline)}</p>
+          <div class="g-facts"><span><b>Best time</b>${esc(d.best)}</span><span><b>Suggested stay</b>${esc(g.stay)}</span><span><b>From Manila</b>≈ ${dur}</span><span><b>Money</b>${esc(g.money)}</span></div>
+          <div class="g-cta"><button type="button" class="btn white g-fly">${icon("search")} Search flights to ${esc(d.city)}</button><button type="button" class="btn glassbtn g-set">Set as destination</button></div></div></header>
+      <nav class="g-nav" aria-label="Guide sections"><div class="wrap"><button type="button" data-s="g-places" class="on">Places</button><button type="button" data-s="g-food">Food</button><button type="button" data-s="g-culture">Culture</button><button type="button" data-s="g-know">Good to know</button></div></nav>
+      <div class="wrap">
+        <section class="sec reveal" id="g-places"><div class="sec-head"><div><span class="eyebrow">Where to go</span><h2 class="display">Best places in <em>${esc(d.city)}</em></h2><p>Four places that are worth the long-haul, with how long to give each one.</p></div></div>
+          <div class="gp-grid">${g.places.map((p, i) => `<figure class="gp" style="--tint:${d.tint}">${ph(p.slot, p.photo, 1000, p.n, p.e)}<figcaption><span class="glass">${esc(p.t)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></figcaption><span class="gp-n mono">${String(i + 1).padStart(2, "0")}</span></figure>`).join("")}</div></section>
+        <section class="sec reveal" id="g-food"><div class="sec-head"><div><span class="eyebrow">What to eat</span><h2 class="display">Must-try <em>food</em></h2><p>The dishes people fly for, and what kind of place serves them best.</p></div></div>
+          <div class="gf-grid">${g.foods.map((f) => `<figure class="gf" style="--tint:${d.tint}"><div class="gf-img">${ph(f.slot, f.photo, 700, f.n, f.e)}</div><figcaption><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p><span class="tag">${esc(f.w)}</span></figcaption></figure>`).join("")}</div></section>
+        <section class="sec reveal" id="g-culture"><div class="sec-head"><div><span class="eyebrow">Culture &amp; etiquette</span><h2 class="display">Travel like you <em>belong</em></h2><p>${esc(c.intro)}</p></div></div>
+          <div class="gc-grid"><div class="gc gc-do"><h3><span aria-hidden="true">✓</span> Do</h3><ul>${c.dos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div class="gc gc-skip"><h3><span aria-hidden="true">✕</span> Skip</h3><ul>${c.skips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div class="gc gc-say"><h3><span aria-hidden="true">“”</span> Say it like a local</h3><dl>${c.phrases.map((x) => `<div><dt>${esc(x.p)}</dt><dd>${esc(x.m)}</dd></div>`).join("")}</dl></div></div></section>
+        <section class="sec reveal" id="g-know"><div class="sec-head"><div><span class="eyebrow">Before you go</span><h2 class="display">Good to <em>know</em></h2></div></div>
+          <div class="gk-grid"><div><span>Language</span><b>${esc(g.lang)}</b></div><div><span>Currency</span><b>${esc(g.money)}</b></div><div><span>Power plugs</span><b>${esc(g.plug)}</b></div><div><span>Tipping</span><b>${esc(g.tip)}</b></div><div><span>Main airport</span><b>${esc(A.name)} (${A.code})</b></div><div><span>Local time</span><b>${E.fmtTime(Date.now(), A.tz)} · ${E.gmt(A.tz, Date.now())}</b></div></div>
+          <p class="note" style="margin-top:16px">${icon("info")}<span>${esc(d.info)} This guide is general advice for a demo project. Check official sources for entry rules, opening hours and prices before you travel.</span></p></section>
+        <section class="sec reveal"><div class="sec-head"><div><span class="eyebrow">Keep exploring</span><h2 class="display">More <em>guides</em></h2></div></div>
+          <div class="g-more">${others.map((o) => `<a class="g-m" href="#/guide/${o.id}" style="--tint:${o.tint}">${UI.img(o.id, o.photo, 500, o.city)}<span><b>${esc(o.city)}</b><i>${esc((window.GUIDES[o.id].tagline || "").split(/[.,]/)[0])}</i></span></a>`).join("")}</div></section>
+      </div></article>`;
+    main.querySelector(".g-fly").onclick = () => { const q = Object.assign({}, S.q, { from: S.q.from && S.q.from !== d.code ? S.q.from : "MNL", to: d.code }); S.q = q; save(); go(searchHash(q)); };
+    main.querySelector(".g-set").onclick = () => prefillDest(d.code);
+    const nav = main.querySelector(".g-nav"), btns = [...nav.querySelectorAll("button")];
+    nav.addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) document.getElementById(b.dataset.s).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) btns.forEach((b) => b.classList.toggle("on", b.dataset.s === en.target.id)); }), { rootMargin: "-35% 0px -55% 0px" });
+      ["g-places", "g-food", "g-culture", "g-know"].forEach((k) => io.observe(document.getElementById(k)));
+    }
+  };
+
   views.destinations = function () {
     title("Destinations");
     main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">Destinations</span><h1>Find your next <em style="color:var(--brand)">lakbay</em></h1><p>Twenty featured destinations, plus every airport in the demo, browsable by country.</p></header>

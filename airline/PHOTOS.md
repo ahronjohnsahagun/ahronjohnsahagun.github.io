@@ -50,3 +50,13 @@ Landscape or square, at least 1600 px on the long side. One photo per slot, neve
 | `amsterdam.jpg` | Amsterdam: cards, routes, showcase |
 | `amsterdam-1.jpg` | Canal Ring |
 | `amsterdam-2.jpg` | Rijksmuseum |
+
+
+## Travel guide slots (places and food)
+
+Each guide has 4 places (`-p1` to `-p4`) and 4 foods (`-f1` to `-f4`) for these destinations:
+`maldives`, `tokyo`, `switzerland`, `santorini`, `paris`, `bali`, `rome`, `newyork`.
+Example: `tokyo-p1.jpg` (Senso-ji), `tokyo-f1.jpg` (ramen), `paris-p2.jpg` (the Louvre). The exact name of each place or dish is in `js/data/guides.js`.
+
+Same rule as above: no people anywhere in the frame (no hands holding food either), at least 1600 px on the long side for places and 1000 px for food.
+Until a slot has a checked photo, the card shows its emoji on the destination colour. Run `python3 tools/add-photos.py <folder>` to add them.

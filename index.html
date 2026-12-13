@@ -325,7 +325,7 @@
 
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
-        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines and aircraft, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
+        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines and aircraft, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
         { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
         { name: "Library Management System", desc: "Manages book records, search, borrowing, returns, and library inventory.", tags: ["Java", "Swing", "Collections"], link: "" },
         { name: "Banking Management System", desc: "Simulates bank account management, deposits, withdrawals, and transaction records.", tags: ["Java", "Exceptions", "File I/O"], link: "" },
@@ -1027,39 +1027,40 @@
       const PICS = [ /* city, code, flight time from MNL, Unsplash id, fallback colour */
         ["Tokyo", "HND", "4h 30m", "photo-1754379446407-215d8afdd1ff", "#7a2a3a"],
         ["Dubai", "DXB", "9h 45m", "photo-1749273858638-ea678cb48e94", "#8a6a3a"],
-        ["Maldives", "MLE", "via hub", "photo-1514282401047-d79a71a590e8", "#1a6a7a"],
-        ["Paris", "CDG", "via hub", "photo-1502602898657-3e91760cbb34", "#3b4a6b"]
+        ["Maldives", "MLE", "1 stop", "photo-1514282401047-d79a71a590e8", "#1a6a7a"],
+        ["Paris", "CDG", "1 stop", "photo-1502602898657-3e91760cbb34", "#3b4a6b"]
       ];
       const url = (id, w) => `url('https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70')`;
-      const route = "M20 70 Q150 -6 300 44 T580 30";
-      const stops = [[20, 70, "MNL"], [168, 25, "SIN"], [300, 44, "DXB"], [438, 58, "LHR"], [580, 30, "JFK"]];
+      const route = "M24 66 Q150 -4 300 40 T576 28";
+      const stops = [[24, 66, "MNL"], [168, 23, "SIN"], [300, 40, "DXB"], [438, 54, "LHR"], [576, 28, "JFK"]];
       return `<div class="bn" aria-hidden="true">
         <div class="bn-bg">${PICS.map((p, i) => `<i style="background-image:${url(p[3], 1200)};--n:${i}"></i>`).join("")}</div>
         <div class="bn-head">
           <div class="bn-copy">
-            <div class="bn-logo"><i></i>Lakbay<span>Live app</span></div>
+            <div class="bn-logo"><i></i>Lakbay</div>
             <h4>Every journey starts <em>with a lakbay.</em></h4>
             <p>Search, compare, pick a seat and fly. A full flight booking app, running live in your browser.</p>
-            <ul class="bn-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>Real time zones</li></ul>
+            <ul class="bn-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>20 travel guides</li></ul>
           </div>
           <div class="bn-pass">
             <div class="bn-pass-top"><span>Boarding pass</span><b>DEMO</b></div>
             <div class="bn-route"><span><strong>MNL</strong>Manila</span><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/></svg><span><strong>HND</strong>Tokyo</span></div>
             <div class="bn-grid"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
+            <div class="bn-ok"><i></i>Seat 3C reserved</div>
             <i class="bn-bars"></i>
           </div>
         </div>
         <div class="bn-sky">
-          <svg viewBox="0 0 600 90" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 600 96" preserveAspectRatio="xMidYMid meet">
+            <path d="${route}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
             <path class="bn-arc" d="${route}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/><text x="${x}" y="${y + 18}" text-anchor="middle">${c}</text>`).join("")}
+            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/><rect class="bn-code" x="${x - 17}" y="${y + 11}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 22.5}" text-anchor="middle">${c}</text>`).join("")}
             <g class="bn-plane"><path fill="#fff" transform="rotate(0) scale(1.1) translate(-12 -12)" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="${route}"/></g>
           </svg>
-          <div class="bn-seat"><i></i>Seat 3C reserved</div>
         </div>
-        <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><b>${city}</b><span>MNL → ${code} · ${time}</span></li>`).join("")}</ul>
+        <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><em>${time}</em><b>${city}</b><span>Manila → ${code}</span></li>`).join("")}</ul>
         <div class="bn-foot">
-          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li></ul>
+          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
           <span class="bn-cta">▶ Open live demo</span>
         </div>
       </div>`;
@@ -1079,7 +1080,7 @@
             <span class="idx">${pad(i)}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
-            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li></ul>' : ""}
+            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li><li><b>20</b> destination travel guides</li></ul>' : ""}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
             <span class="more">Try live demo <b>↗</b></span>
           </div></article>`;

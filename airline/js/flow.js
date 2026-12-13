@@ -9,6 +9,8 @@
   const STEPS = ["Flight Search", "Flight Selection", "Cabin Class", "Seat Selection", "Passenger Details", "Booking Summary", "Confirmation"];
   const progress = (n) => `<nav class="steps" aria-label="Booking progress"><ol style="display:contents;list-style:none">${STEPS.map((s, i) => `${i ? `<hr class="${i < n ? "done" : ""}" aria-hidden="true">` : ""}<li class="step ${i + 1 < n ? "done" : i + 1 === n ? "on" : ""}" ${i + 1 === n ? 'aria-current="step"' : ""}><i>${i + 1 < n ? "✓" : i + 1}</i><span>${s}</span></li>`).join("")}</ol></nav>`;
   const tzOf = (c) => E.AP[c].tz;
+  /* Banner for a featured arrival city (nothing for other airports, or when it has no photo to show) */
+  const destBanner = (code) => { const d = A.destByCode(code), pic = d && UI.img(d.id, d.photo, 1400, d.city); return pic ? `<div class="dest-banner" style="--tint:${d.tint}">${pic}<div><h2>${esc(d.city)}</h2><span>Best time: ${esc(d.best)}</span></div></div>` : ""; };
   const paxList = () => { const p = S.q.pax, out = []; for (let i = 0; i < p.adults; i++) out.push({ type: "Adult" }); for (let i = 0; i < p.children; i++) out.push({ type: "Child" }); for (let i = 0; i < p.infants; i++) out.push({ type: "Infant" }); return out; };
   const journeys = () => [S.sel.out && { k: "out", f: S.sel.out, label: "Outbound" }, S.sel.ret && { k: "ret", f: S.sel.ret, label: "Return" }].filter(Boolean);
   const itins = () => journeys().map((j) => E.withCabin(j.f, S.cabins[j.k] || j.f.cabin));
@@ -62,6 +64,7 @@
     main.innerHTML = `<div class="wrap">${progress(2)}
       <div class="sumbar"><span class="rt">${from} ${icon("plane")} ${to}</span><span class="meta">${esc(O.city)} to ${esc(Dst.city)} · ${UI.fmtLong(date)} · ${window.Docs.paxSummary(q.pax)} · ${cabinName}</span><button class="btn sm" id="mod" type="button" aria-expanded="false">Modify search</button></div>
       <div class="modify" id="modify" hidden></div>
+      ${destBanner(to)}
       ${round ? `<div class="leg-banner"><b>${leg === "out" ? "Step 1 of 2: choose your outbound flight" : "Step 2 of 2: choose your return flight"}</b>${leg === "ret" ? `<span class="picked">${D.logoHTML(S.sel.out.carrier, "sm")} Outbound ${S.sel.out.from}→${S.sel.out.to} · ${E.fmtTime(S.sel.out.segs[0].dep, tzOf(S.sel.out.from))} · ${UI.money(S.sel.out.adult)} <button type="button" class="btn sm ghost" id="chg">Change</button></span>` : ""}</div>` : ""}
       <div class="datestrip" id="strip" aria-label="Flexible dates"></div>
       <p class="tznote">${icon("clock")} All flight times are displayed in the local time of each airport.</p>

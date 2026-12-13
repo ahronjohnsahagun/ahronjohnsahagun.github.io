@@ -8,6 +8,8 @@ Open `index.html` (works from file:// or any static host). No build step, no dep
 Flow: Search → Flights → Cabin → Seats → Passengers → Summary → Confirmation (e-tickets, receipt, PDF download, print). Also: Destinations, Airlines directory, My Bookings, world map, currency estimates, light/dark.
 
 External resources loaded at runtime (all with fallbacks): Google Fonts, flag-icons and world-atlas (jsDelivr), Unsplash photos, airline logos (pics.avs.io).
+
+Destination photos: see `PHOTOS.md`. Add checked photos with `python3 tools/add-photos.py <folder>` (needs Pillow).
 Embedded in the portfolio via `?embed=desktop|phone&theme=light|dark`.
 
 ## Map and hero (v10)

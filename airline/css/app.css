@@ -1018,3 +1018,32 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
 }
 @media (max-width: 480px) { .hc-dots { gap: 5px; } .hd { width: 8px; height: 8px; } .hd.on { width: 26px; } }
 @media (prefers-reduced-motion: reduce) { .hs, .hs.on { transition: opacity .01s; transform: none; } .hc-cap > *, .hc-cap.hc-in * { animation: none !important; transition: none; } }
+
+/* ===== v12: destination photography ===== */
+/* even cards in one proportion */
+.dest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 20px; }
+.dest-grid .dcard, .dest-grid .dcard:nth-child(n) { grid-column: span 1; aspect-ratio: 4 / 5; }
+.dcard::after { background: linear-gradient(180deg, rgba(4, 10, 22, .18) 0%, transparent 22%, transparent 45%, rgba(4, 10, 22, .86) 100%); }
+.dcard h3, .dcard .dc-c, .dcard p { text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+.dcard img { transition: transform .9s var(--ease), opacity .5s; }
+.dcard:hover img, .dcard:focus-within img { transform: scale(1.045); }
+.deal-img { height: auto; aspect-ratio: 16 / 10; overflow: hidden; }
+.deal-img img { transition: transform .8s var(--ease); }
+.deal:hover .deal-img img { transform: scale(1.045); }
+.drawer-img { height: auto; aspect-ratio: 16 / 10; }
+.spot-img { height: auto; aspect-ratio: 16 / 10; }
+/* hero in natural colour, with a scrim for legibility instead of a washed-out blend */
+.hs { mix-blend-mode: normal; transform: scale(1.02); }
+.hs.on { opacity: 1; transform: scale(1.08); }
+.hero::after { background: linear-gradient(90deg, rgba(5, 12, 26, .72) 0%, rgba(5, 12, 26, .38) 50%, rgba(5, 12, 26, .08) 100%), linear-gradient(180deg, rgba(5, 12, 26, .28), transparent 40%, rgba(5, 12, 26, .72)) !important; }
+.hero-aurora { opacity: .28; }
+@media (max-width: 980px) { .dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .dest-grid { grid-template-columns: minmax(0, 1fr); } .dest-grid .dcard, .dest-grid .dcard:nth-child(n) { aspect-ratio: 4 / 4.4; } }
+/* touch screens have no hover: always show the description */
+@media (hover: none) { .dcard p { max-height: 80px; opacity: .88; } }
+@media (prefers-reduced-motion: reduce) { .dcard img, .deal-img img, .hs { transition: none; transform: none !important; } }
+.dest-banner { position: relative; isolation: isolate; height: clamp(140px, 22vw, 220px); border-radius: var(--r-lg); overflow: hidden; margin: 14px 0; background: var(--tint); color: #fff; display: flex; align-items: flex-end; padding: 18px 22px; }
+.dest-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.dest-banner::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(4, 10, 22, .8)); }
+.dest-banner h2 { font: 400 clamp(30px, 5vw, 46px)/1 var(--f-display); } .dest-banner span { font-size: 13px; opacity: .9; }
+.img-fail.dest-banner img { display: none; }

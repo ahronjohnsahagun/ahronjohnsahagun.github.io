@@ -154,7 +154,7 @@
     const A = E.AP[d.code], O = E.AP[S.q.from && S.q.from !== d.code ? S.q.from : "MNL"];
     const date = E.addDays(E.todayKey(), 30), fare = E.lowestFare(O.code, d.code, date, "Y");
     const local = E.fmtTime(Date.now(), A.tz);
-    const dr = openDrawer(`<div class="drawer-img" style="--tint:${d.tint}">${UI.img(d.photo, 960, `${d.city}`)}<h2>${esc(d.city)}</h2><button type="button" class="drawer-close" aria-label="Close">${icon("x")}</button></div>
+    const dr = openDrawer(`<div class="drawer-img" style="--tint:${d.tint}">${UI.img(d.id, d.photo, 960, d.city)}<h2>${esc(d.city)}</h2><button type="button" class="drawer-close" aria-label="Close">${icon("x")}</button></div>
       <div class="drawer-b">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${flag(d.cc)} <b>${esc(A.country)}</b> ${d.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
         <p>${esc(d.blurb)}</p>
@@ -182,7 +182,7 @@
   /* ---------- Destination cards ---------- */
   function destCard(d, i) {
     const A = E.AP[d.code];
-    return `<article class="dcard" style="--tint:${d.tint}">${UI.img(d.photo, 900, "")}
+    return `<article class="dcard" style="--tint:${d.tint}">${UI.img(d.id, d.photo, 900, d.city)}
       <div class="dc-top"><span class="glass">${flag(d.cc)} ${esc(A.country)}</span><span class="glass mono">${d.code}</span></div>
       <div class="dc-body"><h3>${esc(d.city)}</h3><div class="dc-c">${d.tags.slice(0, 3).join(" · ")}</div><p>${esc(d.blurb)}</p>
         <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button></div></div></article>`;
@@ -230,6 +230,7 @@
   }
 
   /* ---------- Hero spotlight: the caption in the hero changes with each photo; dots sit at the top centre ---------- */
+  const slideUrl = (h) => UI.photoUrl(h.dest || "hero", h.photo, 1800);
   function heroCarousel(hero, slides) {
     const ctl = hero && hero.querySelector(".hero-ctl");
     if (!hero || slides.length < 2) { if (ctl) ctl.hidden = true; return; }
@@ -244,9 +245,9 @@
       const im = new Image();
       im.onload = () => { els[i].style.backgroundImage = `url('${im.src}')`; };
       im.onerror = () => { ok[i] = false; };
-      im.src = UI.unsplash(slides[i].photo, 1800);
+      const u = slideUrl(slides[i]); if (u) im.src = u;
     };
-    const first = new Image(); first.onerror = () => { ok[0] = false; }; first.src = UI.unsplash(slides[0].photo, 1800);
+    const first = new Image(); first.onerror = () => { ok[0] = false; }; if (slideUrl(slides[0])) first.src = slideUrl(slides[0]);
     const step = (from, d) => { let i = from; for (let n = 0; n < slides.length; n++) { i = (i + d + slides.length) % slides.length; if (ok[i]) return i; } return from; };
     const lines = (h) => (h.title || `Fly to|<em>${esc(h.place)}.</em>`).split("|").map((t) => `<span class="ln"><span>${t}</span></span>`).join("");
     function fillCaption(i) {
@@ -294,7 +295,7 @@
     const HS = window.HERO_SLIDES || [{ photo: window.HERO_PHOTO, place: "Above the clouds", sub: "", pos: "center 40%" }];
     const lead = `Search ${E.AIRPORTS.length} airports in ${new Set(E.AIRPORTS.map((a) => a.cc)).size} countries, compare ${E.AIRLINES.length} airlines, pick your cabin and seat, and walk away with a boarding pass — all in a portfolio demo running on sample data.`;
     HS[0] = Object.assign({}, HS[0], { sub: lead });
-    main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-slides" aria-hidden="true">${HS.map((h, i) => `<div class="hs${i === 0 ? " on" : ""}" data-i="${i}" style="background-position:${h.pos || "center"}${i === 0 ? `;background-image:url('${UI.unsplash(h.photo, 1800)}')` : ""}"></div>`).join("")}</div>
+    main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-slides" aria-hidden="true">${HS.map((h, i) => `<div class="hs${i === 0 ? " on" : ""}" data-i="${i}" style="background-position:${UI.photoPos(h.dest || "hero", h.pos)}${i === 0 && slideUrl(h) ? `;background-image:url('${slideUrl(h)}')` : ""}"></div>`).join("")}</div>
         <div class="hero-ctl" role="group" aria-roledescription="carousel" aria-label="Featured places">
           <div class="hc-nav"><div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div></div>
         </div>
@@ -307,7 +308,7 @@
 
       <section class="sec wrap reveal" aria-labelledby="h-deals"><div class="sec-head"><div><span class="eyebrow">From Manila</span><h2 class="display" id="h-deals">Popular routes <em>from MNL</em></h2><p>Lowest sample economy fare per adult, one way, over a two-week window. Generated sample data, not live prices.</p></div><span class="tag demo">Sample fares</span></div>
         <div class="deals">${routes.map((r) => `<a class="deal" href="${searchHash(Object.assign({}, blankQ(), { trip: "one", from: r.f, to: r.t, dep: r.best ? r.best.k : E.addDays(E.todayKey(), 21) }))}">
-          <div class="deal-img" style="--tint:${r.d.tint}">${UI.img(r.d.photo, 600, "")}<span class="glass">${flag(r.d.cc)} ${esc(r.d.city)}</span></div>
+          <div class="deal-img" style="--tint:${r.d.tint}">${UI.img(r.d.id, r.d.photo, 600, r.d.city)}<span class="glass">${flag(r.d.cc)} ${esc(r.d.city)}</span></div>
           <div class="deal-b"><div class="route-mini">${r.f}<i></i>${icon("plane")}<i></i>${r.t}</div>
             <div class="deal-meta"><span>${Math.round(E.distKm(E.AP[r.f], E.AP[r.t])).toLocaleString()} km</span><span>≈ ${E.fmtDur(E.blockMinutes(E.AP[r.f], E.AP[r.t]))} nonstop</span></div>
             <div class="deal-price"><div><small>From · ${r.best ? UI.fmtLong(r.best.k) : "—"}</small><b>${r.best ? money(r.best.f) : "—"}</b></div><span class="btn sm">View</span></div></div></a>`).join("")}</div></section>

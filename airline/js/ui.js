@@ -258,7 +258,14 @@
 
   /* ---------- Images with graceful fallback ---------- */
   const unsplash = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
-  const img = (id, w, alt) => id ? `<img src="${unsplash(id, w)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('img-fail');this.remove()">` : "";
+  /* A slot's own checked photo wins; otherwise the Unsplash id (unless only checked photos are allowed). */
+  const own = (slot) => (window.PHOTOS || {})[slot] || null;
+  const photoUrl = (slot, id, w) => own(slot) ? own(slot).src : (id && !window.PHOTOS_VERIFIED_ONLY ? unsplash(id, w) : "");
+  const photoPos = (slot, fallback) => (own(slot) && own(slot).pos) || fallback || "center";
+  const img = (slot, id, w, alt) => {
+    const src = photoUrl(slot, id, w);
+    return src ? `<img src="${esc(src)}" alt="${esc(alt || "")}" style="object-position:${photoPos(slot)}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('img-fail');this.remove()">` : "";
+  };
 
   /* ---------- Cabin dropdown ---------- */
   const CABIN_BLURB = { Y: "Great-value fares, standard seat", W: "More legroom, extra baggage", J: "Wider seats, priority service", F: "Private suites, top-tier service" };
@@ -290,5 +297,5 @@
     return { paint };
   }
 
-  window.UI = { $, $$, esc, icon, flag, money, php, getCurrency, setCurrency, toast, airportField, dateField, paxField, cabinField, closePop, fmtLong, weekday, unsplash, img, short };
+  window.UI = { $, $$, esc, icon, flag, money, php, getCurrency, setCurrency, toast, airportField, dateField, paxField, cabinField, closePop, fmtLong, weekday, unsplash, img, photoUrl, photoPos, short };
 })();

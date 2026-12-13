@@ -322,7 +322,7 @@
       if (sp && DS) {
         if (prevSpot !== DS.id) {
           spotHost.dataset.dest = DS.id;
-          spotHost.innerHTML = `<div class="spots"><div class="spots-h"><span class="eyebrow">Spotlight · ${esc(C.name)}</span><b>Mga magagandang lugar sa ${esc(feat.label || D.city)}</b></div><div class="spot-row">${sp.map((x, i) => `<article class="spot" style="--d:${i * 0.12}s"><div class="spot-img" style="--tint:${DS.tint}"><img src="${UI.unsplash(DS.photo, 700)}&h=420&crop=focalpoint&fp-x=${x.fp[0]}&fp-y=${x.fp[1]}&fp-z=${x.fp[2]}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()"></div><div class="spot-b"><h5>${esc(x.n)}</h5><p>${esc(x.d)}</p></div></article>`).join("")}<article class="spot best"><div class="spot-b"><span class="eyebrow">Best time</span><h5>${esc(DS.best)}</h5><p>${esc(DS.blurb)}</p></div></article></div></div>`;
+          spotHost.innerHTML = `<div class="spots"><div class="spots-h"><span class="eyebrow">Spotlight · ${esc(C.name)}</span><b>Mga magagandang lugar sa ${esc(feat.label || D.city)}</b></div><div class="spot-row">${sp.map((x, i) => `<article class="spot" style="--d:${i * 0.12}s">${UI.photoUrl(x.id) ? `<div class="spot-img" style="--tint:${DS.tint}">${UI.img(x.id, null, 700, x.n)}</div>` : ""}<div class="spot-b"><h5>${esc(x.n)}</h5><p>${esc(x.d)}</p></div></article>`).join("")}<article class="spot best"><div class="spot-b"><span class="eyebrow">Best time</span><h5>${esc(DS.best)}</h5><p>${esc(DS.blurb)}</p></div></article></div></div>`;
           setTimeout(() => spotHost.scrollIntoView({ behavior: REDUCED() ? "auto" : "smooth", block: "nearest" }), 60);
         }
       } else { spotHost.innerHTML = ""; delete spotHost.dataset.dest; }

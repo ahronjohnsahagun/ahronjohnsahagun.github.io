@@ -3,7 +3,7 @@
    Slot names are listed in PHOTOS.md. Format:  "paris": { src: "img/dest/paris.jpg", pos: "center 40%" }  */
 window.PHOTOS = /*start*/{
   "seoul": {
-    "pos": "62% 50%",
+    "pos": "45% 50%",
     "src": "img/dest/seoul.jpg"
   }
 }/*end*/;

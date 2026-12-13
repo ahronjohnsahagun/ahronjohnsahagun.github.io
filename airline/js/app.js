@@ -299,7 +299,7 @@
         <div class="wrap hero-main">
           <div class="hc-cap" aria-live="off"><span class="eyebrow hc-n"></span><h1 class="hc-p"></h1><p class="lead hc-s"></p><button type="button" class="btn sm glassbtn hc-go"></button></div>
           <div class="hero-ctl" role="group" aria-roledescription="carousel" aria-label="Featured destinations">
-            <div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}">${UI.img(h.dest, h.photo, 320, "")}<span>${esc(h.place)}</span><i></i></button>`).join("")}</div>
+            <div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div>
           </div></div></section>
       <div class="wrap search-dock" id="search"></div>
 

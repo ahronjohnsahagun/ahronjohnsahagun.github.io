@@ -62,7 +62,27 @@ window.DESTINATIONS = [
   { id: "amsterdam", city: "Amsterdam", cc: "NL", code: "AMS", tint: "#5a3a2a",
     photo: "photo-1534351590666-13e3e96b5017", tags: ["Culture", "Cycling", "Art"],
     blurb: "Canal-side gables, world-class museums and a bike for every resident (and then some).",
-    best: "Apr – May, Sep", info: "Schiphol (AMS) has a railway station under the terminal; Amsterdam Centraal is 15 min away." }
+    best: "Apr – May, Sep", info: "Schiphol (AMS) has a railway station under the terminal; Amsterdam Centraal is 15 min away." },
+  { id: "barcelona", city: "Barcelona", cc: "ES", code: "BCN", tint: "#8a4a2a",
+    photo: "photo-1590487031528-409c97cbcdda", tags: ["Architecture", "Beach", "Food"],
+    blurb: "Gaudí's fantastical buildings, sunny beaches and tapas that run well past midnight.",
+    best: "May – Jun, Sep – Oct", info: "Barcelona El Prat (BCN) is about 25 min from the centre by Aerobus or the L9 Sud metro." },
+  { id: "santorini", city: "Santorini", cc: "GR", code: "JTR", tint: "#2a5a8a",
+    photo: "https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg", tags: ["Islands", "Romance", "Sunsets"],
+    blurb: "Whitewashed clifftop villages, blue-domed chapels and the Aegean's most famous sunsets.",
+    best: "Apr – Jun, Sep – Oct", info: "Santorini (JTR) is a short taxi ride from Fira; ferries from Athens' Piraeus port take roughly 5–8 h." },
+  { id: "prague", city: "Prague", cc: "CZ", code: "PRG", tint: "#6a3a2a",
+    photo: "https://images.pexels.com/photos/3046347/pexels-photo-3046347.jpeg", tags: ["History", "Architecture", "Beer"],
+    blurb: "Fairy-tale spires, red rooftops and a thousand-year-old castle above the Vltava.",
+    best: "Apr – Jun, Sep – Oct", info: "Václav Havel Airport (PRG) is about 30–40 min from the centre by the Airport Express bus or bus 119 plus metro." },
+  { id: "venice", city: "Venice", cc: "IT", code: "VCE", tint: "#3a5a6a",
+    photo: "https://images.pexels.com/photos/2748019/pexels-photo-2748019.jpeg", tags: ["Romance", "Canals", "Art"],
+    blurb: "A city of canals and candy-coloured palazzi, best discovered on foot and by vaporetto.",
+    best: "Apr – Jun, Sep – Oct", info: "Marco Polo (VCE) is on the mainland; a water bus or the ATVO bus reaches the lagoon city in about 30–60 min." },
+  { id: "lisbon", city: "Lisbon", cc: "PT", code: "LIS", tint: "#8a5a3a",
+    photo: "https://images.pexels.com/photos/4633641/pexels-photo-4633641.jpeg", tags: ["City", "Food", "Coast"],
+    blurb: "Pastel tiles, yellow trams and terracotta rooftops tumbling down to the Tagus.",
+    best: "Mar – Jun, Sep – Oct", info: "Humberto Delgado (LIS) is about 20 min from the centre on the Red Line metro." }
 ];
 
 /* Featured routes from Manila (the demo's home market). Fares are computed by the demo engine. */
@@ -76,9 +96,14 @@ window.FEATURED_ROUTES = [
    `title` splits into lines with "|" (HTML allowed, <em> turns gold); leave it out for "Fly to|<em>Place.</em>".
    `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows. */
 window.HERO_SLIDES = [
-  { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" },
-  { photo: "photo-1552832230-c0197dd311b5", place: "Rome", sub: "Two thousand years of history and a perfect carbonara around every corner.", dest: "rome", glow: "#e8a36a", pos: "center 50%" },
-  { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
-  { photo: "photo-1513635269975-59663e0ac1ad", place: "London", sub: "Royal parks, free museums and a theatre district that never sleeps.", dest: "london", glow: "#7f9cff", pos: "center 50%" },
-  { photo: "photo-1534351590666-13e3e96b5017", place: "Amsterdam", sub: "Canal-side gables, world-class museums and a bike for everyone.", dest: "amsterdam", glow: "#ff9b6a", pos: "center 55%" }
+  { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Golden-hour boulevards, candlelit bistros and an Eiffel Tower that sparkles on the hour. The city that perfected the art of living well.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" },
+  { photo: "photo-1552832230-c0197dd311b5", place: "Rome", sub: "Walk through two thousand years of history in a single afternoon, then toast it with the perfect plate of carbonara.", dest: "rome", glow: "#e8a36a", pos: "center 50%" },
+  { photo: "https://images.pexels.com/photos/1010657/pexels-photo-1010657.jpeg", place: "Santorini", sub: "Whitewashed cliffside villages, blue-domed chapels and the most photographed sunsets in the Aegean.", dest: "santorini", glow: "#5aa9ff", pos: "center 50%" },
+  { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier-fed lakes, storybook villages and panoramic trains that turn the journey into the destination.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
+  { photo: "photo-1590487031528-409c97cbcdda", place: "Barcelona", sub: "Gaudí's dreamlike architecture, sun-soaked city beaches and tapas that stretch well past midnight.", dest: "barcelona", glow: "#ff9b5a", pos: "center 40%" },
+  { photo: "https://images.pexels.com/photos/2748019/pexels-photo-2748019.jpeg", place: "Venice", sub: "Drift down the Grand Canal past centuries-old palazzi in a city that floats between water and sky.", dest: "venice", glow: "#e7b07a", pos: "center 55%" },
+  { photo: "https://images.pexels.com/photos/3046347/pexels-photo-3046347.jpeg", place: "Prague", sub: "Fairy-tale spires, red-tiled rooftops and a thousand-year-old castle keeping watch over the Vltava.", dest: "prague", glow: "#ffb866", pos: "center 50%" },
+  { photo: "photo-1534351590666-13e3e96b5017", place: "Amsterdam", sub: "Canal-side gables, world-class museums and cosy brown cafés, all best explored by bike.", dest: "amsterdam", glow: "#ff9b6a", pos: "center 55%" },
+  { photo: "https://images.pexels.com/photos/4633641/pexels-photo-4633641.jpeg", place: "Lisbon", sub: "Pastel tiles, rattling yellow trams and terracotta rooftops tumbling down to the Tagus.", dest: "lisbon", glow: "#ffc27a", pos: "center 50%" },
+  { photo: "photo-1513635269975-59663e0ac1ad", place: "London", sub: "Royal parks, free world-class museums and a West End that never sleeps, from Big Ben to Borough Market.", dest: "london", glow: "#7f9cff", pos: "center 50%" }
 ];

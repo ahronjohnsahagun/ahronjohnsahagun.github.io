@@ -236,7 +236,7 @@
     if (!hero || slides.length < 2) { if (ctl) ctl.hidden = true; return; }
     const els = [...hero.querySelectorAll(".hs")], dots = [...hero.querySelectorAll(".hd")];
     const capEl = hero.querySelector(".hc-cap");
-    const cap = { n: capEl.querySelector(".hc-n"), p: capEl.querySelector(".hc-p"), s: capEl.querySelector(".hc-s"), go: capEl.querySelector(".hc-go") };
+    const cap = { m: capEl.querySelector(".hc-meta"), n: capEl.querySelector(".hc-n"), p: capEl.querySelector(".hc-p"), s: capEl.querySelector(".hc-s"), go: capEl.querySelector(".hc-go") };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.paused;
     const ok = slides.map(() => true), loaded = new Set([0]);
     let cur = 0, swapT = 0, hovering = false;
@@ -254,6 +254,8 @@
       const h = slides[i];
       cap.n.textContent = `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} · Best of Europe`;
       cap.p.innerHTML = lines(h); cap.s.textContent = h.sub || "";
+      const D = h.dest ? dest(h.dest) : null;
+      cap.m.innerHTML = D ? `<span><b>Best time</b>${esc(D.best)}</span><span><b>Fly into</b>${esc(D.code)}</span><span>${esc(D.tags.slice(0, 2).join(" · "))}</span>` : "";
       cap.go.textContent = h.dest ? `Explore ${h.place}` : "Search flights"; cap.go.dataset.dest = h.dest || "";
       capEl.classList.remove("out", "hc-in"); void capEl.offsetWidth; if (!still) capEl.classList.add("hc-in");
     }
@@ -262,7 +264,7 @@
       els.forEach((e, n) => e.classList.toggle("on", n === i));
       dots.forEach((d, n) => { d.classList.toggle("on", n === i); d.setAttribute("aria-current", n === i ? "true" : "false"); d.classList.remove("run"); });
       hero.style.setProperty("--glow", slides[i].glow || "#f4b860");
-      load(i); load(step(i, 1));
+      load(i); load(step(i, 1)); load(step(i, -1));
       const rail = dots[i].parentNode; // keep the current thumbnail in view without moving the page
       rail.scrollTo({ left: dots[i].offsetLeft - (rail.clientWidth - dots[i].offsetWidth) / 2, behavior: instant || still ? "auto" : "smooth" });
       void dots[i].offsetWidth; // restart the progress animation
@@ -272,7 +274,11 @@
       else { capEl.classList.add("out"); swapT = setTimeout(() => fillCaption(i), 240); }   // old caption lifts away, new one rises in
     }
     const next = (manual) => show(step(cur, 1), manual), prev = (manual) => show(step(cur, -1), manual);
-    ctl.addEventListener("click", (e) => { const d = e.target.closest(".hd"); if (d && +d.dataset.i !== cur) show(+d.dataset.i, true); });
+    ctl.addEventListener("click", (e) => {
+      if (e.target.closest(".hc-prev")) return prev(true);
+      if (e.target.closest(".hc-next")) return next(true);
+      const d = e.target.closest(".hd"); if (d && +d.dataset.i !== cur) show(+d.dataset.i, true);
+    });
     capEl.addEventListener("click", (e) => {
       const g = e.target.closest(".hc-go"); if (!g) return;
       if (g.dataset.dest) destDrawer(g.dataset.dest); else $("#search").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -297,13 +303,13 @@
     const HS = window.HERO_SLIDES;
     main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-slides" aria-hidden="true">${HS.map((h, i) => `<div class="hs${i === 0 ? " on" : ""}" data-i="${i}" style="background-position:${UI.photoPos(h.dest || "hero", h.pos)}${i === 0 && slideUrl(h) ? `;background-image:url('${slideUrl(h)}')` : ""}"></div>`).join("")}</div>
         <div class="wrap hero-main">
-          <div class="hc-cap" aria-live="off"><span class="eyebrow hc-n"></span><h1 class="hc-p"></h1><p class="lead hc-s"></p><button type="button" class="btn sm glassbtn hc-go"></button></div>
+          <div class="hc-cap" aria-live="off"><span class="eyebrow hc-n"></span><h1 class="hc-p"></h1><p class="lead hc-s"></p><div class="hc-meta"></div><button type="button" class="btn sm glassbtn hc-go"></button></div>
           <div class="hero-ctl" role="group" aria-roledescription="carousel" aria-label="Featured destinations">
-            <div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div>
+            <button type="button" class="hc-arrow hc-prev" aria-label="Previous destination"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div><button type="button" class="hc-arrow hc-next" aria-label="Next destination"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div></div></section>
       <div class="wrap search-dock" id="search"></div>
 
-      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Fifteen places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
+      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Twenty places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
 
       <section class="sec wrap reveal" aria-labelledby="h-deals"><div class="sec-head"><div><span class="eyebrow">From Manila</span><h2 class="display" id="h-deals">Popular routes <em>from MNL</em></h2><p>Lowest sample economy fare per adult, one way, over a two-week window. Generated sample data, not live prices.</p></div><span class="tag demo">Sample fares</span></div>
         <div class="deals">${routes.map((r) => `<a class="deal" href="${searchHash(Object.assign({}, blankQ(), { trip: "one", from: r.f, to: r.t, dep: r.best ? r.best.k : E.addDays(E.todayKey(), 21) }))}">
@@ -341,7 +347,7 @@
   /* ---------- Destinations + browse by country ---------- */
   views.destinations = function () {
     title("Destinations");
-    main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">Destinations</span><h1>Find your next <em style="color:var(--brand)">lakbay</em></h1><p>Fifteen featured destinations, plus every airport in the demo, browsable by country.</p></header>
+    main.innerHTML = `<div class="wrap"><header class="page-head"><span class="eyebrow">Destinations</span><h1>Find your next <em style="color:var(--brand)">lakbay</em></h1><p>Twenty featured destinations, plus every airport in the demo, browsable by country.</p></header>
       <section class="sec" style="padding-top:28px" id="all-dest"></section>
       <section class="sec reveal" aria-labelledby="h-cb"><div class="sec-head"><div><span class="eyebrow">Browse by country</span><h2 class="display" id="h-cb">${E.COUNTRIES.length} countries &amp; territories</h2><p>Country names come from the ISO 3166 list in your browser's Unicode data. Countries without an airport in the demo dataset are shown greyed out.</p></div></div>
         <div class="cb"><div><input class="inp-search" type="search" id="cb-q" placeholder="Search countries" aria-label="Search countries" style="margin-bottom:10px"><div class="cb-list" id="cb-list" role="listbox" aria-label="Countries"></div></div><div class="cb-apts" id="cb-apts" aria-live="polite"></div></div></section></div>`;

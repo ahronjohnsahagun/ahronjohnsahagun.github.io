@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 root = pathlib.Path(__file__).resolve().parent.parent
 data = root / "js/data"
 dests = re.findall(r'\{ id: "(\w+)"', (data / "destinations.js").read_text())
-slots = set(dests) | set(re.findall(r'id: "(\w+-\d)"', (data / "spots.js").read_text())) | {"hero"} | set(re.findall(r'slot: "([\w-]+)"', (data / "guides.js").read_text()))
+slots = set(dests) | set(re.findall(r'id: "(\w+-\d)"', (data / "spots.js").read_text())) | {"hero"} | {d + "-culture" for d in dests} | set(re.findall(r'slot: "([\w-]+)"', (data / "guides.js").read_text()))
 
 manifest = (data / "photos.js").read_text()
 entries = json.loads(re.search(r"/\*start\*/(.*)/\*end\*/", manifest, re.S).group(1))

@@ -1311,3 +1311,14 @@ select.inp { appearance: none; padding-right: 32px; background: var(--surface) u
 @media (max-width: 900px) { .gc-grid, .gk-grid { grid-template-columns: 1fr; } .gp, .gp:nth-child(n) { grid-column: span 12; min-height: 320px; } }
 @media (min-width: 901px) and (max-width: 1100px) { .gk-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .gp, .gf, .g-m, .gp img, .gf-img img { transition: none; } }
+
+/* Guide photos loaded from Wikipedia, culture banner and info icons */
+.g-credit { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; color: #fff; background: rgba(4, 10, 22, .5); opacity: .75; }
+.g-credit:hover, .g-credit:focus-visible { opacity: 1; }
+.gf-img .g-credit { top: auto; left: auto; right: 8px; bottom: 8px; }
+.g-banner { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-lg); height: clamp(200px, 30vw, 330px); margin: 0 0 16px; color: #fff; background: var(--tint); box-shadow: var(--shadow-1); }
+.g-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.g-banner::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 40%, rgba(4, 10, 22, .8)); }
+.g-banner figcaption { position: absolute; left: 22px; right: 22px; bottom: 18px; font: 400 clamp(22px, 3vw, 32px)/1.15 var(--f-display); text-wrap: balance; }
+.gk-grid > div { position: relative; padding-left: 68px !important; min-height: 74px; align-content: center; }
+.gk-grid i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-style: normal; font-size: 19px; background: color-mix(in srgb, var(--brand) 12%, transparent); }

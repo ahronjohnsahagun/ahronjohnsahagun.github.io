@@ -393,7 +393,8 @@
     title(`${d.city} travel guide`);
     const A = E.AP[d.code], O = E.AP.MNL, dur = E.fmtDur(E.blockMinutes(O, A));
     const ph = (slot, photo, w, alt, e) => `<span class="g-ph" aria-hidden="true">${e}</span>${UI.img(slot, photo, w, alt)}`;
-    const others = Object.keys(window.GUIDES).filter((k) => k !== id).map(dest).filter(Boolean);
+    const ids = Object.keys(window.GUIDES), at = ids.indexOf(id);
+    const others = ids.slice(at + 1).concat(ids.slice(0, at)).slice(0, 10).map(dest).filter(Boolean);
     const c = g.culture;
     main.innerHTML = `<article class="guide" aria-labelledby="g-h1">
       <header class="g-hero" style="--tint:${d.tint}">${UI.img(d.id, d.photo, 1800, d.city)}
@@ -404,19 +405,21 @@
       <nav class="g-nav" aria-label="Guide sections"><div class="wrap"><button type="button" data-s="g-places" class="on">Places</button><button type="button" data-s="g-food">Food</button><button type="button" data-s="g-culture">Culture</button><button type="button" data-s="g-know">Good to know</button></div></nav>
       <div class="wrap">
         <section class="sec reveal" id="g-places"><div class="sec-head"><div><span class="eyebrow">Where to go</span><h2 class="display">Best places in <em>${esc(d.city)}</em></h2><p>Four places that are worth the long-haul, with how long to give each one.</p></div></div>
-          <div class="gp-grid">${g.places.map((p, i) => `<figure class="gp" style="--tint:${d.tint}">${ph(p.slot, p.photo, 1000, p.n, p.e)}<figcaption><span class="glass">${esc(p.t)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></figcaption><span class="gp-n mono">${String(i + 1).padStart(2, "0")}</span></figure>`).join("")}</div></section>
+          <div class="gp-grid">${g.places.map((p, i) => `<figure class="gp" style="--tint:${d.tint}" data-wiki="${p.slot}" data-alt="${esc(p.n)}">${ph(p.slot, p.photo, 1000, p.n, p.e)}<figcaption><span class="glass">${esc(p.t)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></figcaption><span class="gp-n mono">${String(i + 1).padStart(2, "0")}</span></figure>`).join("")}</div></section>
         <section class="sec reveal" id="g-food"><div class="sec-head"><div><span class="eyebrow">What to eat</span><h2 class="display">Must-try <em>food</em></h2><p>The dishes people fly for, and what kind of place serves them best.</p></div></div>
-          <div class="gf-grid">${g.foods.map((f) => `<figure class="gf" style="--tint:${d.tint}"><div class="gf-img">${ph(f.slot, f.photo, 700, f.n, f.e)}</div><figcaption><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p><span class="tag">${esc(f.w)}</span></figcaption></figure>`).join("")}</div></section>
+          <div class="gf-grid">${g.foods.map((f) => `<figure class="gf" style="--tint:${d.tint}"><div class="gf-img" data-wiki="${f.slot}" data-alt="${esc(f.n)}">${ph(f.slot, f.photo, 700, f.n, f.e)}</div><figcaption><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p><span class="tag">${esc(f.w)}</span></figcaption></figure>`).join("")}</div></section>
         <section class="sec reveal" id="g-culture"><div class="sec-head"><div><span class="eyebrow">Culture &amp; etiquette</span><h2 class="display">Travel like you <em>belong</em></h2><p>${esc(c.intro)}</p></div></div>
+          <figure class="g-banner" style="--tint:${d.tint}" data-wiki="${id}-culture" data-alt="${esc(d.city)}">${ph(id + "-culture", null, 1600, d.city, flag(d.cc))}<figcaption>${esc(g.tagline)}</figcaption></figure>
           <div class="gc-grid"><div class="gc gc-do"><h3><span aria-hidden="true">✓</span> Do</h3><ul>${c.dos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
             <div class="gc gc-skip"><h3><span aria-hidden="true">✕</span> Skip</h3><ul>${c.skips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
             <div class="gc gc-say"><h3><span aria-hidden="true">“”</span> Say it like a local</h3><dl>${c.phrases.map((x) => `<div><dt>${esc(x.p)}</dt><dd>${esc(x.m)}</dd></div>`).join("")}</dl></div></div></section>
         <section class="sec reveal" id="g-know"><div class="sec-head"><div><span class="eyebrow">Before you go</span><h2 class="display">Good to <em>know</em></h2></div></div>
-          <div class="gk-grid"><div><span>Language</span><b>${esc(g.lang)}</b></div><div><span>Currency</span><b>${esc(g.money)}</b></div><div><span>Power plugs</span><b>${esc(g.plug)}</b></div><div><span>Tipping</span><b>${esc(g.tip)}</b></div><div><span>Main airport</span><b>${esc(A.name)} (${A.code})</b></div><div><span>Local time</span><b>${E.fmtTime(Date.now(), A.tz)} · ${E.gmt(A.tz, Date.now())}</b></div></div>
+          <div class="gk-grid">${[["💬", "Language", g.lang], ["💳", "Currency", g.money], ["🔌", "Power plugs", g.plug], ["🪙", "Tipping", g.tip], ["✈️", "Main airport", `${A.name} (${A.code})`], ["🕒", "Local time", `${E.fmtTime(Date.now(), A.tz)} · ${E.gmt(A.tz, Date.now())}`]].map(([ic, k, v]) => `<div><i aria-hidden="true">${ic}</i><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
           <p class="note" style="margin-top:16px">${icon("info")}<span>${esc(d.info)} This guide is general advice for a demo project. Check official sources for entry rules, opening hours and prices before you travel.</span></p></section>
         <section class="sec reveal"><div class="sec-head"><div><span class="eyebrow">Keep exploring</span><h2 class="display">More <em>guides</em></h2></div></div>
           <div class="g-more">${others.map((o) => `<a class="g-m" href="#/guide/${o.id}" style="--tint:${o.tint}">${UI.img(o.id, o.photo, 500, o.city)}<span><b>${esc(o.city)}</b><i>${esc((window.GUIDES[o.id].tagline || "").split(/[.,]/)[0])}</i></span></a>`).join("")}</div></section>
       </div></article>`;
+    window.WikiPhotos.fill(main);
     main.querySelector(".g-fly").onclick = () => { const q = Object.assign({}, S.q, { from: S.q.from && S.q.from !== d.code ? S.q.from : "MNL", to: d.code }); S.q = q; save(); go(searchHash(q)); };
     main.querySelector(".g-set").onclick = () => prefillDest(d.code);
     const nav = main.querySelector(".g-nav"), btns = [...nav.querySelectorAll("button")];

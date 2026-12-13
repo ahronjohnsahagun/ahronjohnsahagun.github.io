@@ -171,5 +171,257 @@ window.GUIDES = {
       skips: ["Walking slowly in the middle of a crowded pavement.", "Blocking subway doors or stairs.", "Forgetting that the price on the menu or shelf does not include sales tax."],
       phrases: [{ p: "Bodega", m: "Corner store" }, { p: "Uptown / Downtown", m: "North / south in Manhattan" }, { p: "The city", m: "Manhattan, as locals say it" }, { p: "Slice", m: "A single piece of pizza" }]
     }
+  },
+  seoul: {
+    tagline: "Palaces by day, neon and street food by night.", stay: "4 – 6 days", lang: "Korean (English signs on transit)", money: "South Korean won (KRW)", plug: "Type C, F", tip: "Tipping is not expected.",
+    places: [
+      { slot: "seoul-p1", e: "🏯", n: "Gyeongbokgung Palace", t: "Half day", d: "The grandest of the Joseon palaces, with wide courtyards and mountains behind. Check the weekly closing day before you go." },
+      { slot: "seoul-p2", e: "🏘️", n: "Bukchon Hanok Village", t: "2 hours", d: "Lanes of tiled-roof traditional houses on a hillside. People live here, so keep voices low." },
+      { slot: "seoul-p3", e: "🗼", n: "N Seoul Tower", t: "Evening", d: "Ride the cable car up Namsan for city lights in every direction." },
+      { slot: "seoul-p4", e: "💧", n: "Cheonggyecheon Stream", t: "1 – 2 hours", d: "A restored stream running through downtown, pleasant for an evening walk." }
+    ],
+    foods: [
+      { slot: "seoul-f1", e: "🥓", n: "Korean barbecue", d: "Pork belly or marinated beef grilled at your table, wrapped in lettuce with garlic and ssamjang.", w: "Barbecue houses" },
+      { slot: "seoul-f2", e: "🍚", n: "Bibimbap", d: "Warm rice topped with vegetables, egg and gochujang. Mix it all before eating.", w: "Casual restaurants" },
+      { slot: "seoul-f3", e: "🌶️", n: "Tteokbokki", d: "Chewy rice cakes in a sweet and spicy red sauce.", w: "Street stalls" },
+      { slot: "seoul-f4", e: "🍗", n: "Korean fried chicken", d: "Twice-fried and very crisp, plain or glazed, often with beer.", w: "Chicken shops" }
+    ],
+    culture: {
+      intro: "Respect for elders shapes everyday manners.",
+      dos: ["Give and receive things with both hands, or support your right arm with your left.", "Take your shoes off in homes and some restaurants.", "Leave priority seats on the subway free."],
+      skips: ["Tipping.", "Sticking chopsticks upright in rice.", "Talking loudly on public transport."],
+      phrases: [{ p: "Annyeonghaseyo", m: "Hello" }, { p: "Gamsahamnida", m: "Thank you" }, { p: "Jeogiyo", m: "Excuse me (to call staff)" }, { p: "Masisseoyo", m: "Delicious" }]
+    }
+  },
+  london: {
+    tagline: "Royal parks, free museums and a pub on every corner.", stay: "4 – 6 days", lang: "English", money: "Pound sterling (GBP)", plug: "Type G", tip: "10 – 12.5% service is often added to restaurant bills; check before tipping.",
+    places: [
+      { slot: "london-p1", e: "🕰️", n: "Westminster and Big Ben", t: "2 – 3 hours", d: "The clock tower, Parliament and the Abbey, with the river alongside. Cross the bridge for the classic view." },
+      { slot: "london-p2", e: "🌉", n: "Tower Bridge and the Tower of London", t: "Half day", d: "A thousand years of history next to the city's best-known bridge." },
+      { slot: "london-p3", e: "🏛️", n: "British Museum", t: "Half day", d: "World history under one great glass roof. General entry is free; pick a few rooms." },
+      { slot: "london-p4", e: "🌳", n: "Hyde Park and Kensington Gardens", t: "2 hours", d: "Wide lawns, a lake and tree-lined paths in the middle of the city." }
+    ],
+    foods: [
+      { slot: "london-f1", e: "🐟", n: "Fish and chips", d: "Battered fish with thick chips, salt and vinegar.", w: "Chippies and pubs" },
+      { slot: "london-f2", e: "🍖", n: "Sunday roast", d: "Roast meat, potatoes, Yorkshire pudding and gravy.", w: "Pubs" },
+      { slot: "london-f3", e: "🍳", n: "Full English breakfast", d: "Eggs, bacon, sausage, beans, tomato and toast.", w: "Cafés" },
+      { slot: "london-f4", e: "🫖", n: "Afternoon tea", d: "Tea with finger sandwiches, scones, clotted cream and cakes.", w: "Tea rooms" }
+    ],
+    culture: {
+      intro: "Politeness, queues and understatement go a long way.",
+      dos: ["Queue and wait your turn.", "Stand on the right on Underground escalators.", "Look right first when crossing; traffic drives on the left."],
+      skips: ["Jumping the queue.", "Blocking the left side of escalators.", "Tipping at the bar for drinks."],
+      phrases: [{ p: "You alright?", m: "Hello, how are you?" }, { p: "Cheers", m: "Thanks (or a toast)" }, { p: "Sorry", m: "Excuse me" }, { p: "The Tube", m: "The Underground" }]
+    }
+  },
+  dubai: {
+    tagline: "Desert, sea and a skyline that keeps climbing.", stay: "4 – 5 days", lang: "Arabic (English widely spoken)", money: "UAE dirham (AED)", plug: "Type G", tip: "10 – 15% is appreciated; check for a service charge.",
+    places: [
+      { slot: "dubai-p1", e: "🏙️", n: "Burj Khalifa and Dubai Fountain", t: "Evening", d: "Go up for sunset views, then watch the fountain show below. Book timed tickets." },
+      { slot: "dubai-p2", e: "🏜️", n: "Desert dunes", t: "Half day", d: "A dune drive, sunset and dinner under the stars. Choose a licensed operator." },
+      { slot: "dubai-p3", e: "🛶", n: "Al Fahidi and Dubai Creek", t: "Half day", d: "Wind-tower houses, then a wooden abra across the creek to the spice and gold souks." },
+      { slot: "dubai-p4", e: "🌴", n: "Palm Jumeirah", t: "Half day", d: "The palm-shaped island, with beaches and a viewing deck over the fronds." }
+    ],
+    foods: [
+      { slot: "dubai-f1", e: "🌯", n: "Shawarma", d: "Spit-roasted meat in flatbread with garlic sauce and pickles.", w: "Street counters" },
+      { slot: "dubai-f2", e: "🍚", n: "Machboos", d: "Spiced rice with meat or fish and dried lime, a Gulf classic.", w: "Emirati restaurants" },
+      { slot: "dubai-f3", e: "🧆", n: "Hummus and falafel", d: "Creamy chickpea dip and crisp fritters with warm bread.", w: "Cafés" },
+      { slot: "dubai-f4", e: "🍯", n: "Luqaimat", d: "Small fried dumplings drizzled with date syrup.", w: "Sweet stalls" }
+    ],
+    culture: {
+      intro: "Dubai is cosmopolitan but follows Muslim customs.",
+      dos: ["Dress modestly in malls, old districts and mosques.", "Be discreet about eating and drinking in public during Ramadan daytime.", "Use your right hand for greetings and food."],
+      skips: ["Public displays of affection.", "Photographing people without permission.", "Drinking alcohol outside licensed places."],
+      phrases: [{ p: "As-salamu alaykum", m: "Hello" }, { p: "Shukran", m: "Thank you" }, { p: "Min fadlak", m: "Please" }, { p: "Yalla", m: "Let's go" }]
+    }
+  },
+  sydney: {
+    tagline: "Harbour mornings, beach afternoons.", stay: "5 – 7 days", lang: "English", money: "Australian dollar (AUD)", plug: "Type I", tip: "Not expected; about 10% for great service.",
+    places: [
+      { slot: "sydney-p1", e: "🎭", n: "Sydney Opera House", t: "2 hours", d: "See the sails from Circular Quay, then take a tour inside." },
+      { slot: "sydney-p2", e: "🌉", n: "Harbour Bridge", t: "Half day", d: "Walk across for free, or book the guided arch climb." },
+      { slot: "sydney-p3", e: "🏖️", n: "Bondi to Coogee walk", t: "Half day", d: "A clifftop path linking beaches and ocean pools." },
+      { slot: "sydney-p4", e: "⛰️", n: "Blue Mountains", t: "Full day", d: "Sandstone cliffs and eucalyptus valleys, including the Three Sisters." }
+    ],
+    foods: [
+      { slot: "sydney-f1", e: "🥧", n: "Meat pie", d: "A hand-held pastry filled with minced beef and gravy.", w: "Bakeries" },
+      { slot: "sydney-f2", e: "🥑", n: "Avocado toast and flat white", d: "The classic café breakfast with expertly made coffee.", w: "Cafés" },
+      { slot: "sydney-f3", e: "🦪", n: "Sydney rock oysters", d: "Briny local oysters, best with just lemon.", w: "Seafood bars" },
+      { slot: "sydney-f4", e: "🍰", n: "Lamington", d: "Sponge cake dipped in chocolate and rolled in coconut.", w: "Bakeries" }
+    ],
+    culture: {
+      intro: "Easy-going and friendly, with a serious respect for sun and surf.",
+      dos: ["Swim between the red and yellow flags.", "Wear sunscreen; the sun is strong even on cool days.", "Keep left on paths and escalators."],
+      skips: ["Swimming at unpatrolled beaches.", "Taking shells or wildlife from protected areas.", "Drinking in alcohol-free zones."],
+      phrases: [{ p: "G'day", m: "Hello" }, { p: "Ta", m: "Thanks" }, { p: "No worries", m: "You're welcome" }, { p: "Arvo", m: "Afternoon" }]
+    }
+  },
+  singapore: {
+    tagline: "A garden city where the best meals cost the least.", stay: "3 – 4 days", lang: "English, Mandarin, Malay, Tamil", money: "Singapore dollar (SGD)", plug: "Type G", tip: "Not expected; restaurants add a service charge.",
+    places: [
+      { slot: "singapore-p1", e: "🌳", n: "Gardens by the Bay", t: "Half day", d: "Supertrees and cooled glass domes. Stay for the evening light show." },
+      { slot: "singapore-p2", e: "🏨", n: "Marina Bay", t: "Evening", d: "A waterfront loop past the Merlion and Marina Bay Sands." },
+      { slot: "singapore-p3", e: "💧", n: "Jewel Changi Airport", t: "2 hours", d: "An indoor forest with a towering rain vortex, right at the airport." },
+      { slot: "singapore-p4", e: "🏮", n: "Chinatown", t: "Half day", d: "Shophouses, temples and hawker food in a compact district." }
+    ],
+    foods: [
+      { slot: "singapore-f1", e: "🍗", n: "Hainanese chicken rice", d: "Poached chicken with fragrant rice and chilli sauce.", w: "Hawker centres" },
+      { slot: "singapore-f2", e: "🦀", n: "Chilli crab", d: "Crab in a thick, sweet and spicy tomato-egg sauce with fried buns.", w: "Seafood restaurants" },
+      { slot: "singapore-f3", e: "🍜", n: "Laksa", d: "Noodles in a rich, spicy coconut broth.", w: "Hawker centres" },
+      { slot: "singapore-f4", e: "🍞", n: "Kaya toast", d: "Toast with coconut jam and butter, with soft eggs and kopi.", w: "Kopitiams" }
+    ],
+    culture: {
+      intro: "Clean, orderly and multicultural. Rules are enforced.",
+      dos: ["Return your tray at hawker centres.", "A packet of tissues on a table means the seat is taken; find another.", "Queue on MRT platforms."],
+      skips: ["Eating or drinking on the MRT.", "Littering; fines are real.", "Bringing chewing gum into the country."],
+      phrases: [{ p: "Hello", m: "English is the common language" }, { p: "Xie xie", m: "Thank you (Mandarin)" }, { p: "Terima kasih", m: "Thank you (Malay)" }, { p: "Shiok", m: "Delicious, wonderful" }]
+    }
+  },
+  hongkong: {
+    tagline: "Skyscrapers below, green hills behind.", stay: "3 – 5 days", lang: "Cantonese, English and Mandarin", money: "Hong Kong dollar (HKD)", plug: "Type G", tip: "Restaurants often add 10%; small change is welcome.",
+    places: [
+      { slot: "hongkong-p1", e: "🚋", n: "Victoria Peak", t: "Half day", d: "Ride the Peak Tram for the famous harbour panorama." },
+      { slot: "hongkong-p2", e: "⛴️", n: "Star Ferry and Victoria Harbour", t: "Evening", d: "A short, cheap crossing with the best view of the skyline." },
+      { slot: "hongkong-p3", e: "🙏", n: "Tian Tan Buddha", t: "Full day", d: "A giant bronze Buddha on Lantau, reached by cable car." },
+      { slot: "hongkong-p4", e: "🏮", n: "Temple Street Night Market", t: "Evening", d: "Stalls, claypot rice and fortune tellers in Kowloon." }
+    ],
+    foods: [
+      { slot: "hongkong-f1", e: "🥟", n: "Dim sum", d: "Har gow, siu mai and buns with tea.", w: "Teahouses" },
+      { slot: "hongkong-f2", e: "🍖", n: "Char siu", d: "Sweet, glossy roast pork over rice.", w: "Roast meat shops" },
+      { slot: "hongkong-f3", e: "🥚", n: "Egg tarts", d: "Warm custard in flaky or cookie pastry.", w: "Bakeries" },
+      { slot: "hongkong-f4", e: "🍜", n: "Wonton noodles", d: "Springy noodles and shrimp wontons in clear broth.", w: "Noodle shops" }
+    ],
+    culture: {
+      intro: "Fast-paced and practical, with strong food customs.",
+      dos: ["Stand on the right on escalators.", "Tap the table with two fingers to thank someone pouring tea.", "Get an Octopus card for transport and shops."],
+      skips: ["Sticking chopsticks upright in rice.", "Eating or drinking on the MTR.", "Smoking in restricted areas."],
+      phrases: [{ p: "Néih hóu", m: "Hello" }, { p: "M̀h'gōi", m: "Thanks (for a service) / excuse me" }, { p: "Dōjeh", m: "Thank you (for a gift)" }, { p: "Hóu sihk", m: "Delicious" }]
+    }
+  },
+  bangkok: {
+    tagline: "Golden temples, river boats and food at every hour.", stay: "3 – 5 days", lang: "Thai (English in tourist areas)", money: "Thai baht (THB)", plug: "Type A, B, C, O", tip: "Not required; rounding up is kind.",
+    places: [
+      { slot: "bangkok-p1", e: "🏯", n: "Grand Palace and Wat Phra Kaew", t: "Half day", d: "The royal complex and Temple of the Emerald Buddha. Strict dress code." },
+      { slot: "bangkok-p2", e: "🛕", n: "Wat Arun", t: "2 hours", d: "The porcelain-covered Temple of Dawn across the river, lovely at sunset." },
+      { slot: "bangkok-p3", e: "🛌", n: "Wat Pho", t: "2 hours", d: "Home of the huge Reclining Buddha and a traditional massage school." },
+      { slot: "bangkok-p4", e: "🛍️", n: "Chatuchak Weekend Market", t: "Half day", d: "Thousands of stalls. Go early to beat the heat." }
+    ],
+    foods: [
+      { slot: "bangkok-f1", e: "🍜", n: "Pad thai", d: "Stir-fried rice noodles with tamarind, egg and peanuts.", w: "Street stalls" },
+      { slot: "bangkok-f2", e: "🍲", n: "Tom yum goong", d: "Hot and sour prawn soup with lemongrass and lime.", w: "Restaurants" },
+      { slot: "bangkok-f3", e: "🥗", n: "Som tam", d: "Pounded green papaya salad, as spicy as you ask.", w: "Street carts" },
+      { slot: "bangkok-f4", e: "🥭", n: "Mango sticky rice", d: "Ripe mango with sweet coconut rice.", w: "Markets" }
+    ],
+    culture: {
+      intro: "A calm manner and respect for temples and the monarchy matter.",
+      dos: ["Cover shoulders and knees at temples and palaces.", "Remove shoes before entering temple buildings.", "Return a wai when an adult greets you with one."],
+      skips: ["Disrespecting the monarchy; it is a serious offence.", "Touching someone's head or pointing your feet at people or Buddha images.", "Losing your temper in public."],
+      phrases: [{ p: "Sawasdee krub / ka", m: "Hello (male / female speaker)" }, { p: "Khop khun", m: "Thank you" }, { p: "Mai pen rai", m: "No problem" }, { p: "Aroi", m: "Delicious" }]
+    }
+  },
+  amsterdam: {
+    tagline: "Canals, gables and life on two wheels.", stay: "3 – 4 days", lang: "Dutch (English widely spoken)", money: "Euro", plug: "Type C, F", tip: "Service is included; rounding up is common.",
+    places: [
+      { slot: "amsterdam-p1", e: "🚤", n: "Canal Ring", t: "Half day", d: "Seventeenth-century canals, best seen on foot and by boat." },
+      { slot: "amsterdam-p2", e: "🖼️", n: "Rijksmuseum", t: "Half day", d: "Rembrandt, Vermeer and Delft blue. Book a time slot." },
+      { slot: "amsterdam-p3", e: "🌻", n: "Van Gogh Museum", t: "2 – 3 hours", d: "The largest collection of his paintings. Tickets sell out." },
+      { slot: "amsterdam-p4", e: "🌬️", n: "Zaanse Schans windmills", t: "Half day", d: "Working windmills and wooden houses a short train ride away." }
+    ],
+    foods: [
+      { slot: "amsterdam-f1", e: "🧇", n: "Stroopwafel", d: "Two thin waffles with caramel syrup, warm from the stall.", w: "Markets" },
+      { slot: "amsterdam-f2", e: "🐟", n: "Haring", d: "Lightly cured herring with onion and pickles.", w: "Herring carts" },
+      { slot: "amsterdam-f3", e: "🧆", n: "Bitterballen", d: "Crisp ragout balls with mustard.", w: "Brown cafés" },
+      { slot: "amsterdam-f4", e: "🥞", n: "Poffertjes", d: "Tiny fluffy pancakes with butter and powdered sugar.", w: "Pancake houses" }
+    ],
+    culture: {
+      intro: "Direct, relaxed and very bike-minded.",
+      dos: ["Look both ways for bikes before stepping into a lane.", "Carry a bank card; some places do not take cash.", "Keep noise down in residential streets."],
+      skips: ["Walking in the bike lanes.", "Photographing sex workers in De Wallen.", "Buying bikes from strangers on the street."],
+      phrases: [{ p: "Hallo", m: "Hello" }, { p: "Dank je wel", m: "Thank you" }, { p: "Alsjeblieft", m: "Please / here you go" }, { p: "Proost", m: "Cheers" }]
+    }
+  },
+  barcelona: {
+    tagline: "Gaudí, sea air and dinner at ten.", stay: "4 – 5 days", lang: "Catalan and Spanish", money: "Euro", plug: "Type C, F", tip: "Optional; small change or 5 – 10%.",
+    places: [
+      { slot: "barcelona-p1", e: "⛪", n: "Sagrada Família", t: "2 – 3 hours", d: "Gaudí's basilica, with coloured light pouring through the glass. Book ahead." },
+      { slot: "barcelona-p2", e: "🦎", n: "Park Güell", t: "Half day", d: "Mosaic terraces and curving walls above the city." },
+      { slot: "barcelona-p3", e: "🏘️", n: "Gothic Quarter", t: "Half day", d: "Narrow medieval lanes, small squares and the cathedral." },
+      { slot: "barcelona-p4", e: "🏠", n: "Casa Batlló", t: "2 hours", d: "A dreamlike house front on Passeig de Gràcia." }
+    ],
+    foods: [
+      { slot: "barcelona-f1", e: "🥘", n: "Paella", d: "Saffron rice with seafood or meat, made to order.", w: "Seaside restaurants" },
+      { slot: "barcelona-f2", e: "🍅", n: "Pa amb tomàquet", d: "Bread rubbed with ripe tomato, olive oil and salt.", w: "Everywhere" },
+      { slot: "barcelona-f3", e: "🍢", n: "Tapas", d: "Small plates to share, from bravas to anchovies.", w: "Tapas bars" },
+      { slot: "barcelona-f4", e: "🍮", n: "Crema catalana", d: "Citrus-scented custard under burnt sugar.", w: "Restaurants" }
+    ],
+    culture: {
+      intro: "Life runs late and Catalan identity is strong.",
+      dos: ["Dine after 8:30 pm like locals.", "Keep your bag close on Las Ramblas and the metro.", "Try a Catalan greeting."],
+      skips: ["Wearing swimwear away from the beach.", "Calling every custom Spanish; Catalans have their own.", "Leaving phones on café tables."],
+      phrases: [{ p: "Bon dia", m: "Good morning" }, { p: "Gràcies", m: "Thank you" }, { p: "Si us plau", m: "Please" }, { p: "Salut", m: "Cheers" }]
+    }
+  },
+  prague: {
+    tagline: "Spires, cobbles and a castle over the river.", stay: "3 – 4 days", lang: "Czech (English in tourist areas)", money: "Czech koruna (CZK)", plug: "Type C, E", tip: "About 10% in restaurants.",
+    places: [
+      { slot: "prague-p1", e: "🌉", n: "Charles Bridge", t: "1 – 2 hours", d: "A statue-lined stone bridge, calmest at sunrise." },
+      { slot: "prague-p2", e: "🏰", n: "Prague Castle", t: "Half day", d: "Courtyards, St. Vitus Cathedral and views over red roofs." },
+      { slot: "prague-p3", e: "🕰️", n: "Old Town Square", t: "2 hours", d: "The Astronomical Clock and the twin spires of Týn Church." },
+      { slot: "prague-p4", e: "🌳", n: "Petřín Hill", t: "Half day", d: "A funicular, orchards and a lookout tower." }
+    ],
+    foods: [
+      { slot: "prague-f1", e: "🍲", n: "Goulash with dumplings", d: "Rich beef stew with sliced bread dumplings.", w: "Pubs" },
+      { slot: "prague-f2", e: "🥩", n: "Svíčková", d: "Beef sirloin in a creamy vegetable sauce.", w: "Czech restaurants" },
+      { slot: "prague-f3", e: "🥐", n: "Trdelník", d: "Sugared pastry baked on a spit.", w: "Street stalls" },
+      { slot: "prague-f4", e: "🍺", n: "Czech lager", d: "Crisp pilsner, a national pride.", w: "Beer halls" }
+    ],
+    culture: {
+      intro: "Reserved at first, warm once you say hello.",
+      dos: ["Greet staff when entering small shops.", "Validate your tram or metro ticket.", "Make eye contact when you toast."],
+      skips: ["Changing money at street exchange booths.", "Speaking loudly on trams.", "Assuming bread or snacks on the table are free."],
+      phrases: [{ p: "Dobrý den", m: "Good day" }, { p: "Děkuji", m: "Thank you" }, { p: "Prosím", m: "Please" }, { p: "Na zdraví", m: "Cheers" }]
+    }
+  },
+  venice: {
+    tagline: "No cars, only water, stone and light.", stay: "2 – 3 days", lang: "Italian", money: "Euro", plug: "Type C, F, L", tip: "A cover charge is common; extra tips are optional.",
+    places: [
+      { slot: "venice-p1", e: "⛪", n: "St. Mark's Square and Basilica", t: "Half day", d: "Golden mosaics and the grand square. Arrive early." },
+      { slot: "venice-p2", e: "🚤", n: "Grand Canal", t: "1 – 2 hours", d: "Ride a vaporetto past centuries of palazzi." },
+      { slot: "venice-p3", e: "🌉", n: "Rialto Bridge and market", t: "Morning", d: "The famous arch, with a lively produce and fish market nearby." },
+      { slot: "venice-p4", e: "🏘️", n: "Burano", t: "Half day", d: "A lagoon island of brightly painted houses and lace." }
+    ],
+    foods: [
+      { slot: "venice-f1", e: "🍤", n: "Cicchetti", d: "Small bar snacks on bread, with a glass of wine.", w: "Bacari" },
+      { slot: "venice-f2", e: "🦑", n: "Risotto al nero di seppia", d: "Inky black cuttlefish risotto.", w: "Trattorias" },
+      { slot: "venice-f3", e: "🐟", n: "Sarde in saor", d: "Sweet and sour sardines with onions.", w: "Osterie" },
+      { slot: "venice-f4", e: "🍰", n: "Tiramisù", d: "Coffee-soaked biscuits with mascarpone.", w: "Cafés" }
+    ],
+    culture: {
+      intro: "A fragile, lived-in city that asks visitors to tread lightly.",
+      dos: ["Keep right on narrow lanes and bridges.", "Carry your luggage up bridges instead of dragging it.", "Check whether a day-visitor fee applies on your date."],
+      skips: ["Sitting or picnicking in St. Mark's Square.", "Swimming in the canals.", "Stopping in the middle of bridges."],
+      phrases: [{ p: "Ciao", m: "Hi / bye" }, { p: "Grazie", m: "Thank you" }, { p: "Permesso", m: "Excuse me (to pass)" }, { p: "Il conto", m: "The bill" }]
+    }
+  },
+  lisbon: {
+    tagline: "Seven hills, yellow trams and golden light.", stay: "3 – 5 days", lang: "Portuguese (English widely spoken)", money: "Euro", plug: "Type C, F", tip: "5 – 10% is appreciated.",
+    places: [
+      { slot: "lisbon-p1", e: "🏰", n: "Belém Tower and waterfront", t: "Half day", d: "A riverside fortress from the age of exploration." },
+      { slot: "lisbon-p2", e: "⛪", n: "Jerónimos Monastery", t: "2 hours", d: "Lace-like stone carving in the cloisters." },
+      { slot: "lisbon-p3", e: "🚋", n: "Alfama and Tram 28", t: "Half day", d: "Tiled lanes, viewpoints and fado drifting from doorways." },
+      { slot: "lisbon-p4", e: "👑", n: "Sintra and Pena Palace", t: "Full day", d: "A colourful hilltop palace a short train ride away." }
+    ],
+    foods: [
+      { slot: "lisbon-f1", e: "🥧", n: "Pastel de nata", d: "Blistered custard tart with cinnamon.", w: "Pastelarias" },
+      { slot: "lisbon-f2", e: "🐟", n: "Bacalhau à Brás", d: "Shredded salt cod with fine potatoes and egg.", w: "Tascas" },
+      { slot: "lisbon-f3", e: "🍤", n: "Grilled sardines", d: "Charred whole, especially in June.", w: "Street grills" },
+      { slot: "lisbon-f4", e: "🥪", n: "Bifana", d: "Garlicky pork in a soft roll.", w: "Snack bars" }
+    ],
+    culture: {
+      intro: "Warm, unhurried and proud of its food.",
+      dos: ["Say bom dia when you walk in.", "Wear shoes with grip; the cobbles are slippery.", "Watch your pockets on crowded trams."],
+      skips: ["Assuming Portuguese and Spanish are the same.", "Eating the couvert without knowing it is charged.", "Blocking tram doors and narrow lanes."],
+      phrases: [{ p: "Olá", m: "Hello" }, { p: "Obrigado / Obrigada", m: "Thank you (male / female speaker)" }, { p: "Por favor", m: "Please" }, { p: "Saúde", m: "Cheers" }]
+    }
   }
 };

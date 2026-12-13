@@ -54,9 +54,9 @@ Landscape or square, at least 1600 px on the long side. One photo per slot, neve
 
 ## Travel guide slots (places and food)
 
-Each guide has 4 places (`-p1` to `-p4`) and 4 foods (`-f1` to `-f4`) for these destinations:
-`maldives`, `tokyo`, `switzerland`, `santorini`, `paris`, `bali`, `rome`, `newyork`.
+Every destination has a guide with 4 places (`-p1` to `-p4`) and 4 foods (`-f1` to `-f4`).
 Example: `tokyo-p1.jpg` (Senso-ji), `tokyo-f1.jpg` (ramen), `paris-p2.jpg` (the Louvre). The exact name of each place or dish is in `js/data/guides.js`.
 
 Same rule as above: no people anywhere in the frame (no hands holding food either), at least 1600 px on the long side for places and 1000 px for food.
-Until a slot has a checked photo, the card shows its emoji on the destination colour. Run `python3 tools/add-photos.py <folder>` to add them.
+Until a slot has a checked photo, the page shows the Unsplash pick or the lead image of the Wikipedia article listed in `js/data/wiki.js` (with a credit link). Those automatic images have **not** been checked against the no-people rule; replace any that break it, or set `PHOTOS_VERIFIED_ONLY = true`. The emoji shows only if nothing loads.
+Culture banners use `-culture` in `wiki.js`. Run `python3 tools/add-photos.py <folder>` to add them.

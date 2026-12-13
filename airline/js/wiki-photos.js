@@ -2,7 +2,9 @@
    Order: your own photo, then the Unsplash pick, then Wikipedia. The emoji panel stays if all fail. */
 (function () {
   "use strict";
-  const API = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pilicense=free&pithumbsize=1280&titles=";
+  const API = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cdescription&piprop=thumbnail%7Cname&pilicense=free&pithumbsize=1280&titles=";
+  /* A title can land on a person with the same name ("Dhoni"), so pages described as people are rejected. */
+  const PERSON = /\b(born \d|cricketer|footballer|player|actor|actress|singer|rapper|politician|writer|author|musician|athlete)\b|\(\d{4}\s*[–-]\s*(\d{4})?\)/i;
   const cache = {}; /* title -> { src, file } or null */
 
   async function lookup(titles) {
@@ -17,7 +19,7 @@
         batch.forEach((t) => {
           const final = step(q.redirects, step(q.normalized, t));
           const p = (q.pages || []).find((x) => x.title === final);
-          cache[t] = p && p.thumbnail ? { src: p.thumbnail.source, file: p.pageimage } : null;
+          cache[t] = p && p.thumbnail && !PERSON.test(p.description || "") ? { src: p.thumbnail.source, file: p.pageimage } : null;
         });
       } catch (e) { /* offline or blocked: leave uncached so a later visit retries */ }
     }

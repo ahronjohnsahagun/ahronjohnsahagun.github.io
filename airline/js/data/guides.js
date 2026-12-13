@@ -5,18 +5,19 @@
    without either, the card shows its emoji on the destination colour. No people in any photo, please. */
 window.GUIDES = {
   maldives: {
+    banner: "https://images.pexels.com/photos/30037452/pexels-photo-30037452.jpeg",
     tagline: "Where the water does most of the talking.", stay: "5 – 7 days", lang: "Dhivehi (English widely spoken)", money: "Maldivian rufiyaa (USD accepted at resorts)", plug: "Type D, G", tip: "Service charge is usually included at resorts; extra tips are appreciated.",
     places: [
       { slot: "maldives-p1", e: "🏝️", n: "Overwater villa and house reef", t: "Resort stay", d: "Wake up over the lagoon and snorkel straight off the deck. The house reef is often the best bit of the trip.", photo: "photo-1470214203634-e436a8848e23" },
-      { slot: "maldives-p2", e: "🐠", n: "Manta and whale shark snorkelling", t: "Half day", d: "Boat trips to feeding sites such as Hanifaru Bay in the southwest-monsoon months, with strict rules to protect the animals." },
-      { slot: "maldives-p3", e: "⛵", n: "Sandbank picnic and sunset cruise", t: "Evening", d: "A dhoni boat to a bare sandbank at golden hour, sometimes with dolphins alongside." },
-      { slot: "maldives-p4", e: "🕌", n: "Malé and the Old Friday Mosque", t: "Half day", d: "A compact capital of fish markets, coral-stone mosques and narrow streets. Dress modestly and visit outside prayer times." }
+      { slot: "maldives-p2", e: "🐠", n: "Manta and whale shark snorkelling", t: "Half day", d: "Boat trips to feeding sites such as Hanifaru Bay in the southwest-monsoon months, with strict rules to protect the animals.", photo: "https://images.pexels.com/photos/7001492/pexels-photo-7001492.jpeg" },
+      { slot: "maldives-p3", e: "⛵", n: "Sandbank picnic and sunset cruise", t: "Evening", d: "A dhoni boat to a bare sandbank at golden hour, sometimes with dolphins alongside.", photo: "https://images.pexels.com/photos/31417393/pexels-photo-31417393.jpeg" },
+      { slot: "maldives-p4", e: "🕌", n: "Malé and the Old Friday Mosque", t: "Half day", d: "A compact capital of fish markets, coral-stone mosques and narrow streets. Dress modestly and visit outside prayer times.", photo: "https://images.pexels.com/photos/17596995/pexels-photo-17596995.jpeg" }
     ],
     foods: [
-      { slot: "maldives-f1", e: "🐟", n: "Garudhiya", d: "A clear tuna broth served with rice, lime, chilli and onion. The everyday dish of the islands.", w: "Local cafés" },
-      { slot: "maldives-f2", e: "🥥", n: "Mas huni", d: "Shredded smoked tuna with coconut, onion and chilli, eaten at breakfast with warm roshi flatbread.", w: "Breakfast" },
-      { slot: "maldives-f3", e: "🔥", n: "Fihunu mas", d: "Tuna rubbed with chilli and grilled over coals until smoky and spicy.", w: "Beach grills" },
-      { slot: "maldives-f4", e: "🥟", n: "Hedhikaa (short eats)", d: "Tea-time snacks such as gulha fish balls and bajiya pastries. Cheap and addictive.", w: "Tea shops" }
+      { slot: "maldives-f1", e: "🐟", n: "Garudhiya", d: "A clear tuna broth served with rice, lime, chilli and onion. The everyday dish of the islands.", w: "Local cafés", photo: "https://images.pexels.com/photos/5695580/pexels-photo-5695580.jpeg" },
+      { slot: "maldives-f2", e: "🥥", n: "Mas huni", d: "Shredded smoked tuna with coconut, onion and chilli, eaten at breakfast with warm roshi flatbread.", w: "Breakfast", photo: "https://images.pexels.com/photos/12737800/pexels-photo-12737800.jpeg" },
+      { slot: "maldives-f3", e: "🔥", n: "Fihunu mas", d: "Tuna rubbed with chilli and grilled over coals until smoky and spicy.", w: "Beach grills", photo: "https://images.pexels.com/photos/39022486/pexels-photo-39022486.jpeg" },
+      { slot: "maldives-f4", e: "🥟", n: "Hedhikaa (short eats)", d: "Tea-time snacks such as gulha fish balls and bajiya pastries. Cheap and addictive.", w: "Tea shops", photo: "https://images.pexels.com/photos/14477873/pexels-photo-14477873.jpeg" }
     ],
     culture: {
       intro: "The Maldives is a Muslim country. Resorts are relaxed, but local islands follow local customs.",
@@ -26,18 +27,19 @@ window.GUIDES = {
     }
   },
   tokyo: {
+    banner: "https://images.pexels.com/photos/29185658/pexels-photo-29185658.jpeg",
     tagline: "Ancient shrines, perfect trains and the best bowl of noodles you will ever have.", stay: "5 – 7 days", lang: "Japanese (signs often in English)", money: "Japanese yen (cash still common)", plug: "Type A, B", tip: "Tipping is not expected and can cause confusion.",
     places: [
-      { slot: "tokyo-p1", e: "⛩️", n: "Senso-ji and Asakusa", t: "Half day", d: "Tokyo's oldest temple, reached through the Kaminarimon gate and a lane of snack and craft stalls. Go early or after dark for calmer visits." },
-      { slot: "tokyo-p2", e: "🌲", n: "Meiji Jingu", t: "2 hours", d: "A quiet forest shrine in the middle of the city. The gravel approach under giant torii gates feels a world away from Shibuya." },
-      { slot: "tokyo-p3", e: "🦐", n: "Tsukiji Outer Market", t: "Morning", d: "Grilled seafood, tamagoyaki omelette and knife shops. Arrive hungry and before the lunch rush." },
-      { slot: "tokyo-p4", e: "🌆", n: "Shibuya Sky and the crossing", t: "Sunset", d: "An open-air rooftop for sweeping skyline views at golden hour, with Mount Fuji visible on clear days." }
+      { slot: "tokyo-p1", e: "⛩️", n: "Senso-ji and Asakusa", t: "Half day", d: "Tokyo's oldest temple, reached through the Kaminarimon gate and a lane of snack and craft stalls. Go early or after dark for calmer visits.", photo: "https://images.pexels.com/photos/18939863/pexels-photo-18939863.jpeg" },
+      { slot: "tokyo-p2", e: "🌲", n: "Meiji Jingu", t: "2 hours", d: "A quiet forest shrine in the middle of the city. The gravel approach under giant torii gates feels a world away from Shibuya.", photo: "https://images.pexels.com/photos/23385626/pexels-photo-23385626.jpeg" },
+      { slot: "tokyo-p3", e: "🦐", n: "Tsukiji Outer Market", t: "Morning", d: "Grilled seafood, tamagoyaki omelette and knife shops. Arrive hungry and before the lunch rush.", photo: "https://images.pexels.com/photos/31569911/pexels-photo-31569911.jpeg" },
+      { slot: "tokyo-p4", e: "🌆", n: "Shibuya Sky and the crossing", t: "Sunset", d: "An open-air rooftop for sweeping skyline views at golden hour, with Mount Fuji visible on clear days.", photo: "https://images.pexels.com/photos/30978564/pexels-photo-30978564.jpeg" }
     ],
     foods: [
       { slot: "tokyo-f1", e: "🍜", n: "Ramen", d: "Rich pork tonkotsu, soy shoyu or salty shio broth with springy noodles. Slurping is polite.", w: "Ramen shops", photo: "photo-1569718212165-3a8278d5f624" },
-      { slot: "tokyo-f2", e: "🍣", n: "Sushi", d: "From conveyor-belt counters to quiet omakase bars. Eat nigiri in one bite, with your fingers if you like.", w: "Sushi counters" },
-      { slot: "tokyo-f3", e: "🍤", n: "Tempura", d: "Seafood and vegetables in a feather-light batter, fried to order and served with salt or dipping sauce.", w: "Tempura restaurants" },
-      { slot: "tokyo-f4", e: "🍢", n: "Yakitori", d: "Skewers of chicken grilled over charcoal, best with a cold drink in a smoky izakaya.", w: "Izakaya" }
+      { slot: "tokyo-f2", e: "🍣", n: "Sushi", d: "From conveyor-belt counters to quiet omakase bars. Eat nigiri in one bite, with your fingers if you like.", w: "Sushi counters", photo: "https://images.pexels.com/photos/28992198/pexels-photo-28992198.jpeg" },
+      { slot: "tokyo-f3", e: "🍤", n: "Tempura", d: "Seafood and vegetables in a feather-light batter, fried to order and served with salt or dipping sauce.", w: "Tempura restaurants", photo: "https://images.pexels.com/photos/3622477/pexels-photo-3622477.jpeg" },
+      { slot: "tokyo-f4", e: "🍢", n: "Yakitori", d: "Skewers of chicken grilled over charcoal, best with a cold drink in a smoky izakaya.", w: "Izakaya", photo: "https://images.pexels.com/photos/34447950/pexels-photo-34447950.jpeg" }
     ],
     culture: {
       intro: "Tokyo runs on quiet courtesy. Small gestures go a long way.",
@@ -47,18 +49,19 @@ window.GUIDES = {
     }
   },
   switzerland: {
+    banner: "https://images.pexels.com/photos/37500088/pexels-photo-37500088.jpeg",
     tagline: "Mountains, lakes and trains that arrive to the minute.", stay: "6 – 9 days", lang: "German, French, Italian and Romansh", money: "Swiss franc (CHF)", plug: "Type J (Type C also fits)", tip: "Service is included; rounding up is polite.",
     places: [
       { slot: "switzerland-p1", e: "🏔️", n: "Zermatt and the Matterhorn", t: "2 days", d: "A car-free village under the most famous peak in the Alps. Take the Gornergrat railway for reflections in the mountain lakes on calm mornings.", photo: "photo-1533156202583-53a31d245207" },
-      { slot: "switzerland-p2", e: "🌉", n: "Lucerne and Chapel Bridge", t: "1 day", d: "A medieval wooden bridge, a lakefront old town and day trips by boat or cogwheel train to Mount Pilatus." },
-      { slot: "switzerland-p3", e: "🚂", n: "Jungfraujoch from Interlaken", t: "Full day", d: "The high-altitude railway to the Top of Europe, passing glaciers and alpine meadows on the way." },
-      { slot: "switzerland-p4", e: "💧", n: "Lauterbrunnen Valley", t: "Half day", d: "A U-shaped valley with dozens of waterfalls pouring from sheer cliffs. Easy walks along the valley floor." }
+      { slot: "switzerland-p2", e: "🌉", n: "Lucerne and Chapel Bridge", t: "1 day", d: "A medieval wooden bridge, a lakefront old town and day trips by boat or cogwheel train to Mount Pilatus.", photo: "https://images.pexels.com/photos/20505464/pexels-photo-20505464.jpeg" },
+      { slot: "switzerland-p3", e: "🚂", n: "Jungfraujoch from Interlaken", t: "Full day", d: "The high-altitude railway to the Top of Europe, passing glaciers and alpine meadows on the way.", photo: "https://images.pexels.com/photos/35116899/pexels-photo-35116899.jpeg" },
+      { slot: "switzerland-p4", e: "💧", n: "Lauterbrunnen Valley", t: "Half day", d: "A U-shaped valley with dozens of waterfalls pouring from sheer cliffs. Easy walks along the valley floor.", photo: "https://images.pexels.com/photos/31322251/pexels-photo-31322251.jpeg" }
     ],
     foods: [
-      { slot: "switzerland-f1", e: "🧀", n: "Cheese fondue", d: "Melted Gruyère and Vacherin with white wine, scooped up with bread cubes. A winter classic.", w: "Mountain restaurants" },
-      { slot: "switzerland-f2", e: "🥔", n: "Raclette", d: "Melted cheese scraped over boiled potatoes, pickles and cured meats.", w: "Alpine huts" },
-      { slot: "switzerland-f3", e: "🍳", n: "Rösti", d: "Crispy grated potato cake, served plain or topped with egg, bacon or cheese.", w: "Cafés" },
-      { slot: "switzerland-f4", e: "🍫", n: "Swiss chocolate", d: "Milk and dark bars, truffles and hot chocolate from small chocolatiers.", w: "Chocolatiers" }
+      { slot: "switzerland-f1", e: "🧀", n: "Cheese fondue", d: "Melted Gruyère and Vacherin with white wine, scooped up with bread cubes. A winter classic.", w: "Mountain restaurants", photo: "https://images.pexels.com/photos/12664810/pexels-photo-12664810.jpeg" },
+      { slot: "switzerland-f2", e: "🥔", n: "Raclette", d: "Melted cheese scraped over boiled potatoes, pickles and cured meats.", w: "Alpine huts", photo: "https://images.pexels.com/photos/33042510/pexels-photo-33042510.jpeg" },
+      { slot: "switzerland-f3", e: "🍳", n: "Rösti", d: "Crispy grated potato cake, served plain or topped with egg, bacon or cheese.", w: "Cafés", photo: "https://images.pexels.com/photos/24870672/pexels-photo-24870672.jpeg" },
+      { slot: "switzerland-f4", e: "🍫", n: "Swiss chocolate", d: "Milk and dark bars, truffles and hot chocolate from small chocolatiers.", w: "Chocolatiers", photo: "https://images.pexels.com/photos/38441752/pexels-photo-38441752.jpeg" }
     ],
     culture: {
       intro: "Switzerland values punctuality, quiet and tidy public spaces.",
@@ -68,18 +71,19 @@ window.GUIDES = {
     }
   },
   santorini: {
+    banner: "https://images.pexels.com/photos/18774901/pexels-photo-18774901.jpeg",
     tagline: "White cliffs, blue domes and sunsets worth planning your day around.", stay: "3 – 5 days", lang: "Greek (English widely spoken)", money: "Euro", plug: "Type C, F", tip: "5 – 10% is common if service is not included.",
     places: [
-      { slot: "santorini-p1", e: "🌅", n: "Oia at sunset", t: "Evening", d: "The village at the northern tip of the island, famous for sunsets over the caldera. Arrive early for a good view." },
-      { slot: "santorini-p2", e: "🥾", n: "Fira to Oia caldera walk", t: "3 – 4 hours", d: "A cliff-edge trail linking villages with views over the volcanic crater. Start early and bring water and a hat." },
-      { slot: "santorini-p3", e: "🏖️", n: "Red Beach and Akrotiri", t: "Half day", d: "Red volcanic cliffs beside a Bronze Age town preserved under ash. Check current access to the beach before you go." },
-      { slot: "santorini-p4", e: "🐟", n: "Amoudi Bay", t: "Evening", d: "A small harbour below Oia where tavernas serve the day's catch next to the water." }
+      { slot: "santorini-p1", e: "🌅", n: "Oia at sunset", t: "Evening", d: "The village at the northern tip of the island, famous for sunsets over the caldera. Arrive early for a good view.", photo: "https://images.pexels.com/photos/40422467/pexels-photo-40422467.jpeg" },
+      { slot: "santorini-p2", e: "🥾", n: "Fira to Oia caldera walk", t: "3 – 4 hours", d: "A cliff-edge trail linking villages with views over the volcanic crater. Start early and bring water and a hat.", photo: "https://images.pexels.com/photos/34822460/pexels-photo-34822460.jpeg" },
+      { slot: "santorini-p3", e: "🏖️", n: "Red Beach and Akrotiri", t: "Half day", d: "Red volcanic cliffs beside a Bronze Age town preserved under ash. Check current access to the beach before you go.", photo: "https://images.pexels.com/photos/15238390/pexels-photo-15238390.jpeg" },
+      { slot: "santorini-p4", e: "🐟", n: "Amoudi Bay", t: "Evening", d: "A small harbour below Oia where tavernas serve the day's catch next to the water.", photo: "https://images.pexels.com/photos/15238359/pexels-photo-15238359.jpeg" }
     ],
     foods: [
-      { slot: "santorini-f1", e: "🫘", n: "Fava", d: "A silky purée of yellow split peas, drizzled with olive oil and capers. A local speciality.", w: "Tavernas" },
-      { slot: "santorini-f2", e: "🍅", n: "Tomatokeftedes", d: "Fritters made with the island's small sweet tomatoes, herbs and onion.", w: "Tavernas" },
-      { slot: "santorini-f3", e: "🐙", n: "Grilled octopus", d: "Charred, tender and served with lemon and olive oil, best by the sea.", w: "Harbour tavernas" },
-      { slot: "santorini-f4", e: "🍷", n: "Assyrtiko wine", d: "A crisp, mineral white grown in volcanic soil and trained in low basket-shaped vines.", w: "Wineries" }
+      { slot: "santorini-f1", e: "🫘", n: "Fava", d: "A silky purée of yellow split peas, drizzled with olive oil and capers. A local speciality.", w: "Tavernas", photo: "https://images.pexels.com/photos/16599820/pexels-photo-16599820.jpeg" },
+      { slot: "santorini-f2", e: "🍅", n: "Tomatokeftedes", d: "Fritters made with the island's small sweet tomatoes, herbs and onion.", w: "Tavernas", photo: "https://images.pexels.com/photos/6911885/pexels-photo-6911885.jpeg" },
+      { slot: "santorini-f3", e: "🐙", n: "Grilled octopus", d: "Charred, tender and served with lemon and olive oil, best by the sea.", w: "Harbour tavernas", photo: "https://images.pexels.com/photos/39022473/pexels-photo-39022473.jpeg" },
+      { slot: "santorini-f4", e: "🍷", n: "Assyrtiko wine", d: "A crisp, mineral white grown in volcanic soil and trained in low basket-shaped vines.", w: "Wineries", photo: "https://images.pexels.com/photos/3761182/pexels-photo-3761182.jpeg" }
     ],
     culture: {
       intro: "Greek hospitality is relaxed and generous. Dinner is late and unhurried.",
@@ -89,18 +93,19 @@ window.GUIDES = {
     }
   },
   paris: {
+    banner: "https://images.pexels.com/photos/11783046/pexels-photo-11783046.jpeg",
     tagline: "A city to be walked slowly, one café at a time.", stay: "4 – 6 days", lang: "French (English in tourist areas)", money: "Euro", plug: "Type C, E", tip: "Service is included; leaving small change is a courtesy.",
     places: [
       { slot: "paris-p1", e: "🗼", n: "Eiffel Tower", t: "2 – 3 hours", d: "Best from the Trocadéro at golden hour, or climb for views over the whole city. Book timed tickets ahead.", photo: "photo-1438955138287-0c090d2290d5" },
-      { slot: "paris-p2", e: "🖼️", n: "The Louvre", t: "Half day", d: "Pick a few galleries rather than trying to see it all. Enter early and plan your route." },
-      { slot: "paris-p3", e: "🎨", n: "Montmartre and Sacré-Cœur", t: "Half day", d: "Hilltop streets, vineyards and the white basilica with views over the rooftops." },
-      { slot: "paris-p4", e: "🌉", n: "The Seine and Île de la Cité", t: "2 hours", d: "Walk the riverside quays past the bookstalls to the old heart of Paris and its cathedral." }
+      { slot: "paris-p2", e: "🖼️", n: "The Louvre", t: "Half day", d: "Pick a few galleries rather than trying to see it all. Enter early and plan your route.", photo: "https://images.pexels.com/photos/31757397/pexels-photo-31757397.jpeg" },
+      { slot: "paris-p3", e: "🎨", n: "Montmartre and Sacré-Cœur", t: "Half day", d: "Hilltop streets, vineyards and the white basilica with views over the rooftops.", photo: "https://images.pexels.com/photos/13799688/pexels-photo-13799688.jpeg" },
+      { slot: "paris-p4", e: "🌉", n: "The Seine and Île de la Cité", t: "2 hours", d: "Walk the riverside quays past the bookstalls to the old heart of Paris and its cathedral.", photo: "https://images.pexels.com/photos/11360311/pexels-photo-11360311.jpeg" }
     ],
     foods: [
-      { slot: "paris-f1", e: "🥐", n: "Croissant and pain au chocolat", d: "Flaky, buttery pastries from a neighbourhood boulangerie, ideally still warm.", w: "Boulangeries" },
-      { slot: "paris-f2", e: "🥖", n: "Baguette and cheese", d: "A fresh baguette, a wedge of Brie or Comté and a picnic by the river.", w: "Fromageries" },
-      { slot: "paris-f3", e: "🥩", n: "Steak frites", d: "A bistro staple of pan-seared steak with crisp fries and pepper or béarnaise sauce.", w: "Bistros" },
-      { slot: "paris-f4", e: "🥞", n: "Crêpes", d: "Thin pancakes with sweet fillings, or savoury buckwheat galettes with ham, egg and cheese.", w: "Crêperies" }
+      { slot: "paris-f1", e: "🥐", n: "Croissant and pain au chocolat", d: "Flaky, buttery pastries from a neighbourhood boulangerie, ideally still warm.", w: "Boulangeries", photo: "https://images.pexels.com/photos/15737808/pexels-photo-15737808.jpeg" },
+      { slot: "paris-f2", e: "🥖", n: "Baguette and cheese", d: "A fresh baguette, a wedge of Brie or Comté and a picnic by the river.", w: "Fromageries", photo: "https://images.pexels.com/photos/31133383/pexels-photo-31133383.jpeg" },
+      { slot: "paris-f3", e: "🥩", n: "Steak frites", d: "A bistro staple of pan-seared steak with crisp fries and pepper or béarnaise sauce.", w: "Bistros", photo: "https://images.pexels.com/photos/33389162/pexels-photo-33389162.jpeg" },
+      { slot: "paris-f4", e: "🥞", n: "Crêpes", d: "Thin pancakes with sweet fillings, or savoury buckwheat galettes with ham, egg and cheese.", w: "Crêperies", photo: "https://images.pexels.com/photos/11653564/pexels-photo-11653564.jpeg" }
     ],
     culture: {
       intro: "A small bit of politeness changes everything in Paris.",
@@ -110,18 +115,19 @@ window.GUIDES = {
     }
   },
   bali: {
+    banner: "https://images.pexels.com/photos/34690741/pexels-photo-34690741.jpeg",
     tagline: "Temples, terraces and surf, with calm only an hour from the coast.", stay: "5 – 8 days", lang: "Indonesian and Balinese (English in tourist areas)", money: "Indonesian rupiah", plug: "Type C, F", tip: "Not required; 5 – 10% is appreciated for good service.",
     places: [
       { slot: "bali-p1", e: "🌾", n: "Tegallalang rice terraces", t: "Half day", d: "Stepped paddies carved into the hillside north of Ubud. Go early for soft light and quieter paths.", photo: "photo-1559628233-eb1b1a45564b" },
-      { slot: "bali-p2", e: "🛕", n: "Tanah Lot", t: "Sunset", d: "A temple on a rock offshore, best at sunset when the tide covers its base. Dress respectfully." },
-      { slot: "bali-p3", e: "🌊", n: "Uluwatu Temple", t: "Late afternoon", d: "A clifftop temple above the Indian Ocean with a traditional kecak dance at dusk. Keep your belongings secure; the monkeys are clever." },
-      { slot: "bali-p4", e: "🌴", n: "Ubud and the Sacred Monkey Forest", t: "Full day", d: "Art studios, yoga cafés and a jungle sanctuary with temples and old trees." }
+      { slot: "bali-p2", e: "🛕", n: "Tanah Lot", t: "Sunset", d: "A temple on a rock offshore, best at sunset when the tide covers its base. Dress respectfully.", photo: "https://images.pexels.com/photos/34791614/pexels-photo-34791614.jpeg" },
+      { slot: "bali-p3", e: "🌊", n: "Uluwatu Temple", t: "Late afternoon", d: "A clifftop temple above the Indian Ocean with a traditional kecak dance at dusk. Keep your belongings secure; the monkeys are clever.", photo: "https://images.pexels.com/photos/18609121/pexels-photo-18609121.jpeg" },
+      { slot: "bali-p4", e: "🌴", n: "Ubud and the Sacred Monkey Forest", t: "Full day", d: "Art studios, yoga cafés and a jungle sanctuary with temples and old trees.", photo: "https://images.pexels.com/photos/36817720/pexels-photo-36817720.jpeg" }
     ],
     foods: [
-      { slot: "bali-f1", e: "🍳", n: "Nasi goreng", d: "Fried rice with sweet soy, egg and crackers. The reliable favourite at any time of day.", w: "Warungs" },
-      { slot: "bali-f2", e: "🍢", n: "Sate lilit", d: "Minced fish or chicken with coconut and spices, wrapped around lemongrass sticks and grilled.", w: "Night markets" },
-      { slot: "bali-f3", e: "🍖", n: "Babi guling", d: "Spit-roasted suckling pig with crispy skin and spiced rice, a Balinese celebration dish.", w: "Specialist warungs" },
-      { slot: "bali-f4", e: "🍛", n: "Nasi campur", d: "A plate of rice with several small portions of meat, vegetables and sambal.", w: "Local warungs" }
+      { slot: "bali-f1", e: "🍳", n: "Nasi goreng", d: "Fried rice with sweet soy, egg and crackers. The reliable favourite at any time of day.", w: "Warungs", photo: "https://images.pexels.com/photos/37171028/pexels-photo-37171028.jpeg" },
+      { slot: "bali-f2", e: "🍢", n: "Sate lilit", d: "Minced fish or chicken with coconut and spices, wrapped around lemongrass sticks and grilled.", w: "Night markets", photo: "https://images.pexels.com/photos/37211519/pexels-photo-37211519.jpeg" },
+      { slot: "bali-f3", e: "🍖", n: "Babi guling", d: "Spit-roasted suckling pig with crispy skin and spiced rice, a Balinese celebration dish.", w: "Specialist warungs", photo: "https://images.pexels.com/photos/8408377/pexels-photo-8408377.jpeg" },
+      { slot: "bali-f4", e: "🍛", n: "Nasi campur", d: "A plate of rice with several small portions of meat, vegetables and sambal.", w: "Local warungs", photo: "https://images.pexels.com/photos/36892229/pexels-photo-36892229.jpeg" }
     ],
     culture: {
       intro: "Balinese Hinduism shapes daily life. Offerings and ceremonies are everywhere.",
@@ -131,18 +137,19 @@ window.GUIDES = {
     }
   },
   rome: {
+    banner: "https://images.pexels.com/photos/38876726/pexels-photo-38876726.jpeg",
     tagline: "Two thousand years of history and a perfect plate of pasta around every corner.", stay: "4 – 6 days", lang: "Italian (English in tourist areas)", money: "Euro", plug: "Type C, F, L", tip: "A cover charge (coperto) is common; extra tips are optional.",
     places: [
-      { slot: "rome-p1", e: "🏛️", n: "Colosseum and Roman Forum", t: "Half day", d: "Walk through the arena and the ruins of the ancient city. Book timed tickets and bring water." },
+      { slot: "rome-p1", e: "🏛️", n: "Colosseum and Roman Forum", t: "Half day", d: "Walk through the arena and the ruins of the ancient city. Book timed tickets and bring water.", photo: "https://images.pexels.com/photos/1701595/pexels-photo-1701595.jpeg" },
       { slot: "rome-p2", e: "⛪", n: "Vatican Museums and St. Peter's", t: "Full day", d: "The Sistine Chapel and the largest church in the world. Covered shoulders and knees are required.", photo: "photo-1682000184198-3a258c4a0065" },
-      { slot: "rome-p3", e: "⛲", n: "Trevi Fountain and the Pantheon", t: "2 – 3 hours", d: "Two of the city's best-loved sights within walking distance. Visit early or late to see them at their best." },
-      { slot: "rome-p4", e: "🍷", n: "Trastevere", t: "Evening", d: "Cobbled lanes, ivy-covered houses and small trattorias, ideal for a long dinner." }
+      { slot: "rome-p3", e: "⛲", n: "Trevi Fountain and the Pantheon", t: "2 – 3 hours", d: "Two of the city's best-loved sights within walking distance. Visit early or late to see them at their best.", photo: "https://images.pexels.com/photos/5610601/pexels-photo-5610601.jpeg" },
+      { slot: "rome-p4", e: "🍷", n: "Trastevere", t: "Evening", d: "Cobbled lanes, ivy-covered houses and small trattorias, ideal for a long dinner.", photo: "https://images.pexels.com/photos/36595952/pexels-photo-36595952.jpeg" }
     ],
     foods: [
-      { slot: "rome-f1", e: "🍝", n: "Carbonara", d: "Pasta with egg, pecorino, guanciale and black pepper. No cream, as the Romans insist.", w: "Trattorias" },
-      { slot: "rome-f2", e: "🧀", n: "Cacio e pepe", d: "Just pecorino Romano, black pepper and pasta water, turned into a creamy sauce.", w: "Trattorias" },
-      { slot: "rome-f3", e: "🍘", n: "Supplì", d: "Fried rice croquettes with melted mozzarella in the centre. A classic street snack.", w: "Friggitorie" },
-      { slot: "rome-f4", e: "🍨", n: "Gelato", d: "Choose shops with natural colours and covered tubs rather than piled-up neon mounds.", w: "Gelaterie" }
+      { slot: "rome-f1", e: "🍝", n: "Carbonara", d: "Pasta with egg, pecorino, guanciale and black pepper. No cream, as the Romans insist.", w: "Trattorias", photo: "https://images.pexels.com/photos/12116165/pexels-photo-12116165.jpeg" },
+      { slot: "rome-f2", e: "🧀", n: "Cacio e pepe", d: "Just pecorino Romano, black pepper and pasta water, turned into a creamy sauce.", w: "Trattorias", photo: "https://images.pexels.com/photos/2773940/pexels-photo-2773940.jpeg" },
+      { slot: "rome-f3", e: "🍘", n: "Supplì", d: "Fried rice croquettes with melted mozzarella in the centre. A classic street snack.", w: "Friggitorie", photo: "https://images.pexels.com/photos/29286763/pexels-photo-29286763.jpeg" },
+      { slot: "rome-f4", e: "🍨", n: "Gelato", d: "Choose shops with natural colours and covered tubs rather than piled-up neon mounds.", w: "Gelaterie", photo: "https://images.pexels.com/photos/5061192/pexels-photo-5061192.jpeg" }
     ],
     culture: {
       intro: "Meals are long and conversations are loud and warm.",
@@ -152,18 +159,19 @@ window.GUIDES = {
     }
   },
   newyork: {
+    banner: "https://images.pexels.com/photos/35836349/pexels-photo-35836349.jpeg",
     tagline: "Eight million stories and every one of them walks past you.", stay: "4 – 7 days", lang: "English (and everything else)", money: "US dollar", plug: "Type A, B (120 V)", tip: "Tip 18 – 20% in restaurants; service is not included.",
     places: [
       { slot: "newyork-p1", e: "🌃", n: "Top of the Rock and the skyline", t: "Sunset", d: "Views of Central Park and the Empire State Building. Book a sunset slot to watch the city light up.", photo: "photo-1534477675274-cd511de4be22" },
-      { slot: "newyork-p2", e: "🌳", n: "Central Park", t: "Half day", d: "Winding paths, Bow Bridge and big open lawns in the middle of Manhattan. Walk or rent a bike." },
-      { slot: "newyork-p3", e: "🌉", n: "Brooklyn Bridge and DUMBO", t: "Half day", d: "Cross the bridge on foot, then continue to cobbled streets beneath it with skyline views." },
-      { slot: "newyork-p4", e: "🗽", n: "Statue of Liberty by ferry", t: "Half day", d: "A ferry ride past the harbour to Lady Liberty and Ellis Island. Book ahead for crown access." }
+      { slot: "newyork-p2", e: "🌳", n: "Central Park", t: "Half day", d: "Winding paths, Bow Bridge and big open lawns in the middle of Manhattan. Walk or rent a bike.", photo: "https://images.pexels.com/photos/30362654/pexels-photo-30362654.jpeg" },
+      { slot: "newyork-p3", e: "🌉", n: "Brooklyn Bridge and DUMBO", t: "Half day", d: "Cross the bridge on foot, then continue to cobbled streets beneath it with skyline views.", photo: "https://images.pexels.com/photos/30275917/pexels-photo-30275917.jpeg" },
+      { slot: "newyork-p4", e: "🗽", n: "Statue of Liberty by ferry", t: "Half day", d: "A ferry ride past the harbour to Lady Liberty and Ellis Island. Book ahead for crown access.", photo: "https://images.pexels.com/photos/35300881/pexels-photo-35300881.jpeg" }
     ],
     foods: [
-      { slot: "newyork-f1", e: "🍕", n: "New York slice", d: "Thin, foldable pizza with a crisp edge, eaten on the go from a corner shop.", w: "Pizzerias" },
-      { slot: "newyork-f2", e: "🥯", n: "Bagel with lox", d: "A chewy bagel with cream cheese, smoked salmon, onion and capers.", w: "Bagel shops" },
-      { slot: "newyork-f3", e: "🥪", n: "Pastrami on rye", d: "Thick-cut, peppery, hand-sliced pastrami piled on rye with mustard.", w: "Delis" },
-      { slot: "newyork-f4", e: "🍰", n: "New York cheesecake", d: "Dense, creamy and lightly tangy, served plain or with strawberries.", w: "Diners and bakeries" }
+      { slot: "newyork-f1", e: "🍕", n: "New York slice", d: "Thin, foldable pizza with a crisp edge, eaten on the go from a corner shop.", w: "Pizzerias", photo: "https://images.pexels.com/photos/36603262/pexels-photo-36603262.jpeg" },
+      { slot: "newyork-f2", e: "🥯", n: "Bagel with lox", d: "A chewy bagel with cream cheese, smoked salmon, onion and capers.", w: "Bagel shops", photo: "https://images.pexels.com/photos/3957501/pexels-photo-3957501.jpeg" },
+      { slot: "newyork-f3", e: "🥪", n: "Pastrami on rye", d: "Thick-cut, peppery, hand-sliced pastrami piled on rye with mustard.", w: "Delis", photo: "https://images.pexels.com/photos/40103780/pexels-photo-40103780.jpeg" },
+      { slot: "newyork-f4", e: "🍰", n: "New York cheesecake", d: "Dense, creamy and lightly tangy, served plain or with strawberries.", w: "Diners and bakeries", photo: "https://images.pexels.com/photos/30793999/pexels-photo-30793999.jpeg" }
     ],
     culture: {
       intro: "New York moves fast but runs on small courtesies. Directness is a compliment.",

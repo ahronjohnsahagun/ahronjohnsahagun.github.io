@@ -1403,14 +1403,15 @@ button.dm-row { cursor: pointer; }
 .pd3-hint.gone, .pd3.live .pd3-hint { opacity: 0; }
 
 /* Live demo: the scene turns flat and fades back, the demo panel rises in */
-.pd3.live .pd3-scene { opacity: 0; transform: scale(0.88); pointer-events: none; visibility: hidden; transition: opacity 0.45s, transform 0.6s var(--ease-out), visibility 0s 0.5s; }
+.pd3.live .pd3-scene { opacity: 0; transform: scale(1.18); pointer-events: none; visibility: hidden; transition: opacity 0.45s, transform 0.6s var(--ease-out), visibility 0s 0.5s; }
 .pd3-live {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 18px;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: perspective(1200px) translateY(24px) rotateX(10deg) scale(0.94);
-  transition: opacity 0.4s, transform 0.6s var(--ease-out), visibility 0s 0.6s;
+  transform: scale(0.96);
+  filter: blur(8px);
+  transition: opacity 0.4s, transform 0.7s var(--ease-out), filter 0.6s var(--ease-out), visibility 0s 0.6s;
 }
-.pd3.live .pd3-live { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0.1s, 0.1s, 0s; }
+.pd3.live .pd3-live { opacity: 1; visibility: visible; pointer-events: auto; transform: none; filter: none; transition-delay: 0.22s, 0.18s, 0.18s, 0s; }
 .pd3-frame {
   width: min(680px, 100%); max-height: 100%;
   display: flex; flex-direction: column;
@@ -1447,6 +1448,7 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .lv-only, .lv-acts .lv-only { display: none; }
 .pd3.has-lv .lv-only { display: inline-flex; }
 .pd3.has-lv .lv-only[hidden] { display: none; }
+.pd3-bar .lv-acts { margin-left: auto; display: flex; gap: 8px; }
 .pd3-bar .lv-title { margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lv-acts { display: flex; gap: 6px; align-items: center; margin-left: auto; }
 .pd3-bar .btn { white-space: nowrap; }
@@ -1470,9 +1472,9 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .lv-phone { position: relative; height: 100%; max-height: 900px; width: 414px; max-width: 100%; padding: 12px; background: #0d0d10; border: 1px solid var(--border); border-radius: 46px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 0 0 2px #2a2a30; }
 .lv-phone iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 34px; background: #0b1b33; }
 .lv-isl { position: absolute; z-index: 2; top: 20px; left: 50%; width: 84px; height: 22px; transform: translateX(-50%); background: #000; border-radius: 20px; pointer-events: none; }
-.pdlg.is-live .pd3-live { transition-delay: 0.05s; }
+.pdlg.is-live .pd3-live { transition-delay: 0.3s, 0.25s, 0.25s, 0s; }
 
-@media (max-width: 1100px) { .pd3-bar .lv-title { display: none; } }
+
 @media (max-width: 760px) {
   .hide-sm { display: none; }
   .show-sm { display: inline; }
@@ -1771,3 +1773,9 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .feature .more { background: linear-gradient(135deg, var(--fg), color-mix(in srgb, var(--fg) 75%, var(--accent))); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent); }
 @container (max-width: 520px) { .bn-float, .bn-chips { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bn *, .bn-float, .bn-pass { animation: none !important; } }
+
+/* Dialog open: the backdrop fades and blurs in */
+.pdlg[open]::backdrop { animation: bdIn 0.5s ease backwards; }
+.pdlg.closing::backdrop { opacity: 0; transition: opacity 0.26s; }
+@keyframes bdIn { from { opacity: 0; backdrop-filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { .pdlg[open]::backdrop { animation: none; } .pd3-live { filter: none; } }

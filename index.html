@@ -252,7 +252,6 @@
       <div class="pd3-live">
         <div class="pd3-frame">
           <div class="pd3-bar">
-            <button class="btn" type="button" data-back>← <span class="hide-sm">Back to 3D</span><span class="show-sm">Back</span></button>
             <span class="label lv-title">Live demo · <span id="pd3-livetitle"></span></span>
             <div class="lv-acts">
               <a class="btn lv-only" id="lv-newtab" href="airline/index.html" target="_blank" rel="noopener" aria-label="Open in new tab">↗ <span class="hide-sm">New tab</span></a>
@@ -1302,16 +1301,33 @@
       scene.addEventListener("pointerleave", () => { if (!drag) { hovering = false; tgt.x = 0; tgt.y = 0; } });
 
       /* ---- 3D view <-> live demo ---- */
-      function setLive(on) {
+      /* The dialog grows from where it was (or from the card that was tapped) into the live app, while the 3D scene zooms toward the viewer */
+      const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+      let dlgAnim = null;
+      function growFrom(rect, after) {
+        if (reducedMotion.matches || !rect) return;
+        if (dlgAnim) dlgAnim.cancel();
+        const dx = rect.left + rect.width / 2 - (after.left + after.width / 2), dy = rect.top + rect.height / 2 - (after.top + after.height / 2);
+        const sx = Math.max(rect.width / after.width, 0.08), sy = Math.max(rect.height / after.height, 0.08);
+        dlgAnim = dlg.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.2, borderRadius: "32px" },
+          { opacity: 1, offset: 0.35 },
+          { transform: "none", opacity: 1, borderRadius: getComputedStyle(dlg).borderRadius }
+        ], { duration: 780, easing: EASE_OUT });
+        dlgAnim.onfinish = () => { dlgAnim = null; };
+      }
+      function setLive(on, fromRect) {
+        const before = fromRect || dlg.getBoundingClientRect();
         live = on;
         pd3.classList.toggle("live", on);
         dlg.classList.toggle("is-live", on && LOOK[cur][0] === "live");
         if (!on) { dlg.classList.remove("max"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
         clearTimeout(liveTimer);
         if (on) {
-          tgt.x = 0; tgt.y = 0;                          // device turns to face front while it fades away
+          tgt.x = 0; tgt.y = 0;                          // device turns to face front while it zooms away
           if (demoFor !== cur) { runDemo(cur); demoFor = cur; }
           liveTimer = setTimeout(stopLoop, 700);
+          if (dlg.open && dlg.classList.contains("is-live")) growFrom(before, dlg.getBoundingClientRect());
         } else startLoop();
       }
 
@@ -1342,13 +1358,25 @@
             { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
         }
       }
-      const open = (i) => {
+      const open = (i, srcEl) => {
+        const from = srcEl ? srcEl.getBoundingClientRect() : null;
         document.querySelectorAll("dialog[open]").forEach((d) => d.close());
         show(i, 0);
         dlg.showModal();
         document.documentElement.classList.add("dlg-lock");
-        if (LOOK[i][0] === "live") setLive(true); else startLoop();
+        if (LOOK[i][0] === "live") setLive(true, from); else startLoop();
       };
+
+      /* Closing mirrors opening: the dialog shrinks and fades, then really closes */
+      let closing = false;
+      function shut() {
+        if (!dlg.open || closing) return;
+        if (reducedMotion.matches) return dlg.close();
+        closing = true;
+        dlg.classList.add("closing");
+        const a = dlg.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.94) translateY(14px)", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+        a.onfinish = () => { a.cancel(); closing = false; dlg.classList.remove("closing"); dlg.close(); };
+      }
 
       const grid = $("project-grid");
       grid.addEventListener("click", (e) => {
@@ -1356,21 +1384,23 @@
         const t = e.target.closest(".hit, .trio-tabs button");
         if (t) {   // switch device; clicking the device that is already in front opens the preview
           const wrap = t.closest(".trio-wrap"), d = t.dataset.d;
-          if (t.classList.contains("hit") && wrap.querySelector(".trio").dataset.focus === d) open(Number(c.dataset.i)); else trioFocus(wrap, d);
+          if (t.classList.contains("hit") && wrap.querySelector(".trio").dataset.focus === d) open(Number(c.dataset.i), wrap); else trioFocus(wrap, d);
           return;
         }
-        open(Number(c.dataset.i));
+        open(Number(c.dataset.i), c.querySelector(".trio-wrap, .device") || c);
       });
       grid.addEventListener("keydown", (e) => {
         const c = e.target.closest(".card");
         if (e.target.closest(".hit, .trio-tabs button")) return;   // let the buttons use their own click
-        if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i)); }
+        if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i), c.querySelector(".trio-wrap, .device") || c); }
       });
 
       $("pd-prev").addEventListener("click", () => show(cur - 1, -1));
       $("pd-next").addEventListener("click", () => show(cur + 1, 1));
-      $("pd-close").addEventListener("click", () => dlg.close());
-      $("lv-close").addEventListener("click", () => dlg.close());
+      window.addEventListener("message", (e) => { if (e.data && e.data.type === "lakbay-esc" && dlg.open) shut(); });
+      $("pd-close").addEventListener("click", shut);
+      $("lv-close").addEventListener("click", shut);
+      dlg.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });   // Esc
       const maxBtn = $("lv-max"), fsBtn = $("lv-fs");
       const setMax = (on) => { dlg.classList.toggle("max", on); maxBtn.setAttribute("aria-pressed", String(on)); maxBtn.setAttribute("aria-label", on ? "Restore preview size" : "Maximize preview"); maxBtn.lastElementChild.textContent = on ? "Restore" : "Maximize"; };
       maxBtn.addEventListener("click", () => setMax(!dlg.classList.contains("max")));
@@ -1380,14 +1410,14 @@
         document.addEventListener("fullscreenchange", () => { const on = document.fullscreenElement === dlg; fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); fsBtn.lastElementChild.textContent = on ? "Exit full screen" : "Full screen"; });
       }
       dlg.addEventListener("click", (e) => {
-        if (e.target === dlg) return dlg.close();
+        if (e.target === dlg) return shut();
         const t = e.target.closest(".trio .hit, .trio-tabs button");
         if (t) return trioFocus(t.closest(".trio-wrap"), t.dataset.d);
         const sg = e.target.closest(".lv-seg button"); if (sg) { setLiveMode(sg.dataset.m); return; }
         if (e.target.closest("[data-demo]")) setLive(true);
-        else if (e.target.closest("[data-back]")) setLive(false);
       });
       dlg.addEventListener("keydown", (e) => {
+        if (live) return;
         if (e.key === "ArrowLeft") show(cur - 1, -1);
         else if (e.key === "ArrowRight") show(cur + 1, 1);
       });

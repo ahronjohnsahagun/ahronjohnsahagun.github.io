@@ -73,14 +73,19 @@ window.FEATURED_ROUTES = [
 
 window.HERO_PHOTO = "photo-1436491865332-7a61a109cc05";
 
-/* Home-page hero highlights. They rotate on their own and can be changed by the visitor (dots, arrows, swipe, ← →).
-   `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows.
-   Photos reuse the featured-destination photo ids, so each one is a real place from the list above. */
+/* Home-page hero spotlights (10). The big caption in the hero shows the current one, the dots at the top centre
+   jump between them, and they rotate on their own (also swipe, ← → keys).
+   `title` splits into lines with "|" (HTML allowed, <em> turns gold); leave it out for "Fly to|<em>Place.</em>".
+   `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows. */
 window.HERO_SLIDES = [
-  { photo: "photo-1436491865332-7a61a109cc05", place: "Above the clouds", sub: "Your window seat is waiting. Pick a route and go.", dest: null, glow: "#f4b860", pos: "center 40%" },
+  { photo: "photo-1436491865332-7a61a109cc05", place: "Above the clouds", title: "Every journey starts|<em>with a lakbay.</em>", sub: "Your window seat is waiting. Pick a route and go.", dest: null, glow: "#f4b860", pos: "center 40%" },
   { photo: "photo-1514282401047-d79a71a590e8", place: "Maldives", sub: "Overwater villas and house reefs, a seaplane away.", dest: "maldives", glow: "#22c3c8", pos: "center 55%" },
   { photo: "photo-1540959733332-eab4deabeeaf", place: "Tokyo", sub: "Neon crossings and quiet shrines on the same street.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
   { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
   { photo: "photo-1537996194471-e657df975ab4", place: "Bali", sub: "Rice terraces, temple gates and surf-break sunsets.", dest: "bali", glow: "#9ad14b", pos: "center 50%" },
-  { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" }
+  { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" },
+  { photo: "photo-1512453979798-5ea266f8880c", place: "Dubai", sub: "Sky-high decks, desert dunes at sunset and a stopover worth staying for.", dest: "dubai", glow: "#e8a548", pos: "center 50%" },
+  { photo: "photo-1496442226666-8d4d0e62e6e9", place: "New York", sub: "Broadway, bagels and a skyline that never sits still.", dest: "newyork", glow: "#7fb2ff", pos: "center 55%" },
+  { photo: "photo-1506973035872-a4ec16b8e8d9", place: "Sydney", sub: "Harbour ferries, Bondi mornings and that famous opera house.", dest: "sydney", glow: "#35b6e8", pos: "center 55%" },
+  { photo: "photo-1525625293386-3f8f99389edd", place: "Singapore", sub: "Hawker centres, garden supertrees and an airport worth visiting.", dest: "singapore", glow: "#4fd1b0", pos: "center 50%" }
 ];

@@ -1768,5 +1768,32 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 @container (max-width: 540px) and (max-height: 699px) {
   .bn-pass, .bn-stats { display: none !important; }
 }
+/* Banner polish: stronger type, readable destination tiles, one tidy stats bar */
+.bn-bg::after { background: linear-gradient(100deg, rgba(6,17,38,.94), rgba(6,17,38,.66) 58%, rgba(6,17,38,.4)), linear-gradient(180deg, rgba(6,17,38,.15) 30%, rgba(6,17,38,.94) 92%); }
+.bn h4 { margin-top: 14px; font-size: clamp(26px, 6.4cqw, 52px); letter-spacing: -.005em; }
+.bn h4 em { display: block; }
+.bn-chips li { background: rgba(255,255,255,.1); backdrop-filter: blur(6px); }
+.bn-pass { position: relative; border-radius: 16px; }
+.bn-ok { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1.5px dashed #c5cfdf; font: 600 .68rem var(--font); color: #157a43; }
+.bn-ok i { width: 7px; height: 7px; border-radius: 50%; background: #2fbf66; box-shadow: 0 0 0 3px rgba(47,191,102,.22); }
+.bn-code { fill: rgba(7,19,38,.78); stroke: rgba(255,255,255,.18); }
+.bn-sky text { font-size: 10px; fill: #fff; }
+.bn-dests li { height: clamp(96px, 23cqh, 168px); padding: 11px 12px; border-radius: 14px; transition: transform .35s var(--ease-out), border-color .35s; }
+.card:hover .bn-dests li { border-color: rgba(255,212,138,.55); }
+.bn-dests li:hover { transform: translateY(-4px); }
+.bn-dests em { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 999px; font: 600 .62rem var(--mono); font-style: normal; color: #fff; background: rgba(4,10,24,.62); }
+.bn-dests b { font-size: clamp(19px, 3.8cqw, 28px); }
+.bn-dests span { font: 500 .68rem var(--font); color: #dbe6fb; }
+.bn-foot { gap: 14px; }
+.bn .bn-stats { flex: 1; justify-content: space-between; gap: 8px; }
+.bn-stats li { font-size: .56rem; }
+@container (max-width: 540px) {
+  .bn-sky text { font-size: 15px; }
+  .bn-code { display: none; }
+  .bn-dests li { height: clamp(68px, 14cqh, 128px); }
+  .bn-dests em { font-size: .56rem; }
+  .bn .bn-stats { flex: none; width: 100%; }
+  .bn-cta { align-self: stretch; text-align: center; }
+}
 @media (max-width: 900px) { .card.feature .stage { aspect-ratio: auto; width: 100%; min-width: 0; height: 560px; min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .bn *, .bn-bg i { animation: none !important; } .bn-plane { display: none; } }

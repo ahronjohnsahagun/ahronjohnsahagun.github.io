@@ -211,6 +211,46 @@
     wireDest(grid); draw();
   }
 
+  /* ---------- "Best places to go": photo panels that open on hover/tap, each with a reason to go ---------- */
+  const PICKS = [
+    { id: "maldives", tag: "Best beach escape", why: "Overwater villas, house reefs and water so clear it looks edited. The one trip that really looks like the postcard." },
+    { id: "tokyo", tag: "Best for food & culture", why: "Ramen counters, quiet shrines and skyline views in one trip. Clean, safe and easy to get around, even on a first visit." },
+    { id: "switzerland", tag: "Best scenery", why: "Glacier lakes, alpine villages and panoramic trains where the journey is the highlight." },
+    { id: "santorini", tag: "Best sunsets", why: "Whitewashed cliffs above the caldera, and golden-hour evenings you will plan the whole day around." },
+    { id: "paris", tag: "Best for romance", why: "Riverside walks, bakeries on every corner and the Eiffel Tower lighting up at dusk." },
+    { id: "bali", tag: "Best value getaway", why: "Temples, rice terraces and surf beaches, with Ubud's calm an hour from the coast." },
+    { id: "rome", tag: "Best for history", why: "The Colosseum, the Vatican and a perfect carbonara, all within walking distance." },
+    { id: "newyork", tag: "Best city break", why: "Broadway, bagels and skyline views. Every borough feels like a different city." }
+  ];
+  function picksShowcase(host) {
+    const list = PICKS.map((p) => Object.assign({ d: window.DESTINATIONS.find((x) => x.id === p.id) }, p)).filter((p) => p.d && E.AP[p.d.code]);
+    host.innerHTML = `<div class="picks" role="list" style="--g:${Math.max(list.length - 1, 2)}">${list.map((p, i) => {
+      const d = p.d, A = E.AP[d.code], dur = E.fmtDur(E.blockMinutes(E.AP.MNL, A));
+      return `<article class="pk${i === 0 ? " on" : ""}" role="listitem" tabindex="0" data-i="${i}" style="--tint:${d.tint}" aria-label="${esc(d.city)}: ${esc(p.tag)}">${UI.img(d.id, d.photo, 1200, d.city)}
+        <span class="pk-n mono">${String(i + 1).padStart(2, "0")}</span><span class="pk-v" aria-hidden="true">${esc(d.city)}</span>
+        <div class="pk-b"><span class="glass pk-tag">★ ${esc(p.tag)}</span><h3>${esc(d.city)}</h3><p class="pk-c">${esc(p.why)}</p>
+          <div class="pk-m"><span>${flag(d.cc)} ${esc(A.country)}</span><span>Best: ${esc(d.best)}</span><span>≈ ${dur} from Manila</span></div>
+          <div class="dc-act"><button type="button" class="btn white" data-pre="${d.code}" aria-label="Fly to ${esc(d.city)}: set as destination">Fly here</button><button type="button" class="btn glassbtn" data-dest="${d.id}">Details</button></div></div></article>`;
+    }).join("")}</div>`;
+    const row = host.querySelector(".picks"), items = [...row.children];
+    const open = (el, scroll) => {
+      if (el.classList.contains("on")) return;
+      items.forEach((x) => x.classList.toggle("on", x === el));
+      if (scroll && row.scrollWidth > row.clientWidth) row.scrollTo({ left: el.offsetLeft - row.offsetLeft - 8, behavior: "smooth" });
+    };
+    items.forEach((el) => {
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && matchMedia("(min-width: 901px)").matches) open(el); });
+      el.addEventListener("focusin", () => open(el, false));
+      el.addEventListener("click", (e) => { if (!e.target.closest("button")) open(el, true); });
+    });
+    row.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const i = items.findIndex((x) => x.contains(document.activeElement)), n = items[(i + (e.key === "ArrowRight" ? 1 : -1) + items.length) % items.length];
+      if (i >= 0) { e.preventDefault(); n.focus(); }
+    });
+    wireDest(row);
+  }
+
   /* ---------- Home ---------- */
   let heroForm = null;
   const SAMPLE_WINDOW = (from, to) => {
@@ -309,7 +349,7 @@
           </div></div></section>
       <div class="wrap search-dock" id="search"></div>
 
-      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Twenty places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
+      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Our best places to go, picked for beaches, food, scenery and history. Open a photo, then tap “Fly here” to drop it into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
 
       <section class="sec wrap reveal" aria-labelledby="h-deals"><div class="sec-head"><div><span class="eyebrow">From Manila</span><h2 class="display" id="h-deals">Popular routes <em>from MNL</em></h2><p>Lowest sample economy fare per adult, one way, over a two-week window. Generated sample data, not live prices.</p></div><span class="tag demo">Sample fares</span></div>
         <div class="deals">${routes.map((r) => `<a class="deal" href="${searchHash(Object.assign({}, blankQ(), { trip: "one", from: r.f, to: r.t, dep: r.best ? r.best.k : E.addDays(E.todayKey(), 21) }))}">
@@ -338,7 +378,7 @@
       <section class="wrap reveal"><div class="cta-band"><div><span class="eyebrow" style="color:var(--gold)">Ready for takeoff?</span><h2 class="display">Your next <em>lakbay</em> is one search away.</h2><p>Pick a route, choose your seat and download your boarding pass in under two minutes.</p></div><button type="button" class="btn pri lg cta-go">Search flights</button></div></section>`;
     main.querySelector(".cta-go").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     heroForm = searchForm($("#search"));
-    destGrid($("#home-dest"), window.DESTINATIONS.slice(0, 6));
+    picksShowcase($("#home-dest"));
     window.WorldMap.create($("#home-map"), { mode: "explore", origin: "MNL", featured: window.DESTINATIONS.map((d) => ({ code: d.code, label: d.city, dest: d.id })),
       onSearch: (f, t) => { const q = Object.assign({}, S.q, { from: f, to: t }); S.q = q; save(); go(searchHash(q)); }, onFlyTo: prefillDest, onView: destDrawer });
     heroCarousel(main.querySelector(".hero"), HS);

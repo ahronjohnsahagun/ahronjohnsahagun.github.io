@@ -12,7 +12,7 @@ window.DESTINATIONS = [
     blurb: "Neon crossings, quiet shrines and the best ramen of your life, often on the same street.",
     best: "Mar – May, Oct – Nov", info: "Haneda (HND) is closest to the city; Narita (NRT) is about an hour out by Skyliner or N'EX." },
   { id: "seoul", city: "Seoul", cc: "KR", code: "ICN", tint: "#2d4a6a",
-    photo: "photo-1517154421773-0529f29ea451", tags: ["City", "Shopping", "Food"],
+    photo: "https://images.pexels.com/photos/16336376/pexels-photo-16336376.jpeg", tags: ["City", "Shopping", "Food"],
     blurb: "Palaces beside glass towers, late-night street food and K-culture at full volume.",
     best: "Apr – Jun, Sep – Nov", info: "Incheon (ICN) handles nearly all international flights; AREX express trains reach Seoul Station in 43 min." },
   { id: "switzerland", city: "Swiss Alps", cc: "CH", code: "ZRH", tint: "#2e5a4f",

@@ -257,7 +257,7 @@
   }
 
   /* ---------- Images with graceful fallback ---------- */
-  const unsplash = (id, w) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
+  const unsplash = (id, w) => id.startsWith("https:") ? `${id}?auto=compress&cs=tinysrgb&w=${w}` : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
   /* A slot's own checked photo wins; otherwise the Unsplash id (unless only checked photos are allowed). */
   const own = (slot) => (window.PHOTOS || {})[slot] || null;
   const photoUrl = (slot, id, w) => own(slot) ? own(slot).src : (id && !window.PHOTOS_VERIFIED_ONLY ? unsplash(id, w) : "");

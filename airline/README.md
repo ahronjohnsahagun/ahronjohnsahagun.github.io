@@ -15,3 +15,10 @@ Embedded in the portfolio via `?embed=desktop|phone&theme=light|dark`.
 ## Map and hero (v10)
 - **World map** (`js/map.js`): dotted land (`js/data/landdots.js`, generated from Natural Earth by `tools/build-landdots.mjs`), one red pin per country in the airport data (199), pins merge into numbered clusters that split as you zoom. Flying from Manila by default; switch to any airport, or "Anywhere". Pins turn grey when a country is only reachable with a connection (same `canFly()` rules as the search engine). Search a country or city, tap a pin for airports, distance, sample fares and a "Search flights" shortcut.
 - **Hero spotlights** (`window.HERO_SLIDES` in `js/data/destinations.js`): destination photos rotate automatically (progress shown on the active thumbnail). The big caption changes with each one. Visitors can use the thumbnails, swipe, or ← → keys; hovering the dots or caption holds the slide. Add/remove slides by editing that array.
+
+## Local destinations (Philippines)
+Home section "Discover the Philippines" with eight places. Each card has Fly here (drawer), Details (modal) and Travel guide (page at `#/local/<id>`).
+- Content: `js/data/philippines.js` (overview, attractions, guide, airports, photo file names, all costs marked as estimates).
+- Code: `js/local.js`. Styles: `css/local.css`.
+- Photos come from Wikimedia Commons by exact file name, with fallbacks per slot. If one looks wrong, edit its `files` list in the data file, or add `"local:img/local/<id>.jpg"` first to use your own photo.
+- Flights: no schedules, fares or airline availability are stored. The Fly panel shows airports, distance, an estimated flight time, links to airline sites, and opens the demo flight search.

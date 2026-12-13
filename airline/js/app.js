@@ -33,7 +33,7 @@
     const key = r.parts[0] || "home";
     const view = views[key] || views.home;
     $$(".nav a").forEach((a) => {
-      const on = a.dataset.nav === (key === "book" || key === "booking" ? (key === "booking" ? "bookings" : "flights") : key === "guide" ? "destinations" : key) || (key === "home" && a.dataset.nav === "home");
+      const on = a.dataset.nav === (key === "book" || key === "booking" ? (key === "booking" ? "bookings" : "flights") : key === "guide" ? "destinations" : key === "local" ? "home" : key) || (key === "home" && a.dataset.nav === "home");
       a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const samePage = lastPath === r.path;
@@ -352,6 +352,8 @@
 
       <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Our best places to go, picked for beaches, food, scenery and history. Open a photo, then tap “Fly here” to drop it into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
 
+      <section class="sec wrap reveal" id="home-local" aria-labelledby="h-local"></section>
+
       <section class="sec wrap reveal" aria-labelledby="h-deals"><div class="sec-head"><div><span class="eyebrow">From Manila</span><h2 class="display" id="h-deals">Popular routes <em>from MNL</em></h2><p>Lowest sample economy fare per adult, one way, over a two-week window. Generated sample data, not live prices.</p></div><span class="tag demo">Sample fares</span></div>
         <div class="deals">${routes.map((r) => `<a class="deal" href="${searchHash(Object.assign({}, blankQ(), { trip: "one", from: r.f, to: r.t, dep: r.best ? r.best.k : E.addDays(E.todayKey(), 21) }))}">
           <div class="deal-img" style="--tint:${r.d.tint}">${UI.img(r.d.id, r.d.photo, 600, r.d.city)}<span class="glass">${flag(r.d.cc)} ${esc(r.d.city)}</span></div>
@@ -378,11 +380,13 @@
     main.querySelector(".cta-go").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     heroForm = searchForm($("#search"));
     picksShowcase($("#home-dest"));
+    if (window.PHLocal) window.PHLocal.mount($("#home-local"));
     heroCarousel(main.querySelector(".hero"), HS);
   };
 
   /* ---------- Destinations + browse by country ---------- */
   /* ---------- Travel guide: places, food and culture for one destination ---------- */
+  views.local = function (r) { if (window.PHLocal) window.PHLocal.guide(r, main); else go("#/"); };
   views.guide = function (r) {
     const id = r.parts[1], d = dest(id), g = window.GUIDES && window.GUIDES[id];
     if (!d || !g) { go("#/destinations"); return; }

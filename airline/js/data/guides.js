@@ -146,7 +146,7 @@ window.GUIDES = {
       { slot: "rome-p4", e: "🍷", n: "Trastevere", t: "Evening", d: "Cobbled lanes, ivy-covered houses and small trattorias, ideal for a long dinner.", photo: "https://images.pexels.com/photos/36595952/pexels-photo-36595952.jpeg" }
     ],
     foods: [
-      { slot: "rome-f1", e: "🍝", n: "Carbonara", d: "Pasta with egg, pecorino, guanciale and black pepper. No cream, as the Romans insist.", w: "Trattorias", photo: "https://images.pexels.com/photos/12116165/pexels-photo-12116165.jpeg" },
+      { slot: "rome-f1", e: "🍝", n: "Carbonara", d: "Pasta with egg, pecorino, guanciale and black pepper. No cream, as the Romans insist.", w: "Trattorias" },
       { slot: "rome-f2", e: "🧀", n: "Cacio e pepe", d: "Just pecorino Romano, black pepper and pasta water, turned into a creamy sauce.", w: "Trattorias", photo: "https://images.pexels.com/photos/2773940/pexels-photo-2773940.jpeg" },
       { slot: "rome-f3", e: "🍘", n: "Supplì", d: "Fried rice croquettes with melted mozzarella in the centre. A classic street snack.", w: "Friggitorie", photo: "https://images.pexels.com/photos/29286763/pexels-photo-29286763.jpeg" },
       { slot: "rome-f4", e: "🍨", n: "Gelato", d: "Choose shops with natural colours and covered tubs rather than piled-up neon mounds.", w: "Gelaterie", photo: "https://images.pexels.com/photos/5061192/pexels-photo-5061192.jpeg" }

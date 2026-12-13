@@ -8,6 +8,8 @@
   const cache = {}; /* title -> { src, file } or null */
 
   async function lookup(titles) {
+    /* "File:Name.jpg" points straight at a Commons file (no article lookup), for when an article's lead image is the wrong picture */
+    titles.forEach((t) => { if (/^File:/.test(t) && !(t in cache)) { const f = t.slice(5); cache[t] = { src: "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=1280", file: f }; } });
     const need = [...new Set(titles)].filter((t) => !(t in cache));
     for (let i = 0; i < need.length; i += 40) {
       const batch = need.slice(i, i + 40);

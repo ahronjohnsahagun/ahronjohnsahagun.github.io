@@ -366,8 +366,6 @@
             <div><div class="lg-route"><u>${icon("plane")}</u><i></i><u class="stop">HUB</u><i class="d"></i><u>${icon("pin")}</u></div><p class="small" style="margin-top:8px"><b>Connecting</b> — change planes at a hub such as DXB, SIN or DOH. Longer, often cheaper, and layovers are shown on every result.</p></div>
             <p class="note">${icon("clock")}<span>All flight times are displayed in the local time of each airport. A <b>+1</b> marks an arrival on the next calendar day.</span></p></div></div></section>
 
-      <section class="sec wrap reveal" aria-labelledby="h-map"><div class="sec-head"><div><span class="eyebrow">Explore</span><h2 class="display" id="h-map">The world, <em>one tap away</em></h2><p>Every country in the flight data has a pin (${new Set(E.AIRPORTS.map((a) => a.cc)).size} of them). Start from Manila or switch “Flying from” to any airport, then tap a pin to see airports, nonstop options and sample fares.</p></div></div><div id="home-map"></div></section>
-
       <section class="sec reveal" aria-labelledby="h-al"><div class="wrap sec-head"><div><span class="eyebrow">Airlines</span><h2 class="display" id="h-al">${E.AIRLINES.length} airlines, <em>six regions</em></h2></div><a class="btn" href="#/airlines">Airline directory ${icon("chev")}</a></div>
         <div class="marquee" aria-label="Airlines in the demo">${[E.AIRLINES, E.AIRLINES.slice().reverse()].map((L, r) => `<div class="marquee-track${r ? " rev" : ""}">${[...L, ...L].map((a, i) => `<a class="mq-item" href="#/airlines?al=${a.code}" ${i >= L.length ? 'aria-hidden="true" tabindex="-1"' : ""}>${D.logoHTML(a.code, "sm")}${esc(a.name)}<small>${a.code}</small></a>`).join("")}</div>`).join("")}</div></section>
 
@@ -380,8 +378,6 @@
     main.querySelector(".cta-go").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
     heroForm = searchForm($("#search"));
     picksShowcase($("#home-dest"));
-    window.WorldMap.create($("#home-map"), { mode: "explore", origin: "MNL", featured: window.DESTINATIONS.map((d) => ({ code: d.code, label: d.city, dest: d.id })),
-      onSearch: (f, t) => { const q = Object.assign({}, S.q, { from: f, to: t }); S.q = q; save(); go(searchHash(q)); }, onFlyTo: prefillDest, onView: destDrawer });
     heroCarousel(main.querySelector(".hero"), HS);
   };
 

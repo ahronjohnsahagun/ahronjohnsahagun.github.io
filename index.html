@@ -1,29 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#000000">
-  <title>Ahron John Sahagun | Portfolio</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Ahron John Sahagun | Computer Science student, open to OJT</title>
+  <meta name="description" content="Ahron John Sahagun is a Computer Science student at Saint Louis University who builds Java systems and web apps. Open to OJT and internship placements.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ahron John Sahagun | Computer Science student">
+  <meta property="og:description" content="Java systems and web apps you can try in the browser. Open to OJT and internships.">
   <link rel="icon" type="image/png" href="photo.png">
-  <meta name="description" content="Portfolio of Ahron John Sahagun, Computer Science student.">
 
-  <!-- Theme is applied before paint to avoid a flash ("system" or no saved choice follows the OS) -->
+  <!-- Runs before paint: sets the theme, and decides whether to play the loading screen -->
   <script>
-    try {
-      var s = localStorage.getItem("theme");
-      var t = (s === "light" || s === "dark") ? s :
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.documentElement.dataset.theme = t;
-      // Assembly intro runs on every load unless the visitor prefers reduced motion
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("asm");
-    } catch (e) {}
+    (function (h) {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      h.dataset.theme = saved === "dark" ? "dark" :
+        saved === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : "light";
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      h.classList.add("motion");
+      /* The loading screen plays once per browser tab session */
+      try { if (!sessionStorage.getItem("intro-seen")) h.classList.add("intro"); } catch (e) {}
+    })(document.documentElement);
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 
 <body>
@@ -43,152 +49,199 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
   </svg>
 
+  <!-- Loading screen -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ld-box">
+      <p class="ld-name">Ahron John Sahagun</p>
+      <div class="ld-route">
+        <span>Student</span>
+        <div class="ld-track">
+          <i class="ld-fill"></i>
+          <span class="ld-plane"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.500 1.500L13 8 4.800 6.200c-.5-.1-.9.1-1.100.500l-.3.500c-.2.500-.1 1 .3 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.3.400.8.500 1.300.3l.5-.2c.4-.3.6-.7.5-1.200z"/></svg></span>
+        </div>
+        <span>OJT</span>
+      </div>
+      <p class="ld-hint">Press any key to skip</p>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="progress" id="progress"></div>
 
-  <!-- Mobile top bar (hidden on desktop) -->
-  <div class="topbar">
-    <a href="#" class="brand">PORTFOLIO</a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
-      <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-    </button>
-  </div>
-  <div class="scrim" id="scrim"></div>
+  <header class="nav" id="nav">
+    <div class="nav-bar">
+      <a href="#top" class="brand"><span class="brand-mark" aria-hidden="true">AJ</span><span class="brand-name">Ahron Sahagun</span></a>
 
-  <aside class="sidebar" id="sidebar" aria-label="Site navigation">
-    <div class="s-head">
-      <a href="#" class="s-name" id="s-name"></a>
-      <p class="s-tag" id="s-tag"></p>
-    </div>
+      <nav class="nav-links" id="nav-links" aria-label="Sections">
+        <i class="nav-ink" id="nav-ink" aria-hidden="true"></i>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#contact">Contact</a>
+      </nav>
 
-    <span class="status"><span class="dot" aria-hidden="true"></span><span id="s-status"></span></span>
-
-    <nav class="s-group s-nav" aria-label="Sections">
-      <span class="label">Navigate</span>
-      <a href="#about"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>About</a>
-      <a href="#skills"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Skills</a>
-      <a href="#projects"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Projects</a>
-      <a href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Contact</a>
-    </nav>
-
-    <div class="s-group s-links">
-      <span class="label">Links</span>
-      <a id="side-gh" href="#" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
-      <a id="side-resume" href="resume.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Resume</a>
-    </div>
-
-    <div class="s-group s-shortcuts">
-      <button class="shortcut" type="button" data-open="palette">Jump to section <span><kbd>Alt</kbd>+<kbd>K</kbd></span></button>
-      <button class="shortcut" type="button" data-open="typing">Typing test <span><kbd>Alt</kbd>+<kbd>J</kbd></span></button>
-    </div>
-
-    <div class="s-info">
-      <div><span class="label">Local time</span><b><span id="clock"></span> <small id="s-place"></small></b></div>
-      <div><span class="label">Currently</span><b id="s-learning"></b></div>
-    </div>
-
-    <div class="s-bottom">
-      <div class="theme-switch" id="theme-switch" role="group" aria-label="Theme">
-        <button type="button" data-theme-choice="system" aria-label="System theme" title="System"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
-        <button type="button" data-theme-choice="light" aria-label="Light theme" title="Light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
-        <button type="button" data-theme-choice="dark" aria-label="Dark theme" title="Dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <div class="nav-tools">
+        <button class="icon-btn" type="button" data-open="palette" aria-label="Search the page (Alt+K)" title="Search (Alt+K)">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system" aria-label="System theme" title="System"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+          <button type="button" data-theme-choice="light" aria-label="Light theme" title="Light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+          <button type="button" data-theme-choice="dark" aria-label="Dark theme" title="Dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div>
+        <a class="btn fill nav-resume" data-resume href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
       </div>
-      <p class="s-note">For internships, collabs &amp; ideas, reach me at</p>
-      <button class="copy-mail" id="copy-mail" type="button" title="Click to copy">
-        <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span id="copy-label"></span>
-      </button>
     </div>
-  </aside>
 
-  <div class="content">
-  <main class="wrap">
+    <div class="sheet" id="sheet">
+      <nav aria-label="Sections (mobile)">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="sheet-foot">
+        <a class="btn fill" data-resume href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
+        <a class="btn" data-github href="https://github.com/ahronjohnsahagun" target="_blank" rel="noopener">GitHub</a>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system" aria-label="System theme"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+          <button type="button" data-theme-choice="light" aria-label="Light theme"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+          <button type="button" data-theme-choice="dark" aria-label="Dark theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <header class="hero">
-      <div>
-        <p class="greeting hero-in" style="--d:150">Hi, I am</p>
-        <h1 id="headline" class="hero-in" style="--d:250" aria-label="Ahron John G. Sahagun"><span id="typed" aria-hidden="true"></span><span class="cursor" aria-hidden="true"></span></h1>
+  <main id="main">
 
-        <div class="intro">
-          <p class="hero-in" style="--d:650">
-            I'm a
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Computer Science</span>
-            student. I build
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>Java apps</span>
-            &amp;
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>database systems</span>,
-            and these days I'm focused on
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>data structures &amp; algorithms</span>.
-          </p>
-          <p class="hero-in" style="--d:800">
-            Right now I'm building
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>school projects</span>
-            every day. I love turning
-            <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>rough ideas</span>
-            into things people actually use.
-          </p>
-          <div class="social hero-in" style="--d:950">
-            <a id="link-gh" href="#" target="_blank" rel="noopener">github ↗</a>
-            <a id="link-mail" href="#" target="_blank" rel="noopener">email ↗</a>
+    <!-- Hero -->
+    <section class="hero wrap" id="top">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="status rise" style="--d:0"><span class="dot" aria-hidden="true"></span><span id="status-text">Open to OJT and internships</span></p>
+          <h1 aria-label="Ahron John G. Sahagun">
+            <span class="line" aria-hidden="true"><span style="--d:80">Ahron John G.</span></span>
+            <span class="line" aria-hidden="true"><span style="--d:170">Sahagun</span></span>
+          </h1>
+          <p class="lead rise" style="--d:300">Computer Science student building <span class="pill">Java</span> systems and <span class="pill">web apps</span>.</p>
+          <p class="sub rise" style="--d:380">I study at Saint Louis University in the Philippines. I'm looking for an OJT placement where I can learn on real software and contribute to a team.</p>
+          <div class="actions rise" style="--d:460">
+            <a href="#projects" class="btn fill">View my projects</a>
+            <a href="resume.pdf" class="btn" data-resume target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download résumé</a>
+            <a class="icon-btn lg" data-github href="https://github.com/ahronjohnsahagun" target="_blank" rel="noopener" aria-label="GitHub profile" title="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
+            <a class="icon-btn lg" data-mail href="#contact" target="_blank" rel="noopener" aria-label="Send an email" title="Email"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></a>
           </div>
         </div>
 
-        <div class="actions hero-in" style="--d:1100">
-          <a href="#projects" class="btn fill">View projects</a>
-          <a href="#contact" class="btn">Contact me</a>
-        </div>
+        <figure class="portrait" id="portrait-wrap">
+          <div class="portrait-shot"><div class="portrait-frame">
+            <img id="portrait" alt="Portrait of Ahron John Sahagun">
+            <div class="fallback" aria-hidden="true">AJ</div>
+          </div></div>
+          <figcaption><span id="handle">@ahronjohnsahagun</span><span><span id="clock"></span> in the Philippines</span></figcaption>
+        </figure>
       </div>
 
-      <div class="portrait-wrap" id="portrait-wrap">
-        <img id="portrait" alt="Portrait of Ahron John Sahagun">
-        <div class="fallback" id="fallback"></div>
-        <span class="tag" id="tag"></span>
-      </div>
-    </header>
-
-    <div class="strip reveal" id="strip"></div>
-
-    <section id="about" class="reveal">
-      <div class="sec-head"><span class="label">01 / About</span></div>
-      <h2>A bit about me</h2>
-
-      <div class="about-grid">
-        <p class="about-text" id="about-text"></p>
-        <div class="about-stats" id="about-stats"></div>
-      </div>
-
-      <div class="skills-head">
-        <h3>What I work with</h3>
-        <span class="label" id="skills-count"></span>
-      </div>
-      <div class="skills" id="skills"></div>
+      <ol class="journey rise" style="--d:560" aria-label="Where I am and where I'm headed">
+        <li class="stop done"><span class="pill solid">Now</span><b>Computer Science</b><span class="desc">Saint Louis University, where I am now</span></li>
+        <li class="stop next"><span class="pill">Next</span><b>OJT or internship</b><span class="desc">My next stop, and I'm open now</span></li>
+        <li class="stop"><span class="pill dashed">Goal</span><b>Software Engineer</b><span class="desc">Where I'm headed</span></li>
+      </ol>
     </section>
 
-    <section id="projects" class="reveal">
-      <div class="sec-head"><span class="label">02 / Projects</span></div>
-      <h2>Things I've built</h2>
+    <!-- About -->
+    <section class="block wrap" id="about" data-reveal>
+      <div class="split">
+        <h2>About me</h2>
+        <div>
+          <p class="about-text" id="about-text"></p>
+          <dl class="facts" id="facts"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="block wrap" id="skills" data-reveal>
+      <div class="block-head">
+        <h2>Skills</h2>
+        <p>Where a skill shows a project count, select it to see those projects.</p>
+      </div>
+      <div class="skill-cols" id="skill-cols"></div>
+      <div class="toolbox">
+        <h3>Tools and languages</h3>
+        <ul id="toolbox"></ul>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="block wrap" id="projects">
+      <div class="block-head" data-reveal>
+        <h2>Projects</h2>
+        <p>Every project has a demo you can try here, running on sample data.</p>
+      </div>
+
+      <div id="featured" data-reveal></div>
+
+      <div class="more-head" id="more-head">
+        <h3>Management systems</h3>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects by technology"></div>
+      </div>
+      <p class="sr-only" id="filter-status" aria-live="polite"></p>
       <div class="grid" id="project-grid"></div>
     </section>
 
-    <section id="contact" class="reveal">
-      <div class="contact">
-        <span class="label">03 / Contact</span>
-        <h2>Let's work together.</h2>
-        <p>Open to internships, collaborations, and new ideas.</p>
-        <div class="actions">
-          <a class="btn fill" id="email-btn" href="#" target="_blank" rel="noopener">Send an email</a>
-          <a class="btn" id="gh-btn" href="#" target="_blank" rel="noopener">GitHub</a>
+    <!-- Highlights -->
+    <section class="block wrap" id="highlights" data-reveal>
+      <div class="split">
+        <h2>Highlights</h2>
+        <div>
+          <ul class="ledger" id="ledger"></ul>
+          <div class="certs" id="certs" hidden>
+            <h3>Certificates and awards</h3>
+            <ul id="cert-list"></ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <footer>
-      <span>© <span id="year"></span> <span id="footer-name"></span></span>
-      <span>Built with HTML, CSS &amp; JavaScript</span>
-    </footer>
-
+    <!-- Contact -->
+    <section class="block wrap" id="contact" data-reveal>
+      <div class="contact">
+        <h2>Looking for an OJT trainee?</h2>
+        <p>I'm open to OJT placements, internships and collaborations. Send me an email, or look through my code on GitHub.</p>
+        <p class="contact-mail" id="contact-mail"></p>
+        <div class="actions">
+          <a class="btn gold" data-mail href="#" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email me</a>
+          <button class="btn ghost" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy email address</button>
+          <a class="btn ghost" data-resume href="resume.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download résumé</a>
+          <a class="btn ghost" data-github href="https://github.com/ahronjohnsahagun" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+        </div>
+      </div>
+    </section>
   </main>
-  </div>
+
+  <footer class="wrap">
+    <p>© <span id="year"></span> <span id="footer-name">Ahron John Sahagun</span>. Built with HTML, CSS and JavaScript.</p>
+    <div>
+      <button type="button" data-open="palette">Search <kbd>Alt</kbd> <kbd>K</kbd></button>
+      <button type="button" data-open="typing">Typing test <kbd>Alt</kbd> <kbd>J</kbd></button>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
   <!-- Command palette (Alt+K) -->
   <dialog id="palette" aria-label="Command palette">
@@ -275,1643 +328,5 @@
       <a class="btn" data-f="link" href="#" target="_blank" rel="noopener" hidden>View code ↗</a>
     </div>
   </dialog>
-
-  <script>
-    /* Configuration: edit details here */
-    const CONFIG = {
-      githubUser: "ahronjohnsahagun",
-      name: "Ahron John Sahagun",
-      handle: "ahronjohnsahagun",
-      initials: "AJ",
-      photo: "photo.png",
-      resume: "resume.pdf",
-      location: "Philippines",
-      timezone: "Asia/Manila",
-
-      tagline: "Computer Science student · Philippines",
-      status: "Open to internships",
-      learning: "Data structures & algorithms in Java",
-
-      headline: "Ahron John G.\nSahagun",
-      about: "A Computer Science student at Saint Louis University in the Philippines. I enjoy working with Java, solving problems, and building applications that turn ideas into reality. I'm always looking to learn new things, improve my skills, and gain experience as I work toward becoming a Software Engineer.",
-
-      /* Phrases in the about text that get highlighted (must match the text exactly) */
-      aboutHighlights: ["Saint Louis University", "Java", "Software Engineer"],
-
-      /* [label, value, icon id] */
-      info: [
-        ["Based in", "Philippines", "i-pin"],
-        ["University", "Saint Louis University", "i-cap"],
-        ["Studying", "Computer Science", "i-code"]
-      ],
-
-      skills: [
-        { group: "Java core", items: [
-          "Java Programming Fundamentals",
-          "Object-Oriented Programming (OOP)",
-          "Java Collections Framework",
-          "Exception Handling" ] },
-        { group: "Data & storage", items: [
-          "File Handling and I/O",
-          "Database Connectivity (JDBC & MySQL)",
-          "CRUD Operations" ] },
-        { group: "Problem solving & tools", items: [
-          "Data Structures and Algorithms",
-          "Debugging and Troubleshooting",
-          "Git and GitHub Version Control" ] }
-      ],
-
-      email: "ahron.sahagun2008@gmail.com",
-
-      /* A "link" value adds a "View code" button in the project preview */
-      projects: [
-        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines and aircraft, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
-        { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
-        { name: "Library Management System", desc: "Manages book records, search, borrowing, returns, and library inventory.", tags: ["Java", "Swing", "Collections"], link: "" },
-        { name: "Banking Management System", desc: "Simulates bank account management, deposits, withdrawals, and transaction records.", tags: ["Java", "Exceptions", "File I/O"], link: "" },
-        { name: "Inventory Management System", desc: "Tracks products, stock levels, inventory updates, and basic reports.", tags: ["Java", "JDBC", "Collections"], link: "" },
-        { name: "Employee Payroll Management System", desc: "Maintains employee records and calculates salaries, allowances, and deductions.", tags: ["Java", "Swing", "JDBC"], link: "" },
-        { name: "Hotel Reservation System", desc: "Manages room availability, guest details, reservations, check-in, and check-out records.", tags: ["Java", "JavaFX", "JDBC"], link: "" },
-        { name: "Student Enrollment System", desc: "Handles student registration, subject selection, and enrollment records.", tags: ["Java", "JDBC", "MVC"], link: "" },
-        { name: "Point of Sale (POS) System", desc: "Provides a product catalog, shopping cart, checkout, receipt generation, and sales tracking.", tags: ["Java", "Swing", "JDBC"], link: "" },
-        { name: "Task Management System", desc: "Organizes tasks with priorities, deadlines, and completion statuses.", tags: ["Java", "Swing", "Collections"], link: "" }
-      ]
-    };
-
-    /* Sentences for the typing test */
-    const TT_TEXTS = [
-      "A stack follows last in first out while a queue follows first in first out.",
-      "Binary search halves the search space at every step, so it runs in logarithmic time.",
-      "A linked list stores each element in a node that points to the next one.",
-      "Good code is easy to read, easy to test, and easy to change when requirements move.",
-      "A hash map trades a little extra memory for lookups that are fast on average."
-    ];
-
-    /* Helpers */
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const pad = (n) => String(n + 1).padStart(2, "0");
-    const mailHref = () => "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CONFIG.email);
-
-    /* Set by initPalette / initTypingTest, used by shortcuts and the sidebar buttons */
-    let openPalette = () => {};
-    let openTypingTest = () => {};
-
-    /* Theme system: colors live in style.css; this only sets data-theme.
-       The saved choice is "system", "light" or "dark". */
-    const root = document.documentElement;
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const systemDark = matchMedia("(prefers-color-scheme: dark)");
-    let switching = false;
-    let fadeTimer;
-    let themePref = "system";
-    try {
-      const saved = localStorage.getItem("theme");
-      if (saved === "light" || saved === "dark") themePref = saved;
-    } catch (e) {}
-
-    const currentTheme = () => root.dataset.theme === "light" ? "light" : "dark";
-    const resolveTheme = (pref) => pref === "system" ? (systemDark.matches ? "dark" : "light") : pref;
-
-    function applyTheme(theme) {
-      root.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]')
-        .setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
-      document.querySelectorAll("iframe[src^='airline/']").forEach((f) => { try { f.contentWindow.postMessage({ type: "lakbay-theme", theme }, "*"); } catch (e) {} });
-    }
-
-    function syncThemeButtons() {
-      document.querySelectorAll("[data-theme-choice]").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.themeChoice === themePref)));
-    }
-
-    /* Plain cross-fade of all colors */
-    function fadeTheme(theme) {
-      clearTimeout(fadeTimer);
-      if (!reducedMotion.matches) {
-        root.classList.add("theme-fade");
-        void root.offsetWidth; // register the transition before colors change
-      }
-      applyTheme(theme);
-      fadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 500);
-    }
-
-    /* Formal theme change: a calm cross-fade of the whole page (timing lives in style.css).
-       Browsers without View Transitions fall back to the plain color fade above. */
-    function changeTheme(theme) {
-      if (switching || theme === currentTheme()) return;
-      if (!document.startViewTransition || reducedMotion.matches) return fadeTheme(theme);
-
-      switching = true;
-      root.classList.add("theme-reveal");
-      const transition = document.startViewTransition(() => applyTheme(theme));
-      transition.finished.finally(() => {
-        root.classList.remove("theme-reveal");
-        switching = false;
-      });
-    }
-
-    function setThemePref(pref) {
-      themePref = pref;
-      try { localStorage.setItem("theme", pref); } catch (e) {}
-      syncThemeButtons();
-      changeTheme(resolveTheme(pref));
-    }
-
-    function initTheme() {
-      applyTheme(currentTheme());
-      syncThemeButtons();
-
-      document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-        btn.addEventListener("click", () => setThemePref(btn.dataset.themeChoice));
-      });
-
-      // While "system" is selected, follow the OS setting
-      systemDark.addEventListener("change", (e) => {
-        if (themePref === "system") fadeTheme(e.matches ? "dark" : "light");
-      });
-    }
-
-    /* Highlights the sidebar link of the section being read */
-    function initActiveLink() {
-      const links = [...document.querySelectorAll(".s-nav a")];
-      const update = () => {
-        const atEnd = innerHeight + scrollY >= root.scrollHeight - 2;
-        let active = null;
-        links.forEach((a) => {
-          if (document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * 0.35) active = a;
-        });
-        if (atEnd) active = links[links.length - 1];
-        links.forEach((a) => a === active
-          ? a.setAttribute("aria-current", "true")
-          : a.removeAttribute("aria-current"));
-      };
-      addEventListener("scroll", update, { passive: true });
-      update();
-    }
-
-    /* Static content */
-    function renderContent() {
-      document.title = `${CONFIG.name} | Portfolio`;
-
-      // About text with highlighted phrases
-      let about = esc(CONFIG.about);
-      CONFIG.aboutHighlights.forEach((h) => { about = about.split(esc(h)).join(`<b>${esc(h)}</b>`); });
-      $("about-text").innerHTML = about;
-
-      $("fallback").textContent = CONFIG.initials;
-      $("tag").textContent = `@${CONFIG.handle} · ${CONFIG.location}`;
-      $("footer-name").textContent = CONFIG.name;
-      $("year").textContent = new Date().getFullYear();
-
-      // Sidebar
-      $("s-name").textContent = CONFIG.name;
-      $("s-tag").textContent = CONFIG.tagline;
-      $("s-status").textContent = CONFIG.status;
-      $("s-place").textContent = CONFIG.location;
-      $("s-learning").textContent = CONFIG.learning;
-      $("copy-label").textContent = CONFIG.email;
-      $("side-resume").href = CONFIG.resume;
-
-      const mail = mailHref();
-      const gh = "https://github.com/" + CONFIG.githubUser;
-      $("email-btn").href = mail;
-      $("gh-btn").href = gh;
-      $("link-mail").href = mail;
-      $("link-gh").href = gh;
-      $("side-gh").href = gh;
-
-      // Stats (numbers count up when scrolled into view)
-      const totalSkills = CONFIG.skills.reduce((n, g) => n + g.items.length, 0);
-      $("about-stats").innerHTML = [
-        [CONFIG.projects.length, "Projects built"],
-        [totalSkills, "Skills"],
-        ["Java", "Main language"]
-      ].map(([v, l]) => `<div><b${typeof v === "number" ? ` data-to="${v}"` : ""}>${esc(v)}</b><span class="label">${l}</span></div>`).join("");
-
-      // Grouped skills
-      $("skills-count").textContent = `${totalSkills} skills · ${CONFIG.skills.length} areas`;
-      $("skills").innerHTML = CONFIG.skills.map((g, i) => `
-        <article class="sk-card">
-          <div class="sk-top"><span class="sk-idx">${pad(i)}</span><span class="label">${g.items.length} skills</span></div>
-          <h4>${esc(g.group)}</h4>
-          <ul>${g.items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        </article>`).join("");
-
-      // Info strip with icons
-      $("strip").innerHTML = CONFIG.info.map(([k, v, ic]) =>
-        `<div><svg class="icon" aria-hidden="true"><use href="#${ic}"/></svg><span class="label">${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
-
-      renderProjects();
-    }
-
-    /* Typing effect for the hero name (starts just after the page fades in) */
-    function initTyping() {
-      const el = $("typed");
-      const text = CONFIG.headline;
-      let timer;
-      let started = false;
-      let i = 0;
-      const tick = () => {
-        el.textContent = text.slice(0, ++i);
-        if (i < text.length) timer = setTimeout(tick, 80 + Math.random() * 70);
-      };
-      return {
-        start(delay) {
-          if (started) return;
-          started = true;
-          if (reducedMotion.matches) { el.textContent = text; return; }
-          timer = setTimeout(tick, delay);
-        },
-        finishNow() {
-          started = true;
-          clearTimeout(timer);
-          i = text.length;
-          el.textContent = text;
-        }
-      };
-    }
-
-    /* Portrait: falls back to initials if the image fails to load */
-    function initPortrait() {
-      const img = $("portrait");
-      const wrap = $("portrait-wrap");
-      img.onerror = () => wrap.classList.add("no-photo");
-      img.src = CONFIG.photo;
-    }
-
-    /* Scroll reveal */
-    function initReveal() {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
-        });
-      }, { threshold: 0.08 });
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-    }
-
-    /* Scroll progress bar */
-    function initProgress() {
-      const bar = $("progress");
-      const update = () => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-      };
-      addEventListener("scroll", update, { passive: true });
-      update();
-    }
-
-    /* Stat numbers count up once when they scroll into view */
-    function initStats() {
-      const nums = [...document.querySelectorAll("#about-stats [data-to]")];
-      if (reducedMotion.matches) return;
-      nums.forEach((n) => { n.textContent = "0"; });
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          io.unobserve(e.target);
-          const to = Number(e.target.dataset.to), t0 = performance.now();
-          (function step(now) {
-            const p = Math.min((now - t0) / 900, 1);
-            e.target.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
-            if (p < 1) requestAnimationFrame(step);
-          })(t0);
-        });
-      }, { threshold: 0.8 });
-      nums.forEach((n) => io.observe(n));
-    }
-
-    /* Stagger index for cards, skills, info strip, hero pills and sidebar items */
-    function initStagger() {
-      document.querySelectorAll(".sk-card, .card").forEach((el, i) => {
-        el.style.setProperty("--i", i % 10);
-      });
-      document.querySelectorAll(".strip > div").forEach((el, i) => el.style.setProperty("--i", i));
-      document.querySelectorAll(".pill").forEach((el, i) => el.style.setProperty("--p", i));
-      document.querySelectorAll(".sidebar > *").forEach((el, i) => el.style.setProperty("--s", i));
-    }
-
-    /* Pointer spotlight on cards and the contact box, plus a light 3D tilt on cards */
-    function initCardEffects() {
-      const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-      document.querySelectorAll(".card, .contact").forEach((el) => {
-        const isCard = el.classList.contains("card");
-
-        el.addEventListener("pointermove", (e) => {
-          const r = el.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          el.style.setProperty("--mx", x + "px");
-          el.style.setProperty("--my", y + "px");
-
-          if (isCard && finePointer && !reducedMotion.matches) {
-            el.style.setProperty("--ry", ((x / r.width - 0.5) * 8).toFixed(2) + "deg");
-            el.style.setProperty("--rx", ((0.5 - y / r.height) * 8).toFixed(2) + "deg");
-          }
-        });
-
-        el.addEventListener("pointerleave", () => {
-          el.style.setProperty("--rx", "0deg");
-          el.style.setProperty("--ry", "0deg");
-        });
-      });
-    }
-
-    /* Mobile drawer: menu button, scrim, Escape, and closing after a link is used */
-    function initMenu() {
-      const sidebar = $("sidebar");
-      const scrim = $("scrim");
-      const btn = $("menu-btn");
-      const set = (open) => {
-        sidebar.classList.toggle("open", open);
-        scrim.classList.toggle("show", open);
-        btn.setAttribute("aria-expanded", String(open));
-      };
-      btn.addEventListener("click", () => set(!sidebar.classList.contains("open")));
-      scrim.addEventListener("click", () => set(false));
-      sidebar.addEventListener("click", (e) => {
-        if (e.target.closest("a[href^='#'], .shortcut")) set(false);
-      });
-      addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
-    }
-
-    /* Live local time */
-    function initClock() {
-      const el = $("clock");
-      const fmt = new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timezone, hour: "numeric", minute: "2-digit" });
-      const tick = () => { el.textContent = fmt.format(new Date()); };
-      tick();
-      setInterval(tick, 15000);
-    }
-
-    /* Click the email in the sidebar to copy it */
-    async function copyEmail() {
-      const label = $("copy-label");
-      try {
-        await navigator.clipboard.writeText(CONFIG.email);
-        label.textContent = "Copied to clipboard ✓";
-      } catch (e) {
-        window.open(mailHref(), "_blank", "noopener");
-        return;
-      }
-      setTimeout(() => { label.textContent = CONFIG.email; }, 1800);
-    }
-
-    function initCopyEmail() {
-      $("copy-mail").addEventListener("click", copyEmail);
-    }
-
-    /* Command palette (Alt+K): sections, projects and quick actions */
-    function initPalette() {
-      const dlg = $("palette");
-      const input = $("palette-input");
-      const list = $("palette-list");
-      const jump = (sel) => () => document.querySelector(sel)
-        .scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
-
-      const commands = () => [
-        { group: "Go to", label: "About", run: jump("#about") },
-        { group: "Go to", label: "Skills", run: jump("#skills") },
-        { group: "Go to", label: "Projects", run: jump("#projects") },
-        { group: "Go to", label: "Contact", run: jump("#contact") },
-        ...CONFIG.projects.map((p, i) => ({ group: "Project", label: p.name, run: jump("#project-" + i) })),
-        { group: "Action", label: currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme",
-          run: () => setThemePref(currentTheme() === "dark" ? "light" : "dark") },
-        { group: "Action", label: "Copy email address", run: () => copyEmail() },
-        { group: "Action", label: "Open GitHub", run: () => window.open("https://github.com/" + CONFIG.githubUser, "_blank", "noopener") },
-        { group: "Action", label: "Start typing test", run: () => openTypingTest() }
-      ];
-
-      let items = [];
-      let active = 0;
-
-      function render() {
-        const q = input.value.trim().toLowerCase();
-        items = commands().filter((c) => c.label.toLowerCase().includes(q));
-        active = Math.min(active, Math.max(items.length - 1, 0));
-        list.innerHTML = items.length
-          ? items.map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === active}"><span>${esc(c.label)}</span><small>${esc(c.group)}</small></li>`).join("")
-          : `<li class="empty">No results</li>`;
-        const sel = list.querySelector('[aria-selected="true"]');
-        if (sel) sel.scrollIntoView({ block: "nearest" });
-      }
-
-      function run(i) {
-        const c = items[i];
-        if (!c) return;
-        dlg.close();
-        c.run();
-      }
-
-      input.addEventListener("input", () => { active = 0; render(); });
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, items.length - 1); render(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
-        else if (e.key === "Enter") { e.preventDefault(); run(active); }
-      });
-      list.addEventListener("click", (e) => {
-        const li = e.target.closest("li[data-i]");
-        if (li) run(Number(li.dataset.i));
-      });
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-
-      openPalette = () => {
-        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-        input.value = "";
-        active = 0;
-        render();
-        dlg.showModal();
-        input.focus();
-      };
-    }
-
-    /* Typing test (Alt+J): type the sentence, get WPM and accuracy */
-    function initTypingTest() {
-      const dlg = $("typing");
-      const text = $("tt-text");
-      const input = $("tt-input");
-      const result = $("tt-result");
-      let target = "";
-      let start = 0;
-      let done = false;
-
-      function paint() {
-        const typed = input.value;
-        const spans = text.children;
-        for (let i = 0; i < spans.length; i++) {
-          spans[i].className = i < typed.length
-            ? (typed[i] === target[i] ? "ok" : "bad")
-            : (i === typed.length ? "cur" : "");
-        }
-      }
-
-      function reset() {
-        target = TT_TEXTS[Math.floor(Math.random() * TT_TEXTS.length)];
-        text.innerHTML = [...target].map((c) => `<span>${esc(c)}</span>`).join("");
-        input.value = "";
-        input.disabled = false;
-        start = 0;
-        done = false;
-        result.textContent = "Type the sentence above. The timer starts on your first key.";
-        paint();
-      }
-
-      input.addEventListener("paste", (e) => e.preventDefault());
-      input.addEventListener("input", () => {
-        if (done) return;
-        if (!start && input.value) start = performance.now();
-        if (input.value.length > target.length) input.value = input.value.slice(0, target.length);
-        paint();
-
-        if (input.value.length === target.length) {
-          done = true;
-          input.disabled = true;
-          const minutes = Math.max((performance.now() - start) / 60000, 1 / 600);
-          let correct = 0;
-          for (let i = 0; i < target.length; i++) if (input.value[i] === target[i]) correct++;
-          const wpm = Math.round((target.length / 5) / minutes);
-          const accuracy = Math.round((correct / target.length) * 100);
-          result.textContent = `${wpm} WPM · ${accuracy}% accuracy`;
-        }
-      });
-
-      $("tt-restart").addEventListener("click", () => { reset(); input.focus(); });
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-
-      openTypingTest = () => {
-        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-        reset();
-        dlg.showModal();
-        input.focus();
-      };
-    }
-
-    /* Keyboard shortcuts and the sidebar shortcut buttons */
-    function initShortcuts() {
-      addEventListener("keydown", (e) => {
-        if (!e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.code === "KeyK") { e.preventDefault(); openPalette(); }
-        else if (e.code === "KeyJ") { e.preventDefault(); openTypingTest(); }
-      });
-
-      document.querySelectorAll("[data-open]").forEach((b) => {
-        b.addEventListener("click", () => {
-          if (b.dataset.open === "palette") openPalette();
-          else openTypingTest();
-        });
-      });
-    }
-
-    /* Project showcase: every project gets a device and an interface designed for its own industry.
-       The screens are built from HTML and CSS (no images) with sample data, and are labelled as
-       interface previews: they illustrate each project's purpose and are not screenshots.
-       LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
-    const LOOK = [
-      ["live", "airline", "#2f7de1"], ["window", "ranking", "#7c5cf0"], ["monitor", "library", "#b7773a"],
-      ["phone", "bank", "#0f9d7a"], ["laptop", "inventory", "#e0832a"], ["monitor", "payroll", "#c2457e"],
-      ["laptop", "hotel", "#b08d3c"], ["window", "enroll", "#2a9d5c"], ["monitor", "pos", "#e5484d"],
-      ["phone", "tasks", "#0ea5c6"]
-    ];
-    const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
-
-    const sk = (w, c = "") => `<i class="u-b ${c}" style="width:${w}%"></i>`;
-    const ch = (t, c = "") => `<span class="u-chip ${c}">${t}</span>`;
-    const ico = (d) => `<svg class="u-svg" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-    const PLANE = ico("M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z");
-    const side = (items, on) => `<div class="u-side">${items.map((t, i) => `<div class="u-nav${i === on ? " on" : ""}"><i></i><span>${t}</span></div>`).join("")}</div>`;
-    const kpi = (l, v, s, c = "") => `<div class="u-pn u-kpi u-f1"><span class="u-m u-xs">${l}</span><b class="u-big">${v}</b><span class="u-xs ${c}">${s}</span></div>`;
-    const stat = '<div class="u-stat"><span>9:41</span><span class="u-m">●●●</span></div>';
-    const topbar = (title, right = "", icon = "") => `<div class="u-top"><i class="u-lg">${icon}</i><b>${title}</b><span class="u-sp"></span>${right}</div>`;
-
-    const SCENES = {
-      /* Airline: aviation blue, search hero, results, seat map, booking summary */
-      airline() {
-        let seats = "";
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
-          if (c === 3) { seats += `<u>${r + 1}</u>`; continue; }
-          seats += `<i class="${r === 2 && c === 2 ? "on" : (r * 5 + c * 3) % 7 === 0 || (r + c) % 9 === 4 ? "x" : ""}"></i>`;
-        }
-        const fl = (a, b, d, p, t, sel) => `<div class="u-pn u-row u-fl${sel ? " sel" : ""}"><div class="u-tm"><b>${a}</b><span class="u-xs u-m">MNL</span></div>
-          <div class="u-route"><i></i><span class="u-xs u-m">${d}</span></div><div class="u-tm"><b>${b}</b><span class="u-xs u-m">CEB</span></div>
-          <span class="u-f1"></span>${ch(t)}<b>₱${p}</b></div>`;
-        return `${topbar("Airline Reservation", `${ch("Flights", "ac")}${ch("Manage booking")}${ch("Check-in")}`, PLANE)}
-          <div class="u-banner"><b class="u-big">Where to next?</b>
-            <div class="u-row u-search"><div class="u-inp u-f1"><span class="u-xs u-m">From</span><b>Manila (MNL)</b></div><div class="u-inp u-f1"><span class="u-xs u-m">To</span><b>Cebu (CEB)</b></div>
-              <div class="u-inp"><span class="u-xs u-m">Depart</span><b>12 Jan</b></div><div class="u-inp"><span class="u-xs u-m">Passengers</span><b>1 Adult</b></div><span class="u-btn">Search</span></div></div>
-          <div class="u-body u-row u-top0"><div class="u-col u-f1"><div class="u-row u-sp"><b>Select flight</b><span class="u-m u-xs">3 results · Economy</span></div>
-              ${fl("06:10", "07:35", "1h 25m", "2,450", "Direct")}${fl("09:40", "11:05", "1h 25m", "2,980", "Direct", 1)}${fl("13:20", "14:45", "1h 25m", "3,320", "Direct")}</div>
-            <div class="u-col u-w36"><div class="u-pn u-col"><div class="u-row u-sp"><b>Seat</b>${ch("3C", "ac")}</div><div class="u-seats">${seats}</div></div>
-              <div class="u-pn u-col"><span class="u-m u-xs">Booking total · fare &amp; taxes</span><div class="u-row u-sp"><b class="u-big">₱3,400</b>${ch("Reserved", "ok")}</div></div></div></div>`;
-      },
-      boarding() {
-        return `${stat}<div class="u-body u-col"><div class="u-row u-sp"><b>My booking</b>${ch("Confirmed", "ok")}</div>
-          <div class="u-pn u-col u-pass"><span class="u-m u-xs">Manila → Cebu · 12 Jan</span>
-            <div class="u-row u-sp"><b class="u-big">MNL</b><span class="u-pl">${PLANE}</span><b class="u-big">CEB</b></div>
-            <div class="u-row u-sp"><div class="u-col"><span class="u-m u-xs">Depart</span><b>09:40</b></div><div class="u-col"><span class="u-m u-xs">Arrive</span><b>11:05</b></div><div class="u-col"><span class="u-m u-xs">Seat</span><b>3C</b></div></div>
-            <div class="u-rule"></div><div class="u-row u-sp"><span class="u-m u-xs">Passenger 1</span><span class="u-m u-xs">Economy</span></div><div class="u-barcode"></div></div>
-          <span class="u-btn u-full">View reservation</span></div>`;
-      },
-      /* Student ranking: academic violet, KPIs, ranked table */
-      ranking() {
-        const st = [["Santos, Maria", "A", 98.2, "▲"], ["Reyes, Juan", "A", 96.7, "▲"], ["Cruz, Ana", "B", 95.1, "–"], ["Garcia, Luis", "A", 93.8, "▼"], ["Dela Cruz, Paolo", "B", 92.4, "▲"]]
-          .map((s, i) => `<div class="u-tr" style="--cols:1.8em 1fr 2.2em 3em 26% 1.2em"><b class="${i < 3 ? "u-medal" : "u-m"}">${i + 1}</b><b>${s[0]}</b><span class="u-m">${s[1]}</span><b>${s[2]}</b><div class="u-track"><i style="width:${s[2]}%"></i></div><span class="u-m u-xs">${s[3]}</span></div>`).join("");
-        return `${topbar("Academic Records", `<span class="u-sel">Grade 10 · Section A ▾</span><span class="u-btn o">Import CSV</span>`)}
-          <div class="u-body u-col"><div class="u-row">${kpi("Students", "42", "Class roster")}${kpi("Class average", "91.3", "General average")}${kpi("Highest grade", "98.2", "Rank 1", "u-up")}</div>
-            <div class="u-row u-sp"><b>Class ranking</b><span class="u-m u-xs">Sorted by general average</span></div>
-            <div class="u-tr u-m u-xs" style="--cols:1.8em 1fr 2.2em 3em 26% 1.2em"><span>#</span><span>Student</span><span>Sec</span><span>Avg</span><span></span><span></span></div>${st}</div>`;
-      },
-      /* Library: warm catalog with book covers and transaction history */
-      library() {
-        const cov = ["#b7773a", "#5a7a9a", "#8a5a7a", "#4f8a6a", "#c0583a", "#6a6aa8"];
-        const books = cov.map((c, i) => `<div class="u-book"><i style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 55%,#000))"></i>${sk(80)}${sk(50)}<span class="u-xs ${i === 1 || i === 4 ? "u-wn" : "u-ok"}">● ${i === 1 || i === 4 ? "Borrowed" : "Available"}</span></div>`).join("");
-        const tx = [["Borrowed", "wn", "Nov 28"], ["Returned", "ok", "Nov 27"], ["Borrowed", "wn", "Nov 26"], ["Returned", "ok", "Nov 24"]]
-          .map((t) => `<div class="u-row"><i class="u-av"></i><div class="u-f1 u-col">${sk(70)}${sk(45)}</div><div class="u-col u-end">${ch(t[0], t[1])}<span class="u-xs u-m">${t[2]}</span></div></div>`).join("");
-        return `${topbar("Library Administration", `<div class="u-inp u-w30"><span class="u-m u-xs">Search title, author or ISBN</span></div><span class="u-btn">Add book</span>`)}
-          <div class="u-body u-row u-top0">${side(["Catalog", "Members", "Borrowing", "Returns", "Inventory"], 0)}
-            <div class="u-col u-f1"><div class="u-row">${ch("All", "ac")}${ch("Available")}${ch("Borrowed")}<span class="u-sp u-m u-xs">248 books</span></div><div class="u-books">${books}</div></div>
-            <div class="u-pn u-col u-w36"><b>Recent transactions</b>${tx}</div></div>`;
-      },
-      /* Banking: mobile, emerald card, quick actions, transactions */
-      bank() {
-        const act = ["Deposit", "Withdraw", "Accounts", "History"].map((a, i) => `<div class="u-col u-act"><i>${["+", "−", "▤", "↺"][i]}</i><span class="u-xs">${a}</span></div>`).join("");
-        const tx = [["Deposit", "+₱5,000.00", "ok", "Today"], ["Withdrawal", "−₱1,200.00", "", "Yesterday"], ["Deposit", "+₱10,000.00", "ok", "Nov 28"], ["Withdrawal", "−₱350.00", "", "Nov 27"]]
-          .map((t) => `<div class="u-row"><i class="u-ic ${t[2] ? "ok" : "wn"}">${t[2] ? "+" : "−"}</i><div class="u-f1"><b>${t[0]}</b><div class="u-m u-xs">${t[3]}</div></div><b class="${t[2] ? "u-ok" : ""}">${t[1]}</b></div>`).join("");
-        return `${stat}<div class="u-body u-col"><div class="u-row u-sp"><div class="u-col"><span class="u-m u-xs">Welcome back</span><b>My accounts</b></div><i class="u-av"></i></div>
-          <div class="u-acct u-col"><span class="u-xs">Savings account</span><b class="u-big u-bal">₱48,250.00</b><div class="u-row u-sp"><span class="u-xs">•••• 4821</span><span class="u-xs">Available balance</span></div></div>
-          <div class="u-row u-sp">${act}</div><div class="u-row u-sp"><b>Recent transactions</b><span class="u-m u-xs">See all</span></div>${tx}</div>`;
-      },
-      /* Inventory: orange business dashboard with stock levels */
-      inventory() {
-        const rows = [["Product A", "SKU-1042", "Beverages", 82, "ok", "In stock"], ["Product B", "SKU-1043", "Snacks", 14, "wn", "Low stock"], ["Product C", "SKU-1044", "Household", 56, "ok", "In stock"], ["Product D", "SKU-1045", "Beverages", 0, "bad", "Out of stock"], ["Product E", "SKU-1046", "Snacks", 38, "ok", "In stock"]]
-          .map((r) => `<div class="u-tr" style="--cols:1fr 4.6em 4.8em 22% 5.6em"><b>${r[0]}</b><span class="u-m u-xs">${r[1]}</span><span class="u-m">${r[2]}</span><div class="u-track ${r[4]}"><i style="width:${Math.max(r[3], 3)}%"></i></div>${ch(r[5], r[4])}</div>`).join("");
-        return `${topbar("Inventory", `<div class="u-inp u-w30"><span class="u-m u-xs">Search products</span></div><span class="u-btn">Add product</span>`)}
-          <div class="u-body u-row u-top0">${side(["Overview", "Products", "Stock levels", "Reports"], 1)}
-            <div class="u-col u-f1"><div class="u-row">${kpi("Products", "248", "8 categories")}${kpi("Low stock", "12", "Needs restock", "u-wn")}${kpi("Out of stock", "3", "Unavailable", "u-bd")}</div>
-              <div class="u-tr u-m u-xs" style="--cols:1fr 4.6em 4.8em 22% 5.6em"><span>Product</span><span>SKU</span><span>Category</span><span>Quantity</span><span>Status</span></div>${rows}</div></div>`;
-      },
-      /* Payroll: rose HR workspace with profile, hours and payslip */
-      payroll() {
-        const emp = [["Employee 001", "Operations"], ["Employee 002", "Finance"], ["Employee 003", "Sales"], ["Employee 004", "Support"]]
-          .map((e, i) => `<div class="u-row u-emp${i === 1 ? " sel" : ""}"><i class="u-av"></i><div class="u-f1 u-col"><b>${e[0]}</b><span class="u-xs u-m">${e[1]}</span></div></div>`).join("");
-        const days = [8, 8, 7.5, 8, 8].map((h, i) => `<div class="u-col u-day"><i style="--h:${h * 11}%"></i><span class="u-xs u-m">${"MTWTF"[i]}</span></div>`).join("");
-        const ln = (l, v, c = "") => `<div class="u-row u-sp"><span class="u-m">${l}</span><b class="${c}">${v}</b></div>`;
-        const hist = [["Nov 2026", "Paid"], ["Oct 2026", "Paid"]].map((h) => `<div class="u-row u-sp"><span>${h[0]}</span>${ch(h[1], "ok")}</div>`).join("");
-        return `${topbar("Payroll", `<div class="u-inp u-w30"><span class="u-m u-xs">Search employee</span></div><span class="u-btn">Add employee</span>`)}
-          <div class="u-body u-row u-top0"><div class="u-col u-w30">${emp}</div>
-            <div class="u-col u-f1"><div class="u-pn u-row"><i class="u-av big"></i><div class="u-f1 u-col"><b>Employee 002</b><span class="u-xs u-m">Finance · ID 0002</span></div>${ch("Active", "ok")}</div>
-              <div class="u-row u-top0"><div class="u-pn u-col u-f1"><span class="u-m u-xs">Hours this week · 39.5</span><div class="u-days">${days}</div></div>
-                <div class="u-pn u-col u-f1"><b>Payslip · Nov 2026</b>${ln("Basic salary", "₱28,000")}${ln("Allowances", "+₱3,500", "u-ok")}${ln("Deductions", "−₱2,870", "u-bd")}<div class="u-rule"></div>${ln("Net pay", "₱28,630")}</div></div>
-              <div class="u-pn u-col"><span class="u-m u-xs">Payroll history</span>${hist}</div></div></div>`;
-      },
-      /* Hotel: warm gold hospitality, room categories, reservation summary */
-      hotel() {
-        const room = (n, p, c, g) => `<div class="u-pn u-col u-rm"><i style="background:${g}"></i><b>${n}</b><span class="u-xs u-m">${c}</span><div class="u-row u-sp"><b>₱${p}<span class="u-m u-xs"> / night</span></b>${ch("Available", "ok")}</div></div>`;
-        const cal = ["12", "13", "14", "15", "16", "17", "18"].map((d, i) => `<div class="u-cd${i < 3 ? " on" : i === 3 ? " end" : ""}"><span class="u-xs u-m">${"MTWTFSS"[i]}</span><b>${d}</b></div>`).join("");
-        return `${topbar("Hotel Reservations", `${ch("Rooms", "ac")}${ch("Guests")}${ch("Reservations")}`, "H")}
-          <div class="u-banner hot"><b class="u-big">Find a room</b><div class="u-row u-search"><div class="u-inp u-f1"><span class="u-xs u-m">Check-in</span><b>12 Jan</b></div><div class="u-inp u-f1"><span class="u-xs u-m">Check-out</span><b>15 Jan</b></div><div class="u-inp u-f1"><span class="u-xs u-m">Guests</span><b>2 Adults</b></div><span class="u-btn">Check availability</span></div></div>
-          <div class="u-body u-row u-top0"><div class="u-col u-f1"><div class="u-cals">${cal}</div><div class="u-row">${room("Standard", "2,800", "1 queen bed", "linear-gradient(135deg,#d9c9a8,#a8916a)")}${room("Deluxe", "4,200", "1 king bed", "linear-gradient(135deg,#c9b27a,#8c7236)")}</div></div>
-            <div class="u-pn u-col u-w36"><div class="u-row u-sp"><b>Reservation</b>${ch("Pending", "wn")}</div><div class="u-row u-sp"><span class="u-m">Guest</span>${sk(40)}</div><div class="u-row u-sp"><span class="u-m">Room</span><b>Deluxe</b></div><div class="u-row u-sp"><span class="u-m">Nights</span><b>3</b></div><div class="u-rule"></div>
-              <div class="u-row u-sp"><b>Total</b><b class="u-big">₱12,600</b></div><span class="u-btn u-full">Confirm booking</span></div></div>`;
-      },
-      /* Enrollment: school green, stepper, subject schedule */
-      enroll() {
-        const sub = [["CS 201", "Data Structures", "3", "MWF 9:00", 1], ["CS 202", "Database Systems", "3", "TTh 10:30", 1], ["MATH 201", "Discrete Mathematics", "3", "MWF 1:00", 1], ["ENG 102", "Technical Writing", "3", "TTh 2:00", 0]]
-          .map((s) => `<div class="u-tr" style="--cols:1.2em 4.4em 1fr 2.6em 6.4em"><i class="u-ck${s[4] ? " on" : ""}"></i><b class="u-xs">${s[0]}</b><span>${s[1]}</span><span class="u-m">${s[2]}</span><span class="u-m u-xs">${s[3]}</span></div>`).join("");
-        const step = (n, t, st) => `<div class="u-step ${st}"><i>${st === "done" ? "✓" : n}</i><span>${t}</span></div>`;
-        return `${topbar("Student Enrollment", `${ch("A.Y. 2026–2027", "ac")}`)}
-          <div class="u-body u-col"><div class="u-steps">${step(1, "Student info", "done")}<hr>${step(2, "Subjects", "on")}<hr>${step(3, "Review", "")}</div>
-            <div class="u-pn u-row"><i class="u-av big"></i><div class="u-f1 u-col"><b>Student record</b><span class="u-xs u-m">BS Computer Science · 2nd year</span></div>${ch("Registered", "ok")}</div>
-            <div class="u-tr u-m u-xs" style="--cols:1.2em 4.4em 1fr 2.6em 6.4em"><span></span><span>Code</span><span>Subject</span><span>Units</span><span>Schedule</span></div>${sub}
-            <div class="u-row u-sp u-foot"><span><b>9 units</b> <span class="u-m u-xs">selected</span></span><span class="u-btn">Enroll</span></div></div>`;
-      },
-      /* POS: retail red, product grid, cart, payment, receipt */
-      pos() {
-        const col = ["#e5484d", "#e0832a", "#c9a227", "#2a9d5c", "#2f7de1", "#7c5cf0", "#c2457e", "#0ea5c6"];
-        const items = col.map((c, i) => `<div class="u-pn u-col u-tile"><i style="background:linear-gradient(135deg,${c},color-mix(in srgb,${c} 50%,#000))"></i>${sk(75)}<b class="u-xs">₱${[45, 80, 120, 65, 95, 30, 150, 55][i]}</b></div>`).join("");
-        const ln = (q, p) => `<div class="u-row u-sp">${sk(44)}<span class="u-m u-xs">${q}</span><b>${p}</b></div>`;
-        return `${topbar("Point of Sale", `<span class="u-m u-xs">Cashier 01</span>${ch("Open", "ok")}`)}
-          <div class="u-body u-row u-top0"><div class="u-col u-f1"><div class="u-row">${ch("All", "ac")}${ch("Drinks")}${ch("Food")}${ch("Others")}</div><div class="u-tiles">${items}</div></div>
-            <div class="u-pn u-col u-w36"><b>Current order</b>${ln("x2", "₱90")}${ln("x1", "₱120")}${ln("x3", "₱195")}<div class="u-rule"></div>
-              <div class="u-row u-sp"><span class="u-m">Total</span><b class="u-big">₱405</b></div>
-              <div class="u-seg"><span class="on">Cash</span><span>Card</span></div><span class="u-btn u-full">Charge ₱405</span></div></div>
-          <div class="u-receipt"><b class="u-xs">RECEIPT</b>${sk(80)}${sk(60)}${sk(70)}<div class="u-rule"></div><div class="u-row u-sp"><span class="u-xs">TOTAL</span><b class="u-xs">₱405</b></div></div>`;
-      },
-      /* Tasks: mobile productivity, progress ring, priorities */
-      tasks() {
-        const t = [["High", "bad", "Today", 0], ["Medium", "wn", "Tomorrow", 0], ["Low", "ac", "Fri", 0], ["Medium", "wn", "Done", 1]]
-          .map((x, i) => `<div class="u-pn u-row u-task ${x[1]}"><i class="u-ck${x[3] ? " on" : ""}"></i><div class="u-f1 u-col">${sk(74 - i * 9, x[3] ? "done" : "")}<span class="u-m u-xs">Due ${x[2]}</span></div>${ch(x[0], x[1])}</div>`).join("");
-        return `${stat}<div class="u-body u-col"><div class="u-row u-sp"><div class="u-col"><span class="u-m u-xs">Project</span><b>Semester tasks</b></div><i class="u-av"></i></div>
-          <div class="u-pn u-row u-prog"><div class="u-ring"><b>68%</b></div><div class="u-f1 u-col"><b>Overall progress</b><span class="u-m u-xs">11 of 16 tasks done</span><div class="u-track"><i style="width:68%"></i></div></div></div>
-          <div class="u-row">${ch("All", "ac")}${ch("Today")}${ch("Upcoming")}${ch("Done")}</div>${t}</div>`;
-      }
-    };
-
-    /* Live embed of the Lakbay app: a desktop monitor and an iPhone, each a real iframe of the same app at its own breakpoint */
-    const liveSrc = (mode, paused) => `airline/index.html?embed=${mode}&theme=${root.dataset.theme === "light" ? "light" : "dark"}${paused ? "&paused=1" : ""}`;
-    /* Three-device showcase. Bodies are a front face plus stacked slices (real thickness); each screen is a live iframe at its own breakpoint */
-    const SL = (n, cls) => Array.from({ length: n }, (_, k) => `<i class="sl${cls && k === n - 1 ? " " + cls : ""}" style="--k:${k + 1}"></i>`).join("");
-    const lite = !!(navigator.connection && navigator.connection.saveData) || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 || !(window.CSS && CSS.supports("transform-style", "preserve-3d")) || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, innerWidth) <= 900);
-    const TRIO = { desktop: ["Desktop", 1440, "desktop layout"], tablet: ["iPad", 820, "iPad layout"], phone: ["iPhone", 390, "iPhone layout"] };
-    const screen3 = (d, eager) => `<div class="scr3"><div class="lv" data-w="${TRIO[d][1]}"><iframe title="Lakbay flight booking app, ${TRIO[d][2]}" data-mode="${d}" tabindex="-1"></iframe></div></div>`;
-    const SV = (b) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
-    const ICON3 = {
-      desktop: SV('<rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><path d="M9 20.5h6M12 16v4.5"/>'),
-      tablet: SV('<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
-      phone: SV('<rect x="7.5" y="2.5" width="9" height="19" rx="2.5"/><path d="M11 5.5h2"/>')
-    };
-    const hit = (d) => `<button type="button" class="hit" data-d="${d}" aria-label="Show the ${TRIO[d][0]} view"></button>`;
-    const liveHTML = () => `<div class="trio-wrap"><div class="trio${lite ? " lite" : ""}" data-focus="desktop"><div class="trio-rig">
-      <i class="gs gs-m"></i><i class="gs gs-t"></i><i class="gs gs-p"></i>
-      <div class="dv dv-mon on" data-d="desktop">
-        <div class="bs">${SL(5, "top")}</div><div class="nk">${SL(5)}</div>
-        <div class="face">${screen3("desktop", 1)}<i class="chin"></i>${hit("desktop")}</div>${SL(10)}
-      </div>
-      <div class="dv dv-pad" data-d="tablet">
-        <div class="face">${screen3("tablet", !lite)}<i class="cam"></i>${hit("tablet")}</div>${SL(6)}
-        <i class="sb r" style="top:14%;height:6%"></i><i class="sb r" style="top:22%;height:6%"></i><i class="sb t"></i>
-      </div>
-      <div class="dv dv-phn" data-d="phone">
-        <div class="face">${screen3("phone", !lite)}<i class="isl"></i>${hit("phone")}</div>${SL(7)}
-        <i class="sb l" style="top:13%;height:3.2%"></i><i class="sb l" style="top:19%;height:6.5%"></i><i class="sb l" style="top:27%;height:6.5%"></i><i class="sb r" style="top:23%;height:10%"></i>
-      </div>
-    </div></div>
-    <div class="trio-tabs" role="group" aria-label="Choose a device">${Object.keys(TRIO).map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === "desktop"}" aria-label="${TRIO[d][0]}" title="${TRIO[d][0]}">${ICON3[d]}</button>`).join("")}</div></div>`;
-    let trioPick = "desktop";
-    const pauseFrame = (f, on) => { try { f.contentWindow.postMessage({ type: "lakbay-pause", on }, "*"); } catch (e) {} };
-    function loadFrame(f, inDialog, on) {
-      if (!f.getAttribute("src")) {
-        f.addEventListener("load", () => pauseFrame(f, !(inDialog && f.closest(".dv").classList.contains("on"))));   // state may have changed while it loaded
-        f.src = liveSrc(f.dataset.mode, !(inDialog && on));
-      }
-    }
-    /* Load the desktop screen first, the others when the browser is idle; nothing loads until the showcase is near the viewport */
-    const trioIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => {
-      if (!en.isIntersecting) return; trioIO.unobserve(en.target); wakeTrio(en.target.closest(".trio-wrap") || en.target);
-    }), { rootMargin: "300px" }) : null;
-    function wakeTrio(wrap) {
-      const inDlg = !!wrap.closest(".pd3-dev");
-      const fr = [...wrap.querySelectorAll(".dv iframe")];
-      fr.sort((a, b) => (b.closest(".dv").classList.contains("on") ? 1 : 0) - (a.closest(".dv").classList.contains("on") ? 1 : 0));
-      fr.forEach((f, k) => {
-        const go = () => loadFrame(f, inDlg, f.closest(".dv").classList.contains("on"));
-        if (k === 0) go(); else if (lite) return; else setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go()), 600 * k);
-      });
-    }
-    function trioFocus(wrap, d) {
-      const tr = wrap.querySelector(".trio"); if (!tr || !TRIO[d]) return;
-      const inDlg = !!wrap.closest(".pd3-dev");
-      tr.dataset.focus = d; trioPick = d;
-      tr.querySelectorAll(".dv").forEach((dv) => {
-        const on = dv.dataset.d === d; dv.classList.toggle("on", on);
-        const f = dv.querySelector("iframe"); if (!f) return;
-        if (on && !f.getAttribute("src")) loadFrame(f, inDlg, on); else pauseFrame(f, !(inDlg && on));
-      });
-      wrap.querySelectorAll(".trio-tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === d)));
-    }
-    const lvRO = new ResizeObserver((es) => es.forEach((e) => { const f = e.target.firstElementChild, w = +e.target.dataset.w; if (f && e.contentRect.width) { f.style.width = w + "px"; f.style.height = (e.contentRect.height / (e.contentRect.width / w)) + "px"; f.style.transform = `scale(${e.contentRect.width / w})`; } }));
-    new MutationObserver(() => document.querySelectorAll(".lv:not([data-o])").forEach((el) => { el.dataset.o = 1; lvRO.observe(el); })).observe(document.body, { childList: true, subtree: true });
-    function deviceHTML(type, scene, title) {
-      const scr = (s, ph) => `<div class="d-screen"><div class="scr"><div class="sc${ph ? " ph" : ""}">${SCENES[s]()}</div></div></div>`;
-      if (type === "live") return liveHTML();
-      if (type === "duo") return `<div class="device d-duo"><div class="d-laptop"><div class="d-lid">${scr(scene)}</div><div class="d-base"></div></div><div class="d-phone">${scr("boarding", 1)}<i class="d-isl"></i></div></div>`;
-      if (type === "laptop") return `<div class="device d-laptop"><div class="d-lid">${scr(scene)}</div><div class="d-base"></div></div>`;
-      if (type === "monitor") return `<div class="device d-monitor"><div class="d-lid">${scr(scene)}</div><div class="d-neck"></div><div class="d-foot"></div></div>`;
-      if (type === "window") return `<div class="device d-window"><div class="d-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div>${scr(scene)}</div>`;
-      return `<div class="device d-phone">${scr(scene, 1)}<i class="d-isl"></i></div>`;
-    }
-    /* Card banner for the live project: destination photos, routes and a boarding pass in HTML/CSS/SVG.
-       The real app opens large from the dialog. Swap a photo by changing its id in PICS. */
-    const bannerHTML = () => {
-      const PICS = [ /* city, code, flight time from MNL, Unsplash id, fallback colour */
-        ["Tokyo", "HND", "4h 30m", "photo-1754379446407-215d8afdd1ff", "#7a2a3a"],
-        ["Dubai", "DXB", "9h 45m", "photo-1749273858638-ea678cb48e94", "#8a6a3a"],
-        ["Maldives", "MLE", "1 stop", "photo-1514282401047-d79a71a590e8", "#1a6a7a"],
-        ["Paris", "CDG", "1 stop", "photo-1502602898657-3e91760cbb34", "#3b4a6b"]
-      ];
-      const url = (id, w) => `url('https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70')`;
-      const route = "M24 66 Q150 -4 300 40 T576 28";
-      const stops = [[24, 66, "MNL"], [168, 23, "SIN"], [300, 40, "DXB"], [438, 54, "LHR"], [576, 28, "JFK"]];
-      return `<div class="bn" aria-hidden="true">
-        <div class="bn-bg">${PICS.map((p, i) => `<i style="background-image:${url(p[3], 1200)};--n:${i}"></i>`).join("")}</div>
-        <div class="bn-head">
-          <div class="bn-copy">
-            <div class="bn-logo"><i></i>Lakbay</div>
-            <h4>Every journey starts <em>with a lakbay.</em></h4>
-            <p>Search, compare, pick a seat and fly. A full flight booking app, running live in your browser.</p>
-            <ul class="bn-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>20 travel guides</li></ul>
-          </div>
-          <div class="bn-pass">
-            <div class="bn-pass-top"><span>Boarding pass</span><b>DEMO</b></div>
-            <div class="bn-route"><span><strong>MNL</strong>Manila</span><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/></svg><span><strong>HND</strong>Tokyo</span></div>
-            <div class="bn-grid"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
-            <div class="bn-ok"><i></i>Seat 3C reserved</div>
-            <i class="bn-bars"></i>
-          </div>
-        </div>
-        <div class="bn-sky">
-          <svg viewBox="0 0 600 96" preserveAspectRatio="xMidYMid meet">
-            <path d="${route}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
-            <path class="bn-arc" d="${route}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/><rect class="bn-code" x="${x - 17}" y="${y + 11}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 22.5}" text-anchor="middle">${c}</text>`).join("")}
-            <g class="bn-plane"><path fill="#fff" transform="rotate(0) scale(1.1) translate(-12 -12)" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="${route}"/></g>
-          </svg>
-        </div>
-        <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><em>${time}</em><b>${city}</b><span>Manila → ${code}</span></li>`).join("")}</ul>
-        <div class="bn-foot">
-          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
-          <span class="bn-cta">▶ Open live demo</span>
-        </div>
-      </div>`;
-    };
-    const stageHTML = (i) => {
-      const p = CONFIG.projects[i], [dev, scene] = LOOK[i];
-      return `<span class="prev-tag">${LOOK[i][0] === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
-    };
-
-    function renderProjects() {
-      $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
-        const feat = i === 0;
-        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(p.name)}: open 3D preview">
-          <div class="stage" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
-          <div class="body">
-            ${feat ? '<span class="badge">Featured project</span>' : ""}
-            <span class="idx">${pad(i)}</span>
-            <h3>${esc(p.name)}</h3>
-            <p>${esc(p.desc)}</p>
-            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li><li><b>20</b> destination travel guides</li></ul>' : ""}
-            <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="more">Try live demo <b>↗</b></span>
-          </div></article>`;
-      }).join("");
-      document.querySelectorAll("#project-grid .trio-wrap").forEach((w) => (trioIO ? trioIO.observe(w) : wakeTrio(w)));
-    }
-
-    /* ===== Live demos: one per project, same order as CONFIG.projects ===== */
-    const money = (n) => "₱" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
-    const dmChip = (t, c = "") => `<span class="dm-chip ${c}">${t}</span>`;
-    const inVal = (s, n, d = "") => esc(s.in && n in s.in ? s.in[n] : d);
-    const dmErr = (s) => s.err ? `<div class="dm-err">${esc(s.err)}</div>` : "";
-
-    /* Tiny runner: state, a view that returns HTML, and actions triggered by data-a buttons */
-    function app(host, s, view, acts) {
-      const draw = () => { host.innerHTML = view(s); };
-      const save = () => { s.in = {}; host.querySelectorAll("[name]").forEach((x) => { s.in[x.name] = x.value; }); };
-      host.onclick = (e) => {
-        const b = e.target.closest("[data-a]");
-        if (!b || b.disabled) return;
-        save(); s.err = ""; acts[b.dataset.a](b.dataset.v, s); draw();
-      };
-      host.onkeydown = (e) => {
-        e.stopPropagation(); // typing must not trigger the dialog's arrow-key navigation
-        const a = e.target.dataset && e.target.dataset.enter;
-        if (e.key !== "Enter" || !a) return;
-        e.preventDefault();
-        const nm = e.target.name;
-        save(); s.err = ""; acts[a](e.target.value, s); draw();
-        const el = host.querySelector(`[name="${nm}"]`); if (el) el.focus();
-      };
-      draw();
-    }
-
-    const DEMOS = [
-    /* 0 Airline */
-    (h) => {
-      const F = [["06:10", "07:35", 2450], ["09:40", "11:05", 2980], ["13:20", "14:45", 3320]];
-      const X = ["1B", "2D", "3A", "3F", "4C"];
-      app(h, { f: -1, seat: "", ref: "" }, (s) => s.ref
-        ? `<div class="dm-done"><b class="dm-big">Booking confirmed</b><span>Ref ${s.ref} · MNL → CEB · ${F[s.f][0]} · Seat ${s.seat}</span><span class="dm-m">Passenger: ${inVal(s, "n") || "Guest"} · Total ${money(F[s.f][2])}</span><button class="dm-btn" data-a="reset">New booking</button></div>`
-        : `<h4>Manila → Cebu · 12 Jan</h4>
-          ${F.map((f, i) => `<button class="dm-row${s.f === i ? " on" : ""}" data-a="flight" data-v="${i}"><b>${f[0]} → ${f[1]}</b><span class="dm-m">Direct</span><b>${money(f[2])}</b></button>`).join("")}
-          <span class="dm-m">Choose a seat</span>
-          <div class="dm-seats">${[1, 2, 3, 4].flatMap((r) => [..."ABCDEF"].map((c) => { const id = r + c; return `<button class="dm-seat${s.seat === id ? " on" : ""}" data-a="seat" data-v="${id}"${X.includes(id) ? " disabled" : ""}>${id}</button>`; })).join("")}</div>
-          <input name="n" placeholder="Passenger name" value="${inVal(s, "n")}">
-          <button class="dm-btn" data-a="book"${s.f < 0 || !s.seat ? " disabled" : ""}>Reserve</button>`,
-      { flight: (v, s) => { s.f = +v; }, seat: (v, s) => { s.seat = v; },
-        book: (v, s) => { s.ref = "AJ" + Math.floor(1000 + Math.random() * 9000); },
-        reset: (v, s) => { s.f = -1; s.seat = ""; s.ref = ""; s.in = {}; } });
-    },
-    /* 1 Student Ranking */
-    (h) => {
-      app(h, { desc: true, rows: [["Santos, Maria", 98.2], ["Reyes, Juan", 96.7], ["Cruz, Ana", 95.1], ["Garcia, Luis", 93.8]] }, (s) => {
-        const L = s.rows.map((r, i) => ({ r, i })).sort((a, b) => s.desc ? b.r[1] - a.r[1] : a.r[1] - b.r[1]);
-        const avg = s.rows.length ? (s.rows.reduce((t, r) => t + r[1], 0) / s.rows.length).toFixed(1) : "–";
-        return `<div class="dm-row"><span>${s.rows.length} students · average <b>${avg}</b></span><button class="dm-btn o sm" data-a="sort">${s.desc ? "Highest first ↓" : "Lowest first ↑"}</button></div>
-          ${L.map((x, k) => `<div class="dm-row"><b>${k + 1}</b><span style="flex:1">${esc(x.r[0])}</span><b>${x.r[1]}</b><button class="dm-btn o sm" data-a="del" data-v="${x.i}" aria-label="Remove">✕</button></div>`).join("")}
-          <div class="dm-add"><input name="n" placeholder="Student name" value="${inVal(s, "n")}" data-enter="add"><input name="g" type="number" min="0" max="100" step="0.1" placeholder="Grade" style="width:90px" value="${inVal(s, "g")}" data-enter="add"><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`;
-      }, { sort: (v, s) => { s.desc = !s.desc; }, del: (v, s) => { s.rows.splice(+v, 1); },
-        add: (v, s) => { const g = parseFloat(s.in.g), n = s.in.n.trim(); if (!n || isNaN(g) || g < 0 || g > 100) { s.err = "Enter a name and a grade from 0 to 100."; return; } s.rows.push([n, g]); s.in = {}; } });
-    },
-    /* 2 Library */
-    (h) => {
-      app(h, { f: "All", log: [], b: [["Clean Code", 0], ["Effective Java", 1], ["Data Structures in Java", 0], ["Database Systems", 0], ["Head First Java", 1]] }, (s) => `
-        <div class="dm-tabs">${["All", "Available", "Borrowed"].map((t) => `<button class="dm-btn o sm${s.f === t ? " on" : ""}" data-a="f" data-v="${t}">${t}</button>`).join("")}</div>
-        ${s.b.map((b, i) => ({ b, i })).filter((x) => s.f === "All" || (s.f === "Borrowed") === !!x.b[1]).map((x) => `<div class="dm-row"><span style="flex:1">${x.b[0]}</span>${dmChip(x.b[1] ? "Borrowed" : "Available", x.b[1] ? "wn" : "ok")}<button class="dm-btn sm" data-a="t" data-v="${x.i}">${x.b[1] ? "Return" : "Borrow"}</button></div>`).join("")}
-        <span class="dm-m">${s.log.slice(-3).reverse().join(" · ") || "No transactions yet"}</span>`,
-      { f: (v, s) => { s.f = v; }, t: (v, s) => { const b = s.b[+v]; b[1] = b[1] ? 0 : 1; s.log.push((b[1] ? "Borrowed " : "Returned ") + b[0]); } });
-    },
-    /* 3 Banking */
-    (h) => {
-      const mv = (s, d) => { const a = parseFloat(s.in.a); if (!(a > 0)) { s.err = "Enter an amount greater than zero."; return; } if (d < 0 && a > s.bal) { s.err = "Insufficient balance."; return; } s.bal += d * a; s.tx.push([d > 0 ? "Deposit" : "Withdrawal", d * a]); s.in = {}; };
-      app(h, { bal: 48250, tx: [] }, (s) => `<div class="dm-done"><span class="dm-m">Savings account · •••• 4821</span><b class="dm-big">${money(s.bal)}</b></div>
-        <div class="dm-add"><input name="a" type="number" min="0" placeholder="Amount" value="${inVal(s, "a")}" data-enter="dep"><button class="dm-btn" data-a="dep">Deposit</button><button class="dm-btn o" data-a="wd">Withdraw</button></div>${dmErr(s)}
-        ${s.tx.slice(-5).reverse().map((t) => `<div class="dm-row"><span>${t[0]}</span><b style="color:${t[1] > 0 ? "#2fb86b" : "#e5484d"}">${t[1] > 0 ? "+" : "−"}${money(Math.abs(t[1]))}</b></div>`).join("") || '<span class="dm-m">No transactions yet</span>'}`,
-      { dep: (v, s) => mv(s, 1), wd: (v, s) => mv(s, -1) });
-    },
-    /* 4 Inventory */
-    (h) => {
-      const st = (q) => q <= 0 ? ["Out of stock", "bad"] : q < 15 ? ["Low stock", "wn"] : ["In stock", "ok"];
-      app(h, { p: [["Product A", 82], ["Product B", 14], ["Product C", 56], ["Product D", 0]] }, (s) => `
-        <span class="dm-m">${s.p.length} products · ${s.p.filter((x) => x[1] < 15).length} need attention</span>
-        ${s.p.map((x, i) => `<div class="dm-row"><span style="flex:1">${esc(x[0])}</span>${dmChip(...st(x[1]))}<button class="dm-btn o sm" data-a="q" data-v="${i}:-5">−5</button><b>${x[1]}</b><button class="dm-btn o sm" data-a="q" data-v="${i}:5">+5</button></div>`).join("")}
-        <div class="dm-add"><input name="n" placeholder="New product" value="${inVal(s, "n")}" data-enter="add"><input name="q" type="number" min="0" placeholder="Qty" style="width:80px" value="${inVal(s, "q")}" data-enter="add"><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`,
-      { q: (v, s) => { const [i, d] = v.split(":").map(Number); s.p[i][1] = Math.max(0, s.p[i][1] + d); },
-        add: (v, s) => { const n = s.in.n.trim(), q = parseInt(s.in.q, 10); if (!n || !(q >= 0)) { s.err = "Enter a product name and a quantity."; return; } s.p.push([n, q]); s.in = {}; } });
-    },
-    /* 5 Payroll */
-    (h) => {
-      const E = [["Employee 001", "Operations", 25000], ["Employee 002", "Finance", 28000], ["Employee 003", "Sales", 22000]];
-      app(h, { e: 1, slip: false }, (s) => {
-        const e = E[s.e], al = +inVal(s, "al", 3500) || 0, de = +inVal(s, "de", 2870) || 0;
-        return `<div class="dm-tabs">${E.map((x, i) => `<button class="dm-btn o sm${s.e === i ? " on" : ""}" data-a="e" data-v="${i}">${x[0]}</button>`).join("")}</div>
-          <div class="dm-row"><b>${e[0]}</b><span class="dm-m">${e[1]} · basic ${money(e[2])}</span></div>
-          <div class="dm-add"><input name="al" type="number" min="0" placeholder="Allowances" value="${inVal(s, "al", 3500)}"><input name="de" type="number" min="0" placeholder="Deductions" value="${inVal(s, "de", 2870)}"></div>
-          <button class="dm-btn" data-a="go">Compute payslip</button>
-          ${s.slip ? `<div class="dm-done"><span class="dm-m">Payslip · ${e[0]}</span><span>Basic ${money(e[2])} + allowances ${money(al)} − deductions ${money(de)}</span><b class="dm-big">Net pay ${money(e[2] + al - de)}</b></div>` : ""}`;
-      }, { e: (v, s) => { s.e = +v; s.slip = false; }, go: (v, s) => { s.slip = true; } });
-    },
-    /* 6 Hotel */
-    (h) => {
-      app(h, { n: 2, r: [["Standard", 2800, 0], ["Deluxe", 4200, 0], ["Suite", 6500, 0]] }, (s) => `
-        <div class="dm-row"><span>Nights</span><span><button class="dm-btn o sm" data-a="n" data-v="-1">−</button> <b>${s.n}</b> <button class="dm-btn o sm" data-a="n" data-v="1">+</button></span></div>
-        ${s.r.map((r, i) => `<div class="dm-row"><span style="flex:1"><b>${r[0]}</b><br><span class="dm-m">${money(r[1])} / night</span></span>${r[2] ? `${dmChip("Booked · " + money(r[2]), "wn")}<button class="dm-btn o sm" data-a="out" data-v="${i}">Check out</button>` : `${dmChip("Available", "ok")}<button class="dm-btn sm" data-a="book" data-v="${i}">Book ${money(r[1] * s.n)}</button>`}</div>`).join("")}`,
-      { n: (v, s) => { s.n = Math.min(14, Math.max(1, s.n + +v)); }, book: (v, s) => { s.r[+v][2] = s.r[+v][1] * s.n; }, out: (v, s) => { s.r[+v][2] = 0; } });
-    },
-    /* 7 Enrollment */
-    (h) => {
-      const S = [["CS 201", "Data Structures", 3], ["CS 202", "Database Systems", 3], ["MATH 201", "Discrete Mathematics", 3], ["ENG 102", "Technical Writing", 3], ["CS 210", "Object-Oriented Programming", 3]];
-      app(h, { sel: [], ok: false }, (s) => {
-        const u = s.sel.reduce((t, i) => t + S[i][2], 0);
-        return s.ok
-          ? `<div class="dm-done"><b class="dm-big">Enrolled</b><span>${s.sel.length} subjects · ${u} units · A.Y. 2026–2027</span><button class="dm-btn" data-a="reset">Start over</button></div>`
-          : `<span class="dm-m">Pick subjects (max 12 units)</span>
-            ${S.map((x, i) => `<button class="dm-row${s.sel.includes(i) ? " on" : ""}" data-a="t" data-v="${i}"><b>${x[0]}</b><span style="flex:1">${x[1]}</span><span class="dm-m">${x[2]} units</span></button>`).join("")}
-            <div class="dm-row"><span><b>${u}</b> units selected</span><button class="dm-btn" data-a="go"${u ? "" : " disabled"}>Enroll</button></div>${dmErr(s)}`;
-      }, { t: (v, s) => { const i = +v; if (s.sel.includes(i)) s.sel = s.sel.filter((x) => x !== i); else if ((s.sel.length + 1) * 3 > 12) s.err = "Maximum of 12 units reached."; else s.sel.push(i); },
-        go: (v, s) => { s.ok = true; }, reset: (v, s) => { s.sel = []; s.ok = false; } });
-    },
-    /* 8 Point of Sale */
-    (h) => {
-      const P = [["Coffee", 45], ["Sandwich", 80], ["Burger", 120], ["Juice", 65], ["Cake", 95], ["Water", 30]];
-      const tot = (s) => Object.entries(s.c).reduce((t, [i, q]) => t + P[i][1] * q, 0);
-      app(h, { c: {}, rc: null }, (s) => {
-        const T = tot(s);
-        return s.rc
-          ? `<div class="dm-done"><b>Receipt</b>${s.rc.l.map((l) => `<span>${l}</span>`).join("")}<span>Total ${money(s.rc.t)} · Cash ${money(s.rc.cash)}</span><b class="dm-big">Change ${money(s.rc.cash - s.rc.t)}</b><button class="dm-btn" data-a="new">New sale</button></div>`
-          : `<div class="dm-seats" style="grid-template-columns:repeat(3,1fr)">${P.map((p, i) => `<button class="dm-seat" style="padding:12px 4px;font-size:.8rem" data-a="add" data-v="${i}">${p[0]}<br>${money(p[1])}</button>`).join("")}</div>
-            ${Object.keys(s.c).map((i) => `<div class="dm-row"><span style="flex:1">${P[i][0]}</span><button class="dm-btn o sm" data-a="q" data-v="${i}:-1">−</button><b>${s.c[i]}</b><button class="dm-btn o sm" data-a="q" data-v="${i}:1">+</button><b>${money(P[i][1] * s.c[i])}</b></div>`).join("") || '<span class="dm-m">Tap a product to add it</span>'}
-            <div class="dm-row"><span>Total</span><b class="dm-big">${money(T)}</b></div>
-            <div class="dm-add"><input name="cash" type="number" min="0" placeholder="Cash received" value="${inVal(s, "cash")}" data-enter="pay"><button class="dm-btn" data-a="pay"${T ? "" : " disabled"}>Charge</button></div>${dmErr(s)}`;
-      }, { add: (v, s) => { s.c[v] = (s.c[v] || 0) + 1; },
-        q: (v, s) => { const [i, d] = v.split(":"); s.c[i] += +d; if (s.c[i] <= 0) delete s.c[i]; },
-        pay: (v, s) => { const t = tot(s), cash = parseFloat(s.in.cash); if (!t) return; if (!(cash >= t)) { s.err = "Cash received must cover the total."; return; } s.rc = { t, cash, l: Object.entries(s.c).map(([i, q]) => `${q} × ${P[i][0]}`) }; },
-        new: (v, s) => { s.c = {}; s.rc = null; s.in = {}; } });
-    },
-    /* 9 Task Management */
-    (h) => {
-      app(h, { f: "All", pr: "Medium", t: [["Finish OOP project", "High", 0], ["Review SQL joins", "Medium", 1], ["Push code to GitHub", "Low", 0]] }, (s) => {
-        const d = s.t.filter((x) => x[2]).length, pc = s.t.length ? Math.round((d / s.t.length) * 100) : 0, C = { High: "bad", Medium: "wn", Low: "ok" };
-        return `<span class="dm-m">${pc}% done · ${d} of ${s.t.length}</span><div class="dm-bar"><i style="width:${pc}%"></i></div>
-          <div class="dm-tabs">${["All", "Active", "Done"].map((t) => `<button class="dm-btn o sm${s.f === t ? " on" : ""}" data-a="f" data-v="${t}">${t}</button>`).join("")}</div>
-          ${s.t.map((x, i) => ({ x, i })).filter((o) => s.f === "All" || (s.f === "Done") === !!o.x[2]).map((o) => `<div class="dm-row"><button class="dm-btn o sm" data-a="c" data-v="${o.i}" aria-label="Toggle done">${o.x[2] ? "✓" : "○"}</button><span style="flex:1;${o.x[2] ? "text-decoration:line-through;opacity:.5" : ""}">${esc(o.x[0])}</span>${dmChip(o.x[1], C[o.x[1]])}<button class="dm-btn o sm" data-a="d" data-v="${o.i}" aria-label="Delete">✕</button></div>`).join("")}
-          <div class="dm-add"><input name="t" placeholder="New task" value="${inVal(s, "t")}" data-enter="add"><button class="dm-btn o" data-a="p">${s.pr}</button><button class="dm-btn" data-a="add">Add</button></div>${dmErr(s)}`;
-      }, { f: (v, s) => { s.f = v; }, c: (v, s) => { s.t[+v][2] ^= 1; }, d: (v, s) => { s.t.splice(+v, 1); },
-        p: (v, s) => { s.pr = { High: "Medium", Medium: "Low", Low: "High" }[s.pr]; },
-        add: (v, s) => { const t = s.in.t.trim(); if (!t) { s.err = "Type a task first."; return; } s.t.push([t, s.pr, 0]); s.in = {}; } });
-    }
-    ];
-    function liveDemo(host) {
-      host.innerHTML = '<div class="lv-stage" data-m=""></div>';
-      setLiveMode("desktop", true);
-    }
-    /* Desktop / iPad / Mobile preview. Desktop fills the stage; iPad is a true 820px layout scaled into an iPad frame; Mobile is a true 390px+ viewport */
-    function setLiveMode(m, init) {
-      const st = document.querySelector(".lv-stage"); if (!st) return;
-      document.querySelectorAll(".pd3-bar .lv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m)));
-      if (!init && st.dataset.m === m) return;
-      st.dataset.m = m; trioPick = m;
-      const src = liveSrc(m);
-      if (m === "tablet") st.innerHTML = `<div class="lv-pad"><div class="lv" data-w="820"><iframe title="Lakbay flight booking app, iPad layout" src="${src}" allow="fullscreen"></iframe></div><i class="lv-cam"></i></div>`;
-      else if (m === "phone") st.innerHTML = `<div class="lv-phone"><i class="lv-isl"></i><iframe class="lv-main" title="Lakbay flight booking app, mobile layout" src="${src}" allow="fullscreen"></iframe></div>`;
-      else st.innerHTML = `<iframe class="lv-main" title="Lakbay flight booking app" src="${src}" allow="fullscreen"></iframe>`;
-    }
-    const runDemo = (i) => (LOOK[i][0] === "live" ? liveDemo($("pd-demo")) : DEMOS[i]($("pd-demo")));
-
-    /* Project previews: a 3D device scene you can drag, plus a flat live demo */
-    function initProjects() {
-      const dlg = $("project-dlg");
-      const pd3 = $("pd3");
-      const scene = $("pd3-scene");
-      const rig = $("pd3-rig");
-      const devEl = $("pd3-dev");
-      const hint = $("pd3-hint");
-      const n = CONFIG.projects.length;
-      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-      const fill = (key, fn) => dlg.querySelectorAll(`[data-f="${key}"]`).forEach(fn);
-
-      let cur = 0, demoFor = -1, live = false, liveTimer = 0;
-
-      /* ---- Rotation: drag or swipe to turn, hover to tilt, idle sway, eases back to front ---- */
-      const pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 };
-      let drag = null, hovering = false, amt = 0, raf = 0;
-
-      function frame(now) {
-        raf = requestAnimationFrame(frame);
-        const calm = reducedMotion.matches;
-        const idle = !drag && !hovering && !live && !calm;
-        amt += ((idle ? 1 : 0) - amt) * 0.04;           // sway fades in and out smoothly
-        const k = calm ? 1 : 0.1;
-        pos.x += (tgt.x - pos.x) * k;
-        pos.y += (tgt.y - pos.y) * k;
-        const rx = pos.x + Math.sin(now / 2400) * 2 * amt;
-        const ry = pos.y + Math.sin(now / 1800) * 6 * amt;
-        rig.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      }
-      const startLoop = () => { if (!raf) raf = requestAnimationFrame(frame); };
-      const stopLoop = () => { cancelAnimationFrame(raf); raf = 0; };
-
-      scene.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0 || e.target.closest("button, a")) return;   // never block the buttons
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, rx: tgt.x, ry: tgt.y, on: false };
-      });
-      scene.addEventListener("pointermove", (e) => {
-        if (drag && e.pointerId === drag.id) {
-          const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-          if (!drag.on && Math.hypot(dx, dy) > 5) {
-            drag.on = true;
-            scene.setPointerCapture(e.pointerId);
-            scene.classList.add("grab");
-            hint.classList.add("gone");
-          }
-          if (drag.on) {
-            tgt.y = clamp(drag.ry + dx * 0.35, -40, 40);
-            tgt.x = clamp(drag.rx - dy * 0.25, -18, 18);
-          }
-          return;
-        }
-        if (e.pointerType === "mouse") {
-          const r = scene.getBoundingClientRect();
-          hovering = true;
-          tgt.y = ((e.clientX - r.left) / r.width - 0.5) * 20;
-          tgt.x = (0.5 - (e.clientY - r.top) / r.height) * 10;
-        }
-      });
-      const endDrag = (e) => {
-        if (!drag || e.pointerId !== drag.id) return;
-        drag = null; hovering = false;
-        scene.classList.remove("grab");
-        tgt.x = 0; tgt.y = 0;                            // ease back to facing front
-      };
-      scene.addEventListener("pointerup", endDrag);
-      scene.addEventListener("pointercancel", endDrag);
-      scene.addEventListener("pointerleave", () => { if (!drag) { hovering = false; tgt.x = 0; tgt.y = 0; } });
-
-      /* ---- 3D view <-> live demo ---- */
-      /* The dialog grows from where it was (or from the card that was tapped) into the live app, while the 3D scene zooms toward the viewer */
-      const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-      let dlgAnim = null;
-      function growFrom(rect, after) {
-        if (reducedMotion.matches || !rect) return;
-        if (dlgAnim) dlgAnim.cancel();
-        const dx = rect.left + rect.width / 2 - (after.left + after.width / 2), dy = rect.top + rect.height / 2 - (after.top + after.height / 2);
-        const sx = Math.max(rect.width / after.width, 0.08), sy = Math.max(rect.height / after.height, 0.08);
-        dlgAnim = dlg.animate([
-          { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0, borderRadius: "32px" },
-          { opacity: 1, offset: 0.22 },
-          { transform: "none", opacity: 1, borderRadius: getComputedStyle(dlg).borderRadius }
-        ], { duration: 780, easing: EASE_OUT });
-        dlgAnim.onfinish = () => { dlgAnim = null; };
-      }
-      function setLive(on, fromRect) {
-        const before = fromRect || dlg.getBoundingClientRect();
-        live = on;
-        pd3.classList.toggle("live", on);
-        dlg.classList.toggle("is-live", on && LOOK[cur][0] === "live");
-        if (!on) { dlg.classList.remove("max"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
-        clearTimeout(liveTimer);
-        if (on) {
-          tgt.x = 0; tgt.y = 0;                          // device turns to face front while it zooms away
-          if (demoFor !== cur) { runDemo(cur); demoFor = cur; }
-          liveTimer = setTimeout(stopLoop, 700);
-          if (dlg.open && dlg.classList.contains("is-live")) growFrom(before, dlg.getBoundingClientRect());
-        } else startLoop();
-      }
-
-      function show(i, dir) {
-        cur = (i + n) % n;
-        const p = CONFIG.projects[cur], [type, sceneName, brand] = LOOK[cur];
-        $("pd-count").textContent = `${pad(cur)} / ${String(n).padStart(2, "0")}`;
-        pd3.style.setProperty("--pa", brand);
-        devEl.innerHTML = deviceHTML(type, sceneName, p.name);   // fresh device, so its entrance animation replays
-        if (type === "live") { const w = devEl.querySelector(".trio-wrap"); trioFocus(w, trioPick); wakeTrio(w); }
-        fill("kind", (e) => { e.textContent = DEVICE_NAME[type] + " interface"; });
-        fill("title", (e) => { e.textContent = p.name; });
-        fill("desc", (e) => { e.textContent = p.desc; });
-        fill("tags", (e) => { e.innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join(""); });
-        fill("link", (a) => { a.hidden = !p.link; if (p.link) a.href = p.link; });
-        $("pd3-livetitle").textContent = p.name;
-        const isLive = type === "live";
-        pd3.classList.toggle("wide", isLive);
-        pd3.classList.toggle("has-lv", isLive);
-        $("pd3-hint").textContent = isLive ? (matchMedia("(pointer: coarse)").matches ? "Live app · pick a device, then use its screen" : "Live app · pick a device, use its screen, or drag empty space to rotate") : "Drag to rotate · interface preview, not a screenshot";
-        dlg.querySelector(".pd3-note").textContent = isLive ? "Lakbay is a web app I built for this project. Airports, airlines and aircraft are real reference data; schedules, fares and seats are simulated. No real bookings." : "A web version of this idea running on sample data. It is not the Java program itself.";
-        demoFor = -1;
-        tgt.x = 0; tgt.y = 0;
-        setLive(false);
-        rig.classList.remove("go"); void rig.offsetWidth; rig.classList.add("go");   // replay the cards' entrance
-        if (dir && !reducedMotion.matches) {
-          scene.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: "none" }],
-            { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
-        }
-      }
-      const open = (i, srcEl) => {
-        const from = srcEl ? srcEl.getBoundingClientRect() : null;
-        document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-        show(i, 0);
-        dlg.showModal();
-        document.documentElement.classList.add("dlg-lock");
-        if (LOOK[i][0] === "live") {
-          dlg.classList.add("opening");                  // no 3D scene fade here: the window grows straight into the app
-          setLive(true, from);
-          setTimeout(() => dlg.classList.remove("opening"), 900);
-        } else startLoop();
-      };
-
-      /* Closing mirrors opening: the dialog shrinks and fades, then really closes */
-      let closing = false;
-      function shut() {
-        if (!dlg.open || closing) return;
-        if (reducedMotion.matches) return dlg.close();
-        closing = true;
-        dlg.classList.add("closing");
-        const a = dlg.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.94) translateY(14px)", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
-        a.onfinish = () => { a.cancel(); closing = false; dlg.classList.remove("closing"); dlg.close(); };
-      }
-
-      const grid = $("project-grid");
-      grid.addEventListener("click", (e) => {
-        const c = e.target.closest(".card"); if (!c) return;
-        const t = e.target.closest(".hit, .trio-tabs button");
-        if (t) {   // switch device; clicking the device that is already in front opens the preview
-          const wrap = t.closest(".trio-wrap"), d = t.dataset.d;
-          if (t.classList.contains("hit") && wrap.querySelector(".trio").dataset.focus === d) open(Number(c.dataset.i), wrap); else trioFocus(wrap, d);
-          return;
-        }
-        open(Number(c.dataset.i), c.querySelector(".trio-wrap, .device") || c);
-      });
-      grid.addEventListener("keydown", (e) => {
-        const c = e.target.closest(".card");
-        if (e.target.closest(".hit, .trio-tabs button")) return;   // let the buttons use their own click
-        if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(Number(c.dataset.i), c.querySelector(".trio-wrap, .device") || c); }
-      });
-
-      $("pd-prev").addEventListener("click", () => show(cur - 1, -1));
-      $("pd-next").addEventListener("click", () => show(cur + 1, 1));
-      window.addEventListener("message", (e) => { if (e.data && e.data.type === "lakbay-esc" && dlg.open) shut(); });
-      $("pd-close").addEventListener("click", shut);
-      $("lv-close").addEventListener("click", shut);
-      dlg.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });   // Esc
-      const maxBtn = $("lv-max"), fsBtn = $("lv-fs");
-      const setMax = (on) => { dlg.classList.toggle("max", on); maxBtn.setAttribute("aria-pressed", String(on)); maxBtn.setAttribute("aria-label", on ? "Restore preview size" : "Maximize preview"); maxBtn.lastElementChild.textContent = on ? "Restore" : "Maximize"; };
-      maxBtn.addEventListener("click", () => setMax(!dlg.classList.contains("max")));
-      if (dlg.requestFullscreen) {
-        fsBtn.hidden = false;
-        fsBtn.addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else dlg.requestFullscreen().catch(() => setMax(true)); });
-        document.addEventListener("fullscreenchange", () => { const on = document.fullscreenElement === dlg; fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); fsBtn.lastElementChild.textContent = on ? "Exit full screen" : "Full screen"; });
-      }
-      dlg.addEventListener("click", (e) => {
-        if (e.target === dlg) return shut();
-        const t = e.target.closest(".trio .hit, .trio-tabs button");
-        if (t) return trioFocus(t.closest(".trio-wrap"), t.dataset.d);
-        const sg = e.target.closest(".lv-seg button"); if (sg) { setLiveMode(sg.dataset.m); return; }
-        if (e.target.closest("[data-demo]")) setLive(true);
-      });
-      dlg.addEventListener("keydown", (e) => {
-        if (live) return;
-        if (e.key === "ArrowLeft") show(cur - 1, -1);
-        else if (e.key === "ArrowRight") show(cur + 1, 1);
-      });
-      dlg.addEventListener("close", () => { stopLoop(); devEl.innerHTML = ""; clearTimeout(liveTimer); document.documentElement.classList.remove("dlg-lock"); dlg.classList.remove("is-live", "max", "opening"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); const lv = document.querySelector(".lv-stage iframe"); if (lv) lv.src = "about:blank"; });
-
-      /* Floating only runs while a card is on screen; the device settles in the first time it is seen */
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
-        e.target.classList.toggle("live", e.isIntersecting);
-        if (e.intersectionRatio > 0.25) e.target.classList.add("seen");
-      }), { rootMargin: "80px", threshold: [0, 0.25] });
-      document.querySelectorAll(".card").forEach((c) => io.observe(c));
-    }
-
-    /* Assembly experience: a loading screen the cursors build, then four black and white cursors
-       construct the page piece by piece (drag-select, build, click). Every move runs through one
-       requestAnimationFrame loop with transform-only motion plus a small trail canvas.
-       Plays on every load (Esc or Skip ends it), then keeps building parts as they scroll into view.
-       Phones and tablets get round tap-dots instead of arrows. */
-    function initAssemble(typing) {
-      const html = document.documentElement;
-      if (!html.classList.contains("asm")) { typing.start(600); return; }
-
-      const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const COUNT = touch ? 3 : 4;
-      const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-      const BLUR = "blur(8px)", CLEAR = "blur(0px)";
-      const FX = {
-        up:   [{ opacity: 0, transform: "translateY(28px)", filter: BLUR }, { opacity: 1, transform: "none", filter: CLEAR }],
-        left: [{ opacity: 0, transform: "translateX(-30px)", filter: BLUR }, { opacity: 1, transform: "none", filter: CLEAR }],
-        pop:  [{ opacity: 0, transform: "scale(0.88) translateY(10px)" }, { opacity: 1, transform: "none" }]
-      };
-      FX.type = FX.up;
-      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      /* Fast launch, long soft landing */
-      const eFly = (t) => { const s = t * t * (3 - 2 * t), o = 1 - Math.pow(1 - t, 4); return s * 0.45 + o * 0.55; };
-      const eOut = (t) => 1 - Math.pow(1 - t, 3);
-
-      /* What each part does when a cursor reaches it: [selector, effect, children, child effect] */
-      const TAGS = [
-        [".topbar .brand", "up"], [".menu-btn", "pop"],
-        [".s-head", "left"], [".status", "left"],
-        [".s-nav", "left", "a"], [".s-links", "left", "a"],
-        [".s-shortcuts", "left"], [".s-info", "left"], [".s-bottom", "left"],
-        [".greeting", "up"], ["#headline", "type"], [".intro p", "up"], [".social", "up"],
-        [".hero .actions", "up", ".btn", "pop"],
-        ["#portrait-wrap", "wipe"], ["#tag", "left"],
-        [".strip", "up", "div"],
-        ["#about .sec-head", "wipex"], ["#about h2", "up"], [".about-text", "up"], [".about-stats", "up", "div"], [".skills-head", "up"], [".skills", "up", ".sk-card", "pop"],
-        ["#projects .sec-head", "wipex"], ["#projects h2", "up"], [".card", "pop"],
-        ["#contact .contact", "up"], ["footer", "up"]
-      ];
-      TAGS.forEach(([sel, fx, kids, kidfx]) => document.querySelectorAll(sel).forEach((el) => {
-        el.dataset.a = fx;
-        if (kids) el.dataset.kids = kids;
-        if (kidfx) el.dataset.kidfx = kidfx;
-        el.classList.add("asm-h");
-      }));
-
-      /* Opening choreography: every cursor has its own list of parts */
-      const sel = (s) => [...document.querySelectorAll(s)];
-      const PLAN = [
-        [".topbar .brand", ".menu-btn", ".s-head", ".status", ".s-nav"],
-        [".greeting", "#headline", ".intro p:nth-of-type(1)", ".intro p:nth-of-type(2)"],
-        ["#portrait-wrap", "#tag", ".social", ".hero .actions"],
-        [".s-links", ".s-shortcuts", ".s-info", ".s-bottom"]
-      ].map((list) => list.flatMap(sel));
-      if (touch) PLAN[0].push(...PLAN.pop());
-      const introSet = new Set(PLAN.flat());
-
-      /* Scroll phase roles: which cursor prefers which kind of part */
-      const rolesOf = (el) =>
-        el.matches(".sec-head, h2") ? [0] :
-        el.matches(".about-text, .about-stats, .skills") ? [1] :
-        el.matches(".card") ? [2, 3] : [3, 0];
-
-      /* Overlay: trail canvas, cursors and selection boxes */
-      const layer = document.createElement("div");
-      layer.className = "asm-layer";
-      layer.setAttribute("aria-hidden", "true");
-      const cv = document.createElement("canvas");
-      cv.className = "asm-trail";
-      const ctx = cv.getContext("2d");
-      layer.append(cv);
-      let W = 0, H = 0;
-      const size = () => {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        W = innerWidth; H = innerHeight;
-        cv.width = W * dpr; cv.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-      };
-      size();
-      addEventListener("resize", size);
-
-      const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5.5 3v16.5l4.2-3.9 2.7 5.9 2.6-1.2-2.6-5.8H18z"/></svg>';
-      const cursors = Array.from({ length: COUNT }, (_, i) => {
-        const white = i % 2 === 0;
-        const tone = white ? "is-white" : "is-black";
-        const el = document.createElement("div");
-        el.className = "asm-cur " + tone;
-        el.innerHTML = '<span class="asm-rip"></span><span class="asm-tilt"><span class="asm-ptr">' +
-          (touch ? '<i class="asm-dot"></i>' : ARROW) + "</span></span>";
-        const box = document.createElement("div");
-        box.className = "asm-box " + tone;
-        box.innerHTML = "<i></i><i></i><i></i><i></i><b></b>";
-        layer.append(box, el);
-        return {
-          i, el, box, tilt: el.querySelector(".asm-tilt"), ptr: el.querySelector(".asm-ptr"), rip: el.querySelector(".asm-rip"),
-          scan: box.querySelector("b"),
-          fg: white ? "#fff" : "#000", bg: white ? "#000" : "#fff",
-          x: 0, y: 0, vx: 0, tl: 0, tlw: 0, bend: i % 2 ? -1 : 1, tw: null, trail: [], working: false
-        };
-      });
-      document.body.append(layer);
-
-      const skip = document.createElement("button");
-      skip.type = "button";
-      skip.className = "asm-skip";
-      skip.innerHTML = touch ? "Skip" : "Skip intro <kbd>Esc</kbd>";
-      document.body.append(skip);
-
-      let dead = false;
-      let introDone = false;
-      let workers = 0;
-      let loader = null;
-      const queue = [];
-
-      /* ---- Motion core: one rAF loop moves every cursor and paints the trails ---- */
-      const LIFE = 380;
-      let raf = 0, drawn = false;
-      const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
-
-      function drawTrails(now) {
-        if (drawn) ctx.clearRect(0, 0, W, H);
-        drawn = false;
-        let left = false;
-        for (const c of cursors) {
-          const p = c.trail;
-          while (p.length && now - p[0].t > LIFE) p.shift();
-          if (!p.length) continue;
-          left = true;
-          if (p.length < 2) continue;
-          drawn = true;
-          for (let pass = 0; pass < 2; pass++) {
-            ctx.strokeStyle = pass ? c.fg : c.bg;
-            for (let k = 1; k < p.length; k++) {
-              const age = (now - p[k].t) / LIFE;
-              ctx.globalAlpha = (1 - age) * (pass ? 0.9 : 0.45);
-              ctx.lineWidth = (pass ? 2.2 : 4.6) * (1 - age * 0.7);
-              ctx.beginPath();
-              ctx.moveTo(p[k - 1].x, p[k - 1].y);
-              ctx.lineTo(p[k].x, p[k].y);
-              ctx.stroke();
-            }
-          }
-        }
-        ctx.globalAlpha = 1;
-        return left;
-      }
-
-      function frame(now) {
-        raf = 0;
-        if (dead) return;
-        let busy = false;
-        for (const c of cursors) {
-          const tw = c.tw;
-          if (tw) {
-            const t = Math.min((now - tw.t0) / tw.dur, 1), e = tw.ease(t), u = 1 - e;
-            const x = u * u * tw.x0 + 2 * u * e * tw.mx + e * e * tw.x1;
-            const y = u * u * tw.y0 + 2 * u * e * tw.my + e * e * tw.y1;
-            c.vx = x - c.x; c.x = x; c.y = y;
-            c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-            c.trail.push({ x, y, t: now });
-            if (tw.onUpdate) tw.onUpdate(e);
-            if (t >= 1) tw.done(); else busy = true;
-          } else c.vx *= 0.8;
-          /* The pointer leans into its direction of travel */
-          c.tl += (clamp(c.vx * 1.1, -14, 14) - c.tl) * 0.22;
-          if (Math.abs(c.tl - c.tlw) > 0.05) { c.tilt.style.transform = `rotate(${c.tl.toFixed(2)}deg)`; c.tlw = c.tl; }
-          if (Math.abs(c.tl) > 0.05) busy = true;
-        }
-        if (drawTrails(now) || busy) kick();
-      }
-
-      const place = (c, x, y) => {
-        if (c.tw) c.tw.done();
-        c.x = x; c.y = y; c.vx = 0; c.trail.length = 0;
-        c.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      };
-
-      /* Curved flight to a point; resolves on arrival or when replaced by a newer move */
-      function fly(c, x, y, o = {}) {
-        return new Promise((res) => {
-          if (c.tw) c.tw.done();
-          const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
-          if (d < 2) { if (o.onUpdate) o.onUpdate(1); res(); return; }
-          const bend = o.straight ? 0 : Math.min(80, d * 0.18) * c.bend;
-          const tw = {
-            x0: c.x, y0: c.y, x1: x, y1: y,
-            mx: (c.x + x) / 2 - (dy / d) * bend, my: (c.y + y) / 2 + (dx / d) * bend,
-            t0: performance.now(),
-            dur: o.dur || clamp(300 + d * 0.4, 380, 820) * (o.tempo || 1),
-            ease: o.ease || eFly, onUpdate: o.onUpdate,
-            done: () => { if (c.tw === tw) c.tw = null; res(); }
-          };
-          c.tw = tw;
-          kick();
-        });
-      }
-
-      const edge = (i) => [
-        [-50, innerHeight * 0.28], [innerWidth + 50, innerHeight * 0.2],
-        [innerWidth * 0.4, innerHeight + 50], [innerWidth * 0.72, -50]
-      ][i];
-      const standby = (c) => [innerWidth - 64 - c.i * 38, innerHeight - 96 - (c.i % 2) * 34];
-
-      function summon(n) {
-        cursors.forEach((c) => {
-          if (c.i < n) { place(c, ...edge(c.i)); c.el.style.display = "block"; }
-          else c.el.style.display = "none";
-        });
-      }
-
-      async function click(c) {
-        c.ptr.animate([{ transform: "scale(1)" }, { transform: "scale(0.72)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-in-out" });
-        c.rip.animate([{ opacity: 0.9, transform: "scale(0.3)" }, { opacity: 0, transform: "scale(2.1)" }], { duration: 440, easing: "ease-out" });
-        await sleep(110);
-      }
-
-      /* Selection box: grows from the cursor like a drag-select */
-      function setBox(c, r, p) {
-        const pad = 4, s = c.box.style;
-        s.left = r.left - pad + "px"; s.top = r.top - pad + "px";
-        s.width = r.width * p + pad * 2 + "px"; s.height = r.height * p + pad * 2 + "px";
-      }
-      function openBox(c, r, p) {
-        c.box.getAnimations().forEach((a) => a.cancel());
-        setBox(c, r, p);
-        c.box.style.opacity = 1;
-      }
-      const hideBox = (c) => c.box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
-
-      /* The piece appears: slides, blurs in, wipes or pops into place */
-      function reveal(el, instant) {
-        const fx = el.dataset.a || "up";
-        if (el.matches(".sec-head")) { const s = el.closest(".reveal"); if (s) s.classList.add("visible"); }
-        if (fx === "type") typing.start(instant ? 0 : 200);
-        if (!instant) {
-          const o = { duration: 640, easing: EASE, fill: "backwards" };
-          if (fx === "wipe") {
-            el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { ...o, duration: 900, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
-            const img = el.querySelector("img");
-            if (img) img.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { ...o, duration: 1300 });
-          } else if (fx === "wipex") {
-            el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { ...o, duration: 700, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
-          } else el.animate(FX[fx] || FX.up, o);
-          if (el.dataset.kids) {
-            const kfx = FX[el.dataset.kidfx] || FX[fx] || FX.up;
-            el.querySelectorAll(el.dataset.kids).forEach((k, i) => k.animate(kfx, { duration: 520, delay: 160 + i * 70, easing: EASE, fill: "backwards" }));
-          }
-          el.querySelectorAll(".pill").forEach((p, i) => p.animate(FX.pop, { duration: 500, delay: 240 + i * 100, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }));
-        }
-        el.classList.remove("asm-h");
-      }
-
-      const onScreen = (el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.bottom > 8 && r.top < innerHeight - 8 && r.right > 8 && r.left < innerWidth - 8;
-      };
-
-      /* One job: fly to the part, drag-select it, click, build it. Off-screen parts simply appear. */
-      async function handle(c, el, tempo, quick) {
-        if (dead) return;
-        if (!onScreen(el)) { reveal(el, true); return; }
-        const r = el.getBoundingClientRect();
-        const cx = (v) => clamp(v, 12, innerWidth - 30), cy = (v) => clamp(v, 12, innerHeight - 30);
-        if (!quick && r.width >= 150 && r.height >= 48) {
-          await fly(c, cx(r.left), cy(r.top), { tempo });
-          if (dead) return;
-          openBox(c, r, 0);
-          await fly(c, cx(r.right - 8), cy(r.bottom - 8), { dur: 240 * tempo, straight: true, ease: eOut, onUpdate: (p) => setBox(c, r, p) });
-        } else {
-          await fly(c, cx(r.left + Math.min(r.width * 0.5, 200)), cy(r.top + Math.min(r.height * 0.5, 60)), { tempo });
-          if (dead) return;
-          openBox(c, r, 1);
-        }
-        if (dead) return;
-        c.scan.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${r.height}px)`, opacity: 0 }], { duration: 340, easing: "ease-in-out" });
-        await click(c);
-        if (dead) return;
-        reveal(el);
-        await sleep(90 * tempo);
-        hideBox(c);
-      }
-
-      /* After the opening, cursors share a queue of parts that scroll into view */
-      const pick = (c) => {
-        if (!queue.length) return -1;
-        const k = queue.findIndex((e) => rolesOf(e).includes(c.i));
-        return k < 0 ? 0 : k;
-      };
-      async function work(c) {
-        let idleSince = 0;
-        while (!dead) {
-          const k = pick(c);
-          if (k >= 0) {
-            const el = queue.splice(k, 1)[0];
-            idleSince = 0;
-            const quick = queue.length > 3;
-            await handle(c, el, quick ? 0.6 : 0.8, quick);
-            continue;
-          }
-          if (!idleSince) {
-            idleSince = performance.now();
-            await fly(c, ...standby(c), { tempo: 0.9 }); // wait in the corner, not off screen
-            continue;
-          }
-          if (performance.now() - idleSince > 2400) break;
-          await sleep(100);
-        }
-      }
-
-      async function park() {
-        await Promise.all(cursors.map(async (c) => {
-          if (c.el.style.display === "none" || c.working) return;
-          await fly(c, ...edge(c.i), { tempo: 0.8 });
-          if (!dead && !c.working) c.el.style.display = "none";
-        }));
-      }
-
-      function startWork(list) {
-        workers += list.length;
-        list.forEach((c) => {
-          c.working = true;
-          work(c).catch(finish).finally(() => { c.working = false; if (--workers === 0 && !dead) park(); });
-        });
-      }
-
-      /* Calls in extra cursors whenever more parts are waiting than the working ones can handle */
-      function staff() {
-        const working = cursors.filter((c) => c.working).length;
-        const want = Math.min(COUNT, Math.max(2, Math.ceil(queue.length / 2)));
-        const extra = cursors.filter((c) => !c.working).slice(0, Math.max(0, want - working));
-        extra.forEach((c) => { place(c, ...edge(c.i)); c.el.style.display = "block"; });
-        if (extra.length) startWork(extra);
-      }
-
-      const byPosition = (a, b) => {
-        const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
-        return (Math.round(A.top / 20) - Math.round(B.top / 20)) || (A.left - B.left);
-      };
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); } });
-        if (!queue.length || dead || !introDone) return;
-        queue.sort(byPosition);
-        staff();
-      }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-
-      /* ---- Loading screen: the cursors gather around the mark while it counts up ---- */
-      function makeLoader() {
-        const L = document.createElement("div");
-        L.className = "asm-load";
-        L.setAttribute("aria-hidden", "true");
-        L.innerHTML = '<i class="asm-lp t"></i><i class="asm-lp b"></i>' +
-          `<div class="asm-lc"><div class="asm-mark">${esc(CONFIG.initials)}<span class="asm-caret"></span></div>` +
-          '<div class="asm-bar"><i></i></div><div class="asm-meta"><span>Assembling portfolio</span><b>000</b></div></div>' +
-          `<span class="asm-corner tl">${esc(CONFIG.name)}</span><span class="asm-corner br">${new Date().getFullYear()}</span>`;
-        document.body.append(L);
-        return L;
-      }
-      function count(L, ms) {
-        const bar = L.querySelector(".asm-bar i"), num = L.querySelector(".asm-meta b");
-        return new Promise((res) => {
-          const t0 = performance.now();
-          (function step(now) {
-            if (dead) return res();
-            const p = clamp((now - t0) / ms, 0, 1), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-            bar.style.transform = `scaleX(${e})`;
-            num.textContent = String(Math.round(e * 100)).padStart(3, "0");
-            p < 1 ? requestAnimationFrame(step) : res();
-          })(t0);
-        });
-      }
-      function exitLoader(L) {
-        const o = { duration: 720, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards", delay: 140 };
-        L.querySelector(".asm-lc").animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 300, easing: "ease-in", fill: "forwards" });
-        L.querySelectorAll(".asm-corner").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }));
-        const a = L.querySelector(".t").animate([{ transform: "none" }, { transform: "translateY(-101%)" }], o);
-        L.querySelector(".b").animate([{ transform: "none" }, { transform: "translateY(101%)" }], o);
-        a.finished.then(() => L.remove()).catch(() => {});
-      }
-
-      /* Ends everything at once: shows the whole page and removes the cursors */
-      function finish() {
-        if (dead) return;
-        dead = true;
-        io.disconnect();
-        removeEventListener("keydown", onKey);
-        removeEventListener("resize", size);
-        cancelAnimationFrame(raf);
-        cursors.forEach((c) => { if (c.tw) c.tw.done(); });
-        document.querySelectorAll(".asm-h").forEach((el) => el.classList.remove("asm-h"));
-        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
-        typing.finishNow();
-        layer.remove();
-        skip.remove();
-        if (loader) loader.remove();
-      }
-      const onKey = (e) => { if (e.key === "Escape") finish(); };
-      addEventListener("keydown", onKey);
-      skip.addEventListener("click", finish);
-
-      html.classList.add("asm-ready");
-      setTimeout(() => { if (!introDone) finish(); }, 25000); // safety net
-
-      (async () => {
-        try {
-          const fonts = Promise.race([document.fonts ? document.fonts.ready : null, sleep(800)]);
-          loader = makeLoader();
-          summon(COUNT);
-          const mx = innerWidth / 2, my = innerHeight / 2;
-          const rx = Math.min(190, innerWidth * 0.32), ry = Math.min(104, innerHeight * 0.2);
-          const spots = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-          await Promise.all([count(loader, 1150), fonts, ...cursors.map(async (c) => {
-            await sleep(c.i * 90);
-            await fly(c, mx + spots[c.i][0] * rx, my + spots[c.i][1] * ry, { tempo: 1.1 });
-          })]);
-          if (dead) return;
-          await Promise.all(cursors.map(click)); // all four click together: the build starts
-          if (dead) return;
-          exitLoader(loader);
-          await sleep(260);
-          await Promise.all(PLAN.map(async (list, i) => {
-            await sleep(i * 140);
-            for (const el of list) { if (dead) return; await handle(cursors[i], el, 0.8); }
-          }));
-          if (dead) return;
-          await Promise.all(cursors.map(click)); // finishing click, together
-          introDone = true;
-          skip.remove();
-          document.querySelectorAll(".asm-h").forEach((el) => { if (!introSet.has(el)) io.observe(el); });
-          startWork(cursors);
-        } catch (e) { finish(); }
-      })();
-    }
-
-    renderContent();
-    initTheme();
-    const typing = initTyping();
-    initPortrait();
-    initReveal();
-    initProgress();
-    initActiveLink();
-    initStagger();
-    initCardEffects();
-    initProjects();
-    initMenu();
-    initClock();
-    initCopyEmail();
-    initPalette();
-    initTypingTest();
-    initShortcuts();
-    initStats();
-    initAssemble(typing);
-  
-    /* Looping decoration only runs while it is on screen, and the tab is visible */
-    (function () {
-      const hero = document.querySelector(".hero"); if (!hero || !("IntersectionObserver" in window)) return;
-      new IntersectionObserver((es) => es.forEach((e) => hero.classList.toggle("off", !e.isIntersecting)), { threshold: 0 }).observe(hero);
-      document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("tab-hidden", document.hidden));
-    })();
-</script>
-
 </body>
 </html>

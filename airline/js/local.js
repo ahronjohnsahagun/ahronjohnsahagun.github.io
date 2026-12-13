@@ -1,4 +1,4 @@
-/* Local destinations (Philippines): the home section, the Fly here drawer, the Details modal and the Travel guide page.
+/* Local destinations (Philippines): the home section, the Fly here drawer, and the Travel guide page.
    Content lives in js/data/philippines.js. Styles are in css/local.css.
    Uses the existing drawer (App.openDrawer), router (App.go / views.local) and flight search (App.searchHash).
    Flights: this file never shows schedules, fares or airline availability. It shows airports, distance and an
@@ -87,15 +87,14 @@
   function card(d, i) {
     const L = d.layout || {}, h = hint(d), span = L.span || 2;
     return `<article class="ph-card s${span}${L.feat ? " is-feat" : ""}" data-id="${d.id}" style="--tint:${d.tint};--i:${i}">
-      <button type="button" class="ph-media" data-act="details" aria-label="${esc(d.name)}: open details">
+      <button type="button" class="ph-media" data-act="fly" aria-label="${esc(d.name)}: flight information">
         <span class="ph-img">${pimg(heroOf(d), L.feat ? 1600 : 1000, `${d.name}: ${heroOf(d).cap}`, { wiki: d.wiki, eager: i < 2 })}</span>
         <span class="ph-chip">${esc(d.area.split(" · ").pop())}</span><span class="ph-chip r mono">${esc(gateways(d)[0])}</span>
       </button>
       <div class="ph-body">
         <div class="ph-txt">
           <h3 class="ph-name">${esc(d.name)}</h3>
-          <p class="ph-blurb">${esc(d.blurb)}</p>
-          <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li><li>${icon("cal")}<span>Best ${esc(d.best)}</span></li></ul>
+          <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li><li class="ph-best">${icon("cal")}<span>Best ${esc(d.best)}</span><span class="ph-seas" role="img" aria-label="Best months: ${esc(d.best)}">${d.months.split("").map((c) => `<i class="m-${c}"></i>`).join("")}</span></li></ul>
         </div>
         <button type="button" class="ph-fly" data-act="fly" aria-label="Fly here: flight information for ${esc(d.name)}">${icon("plane")}<span>Fly here</span></button>
       </div>
@@ -107,14 +106,14 @@
     host.classList.add("ph-wrap");
     host.innerHTML = `<header class="ph-head"><div class="ph-head-t"><h2 class="display" id="h-local">Local Destinations <em>Philippines</em></h2><p>Eight islands and cities, from Luzon to Mindanao. Tap a place to see what makes it special, or fly there in a tap.</p></div></header>
       <div class="ph-grid">${DATA.map(card).join("")}</div>
-      <p class="ph-foot">${icon("info")}<span>Hero photos are supplied by the site owner; other photos are from Wikimedia Commons, with file links in each destination’s Details. Flight times are estimates from airport coordinates, not schedules.</span></p>`;
+      <p class="ph-foot">${icon("info")}<span>Hero photos are supplied by the site owner; other photos are from Wikimedia Commons. Flight times are estimates from airport coordinates, not schedules.</span></p>`;
     host.addEventListener("click", (e) => {
       const c = e.target.closest(".ph-card"); if (!c) return;
       const t = e.target.closest("[data-act]"), id = c.dataset.id;
-      if (!t) { if (!e.target.closest("a,button")) openDetails(id, c.querySelector(".ph-media")); return; }
+      if (!t) { if (!e.target.closest("a,button")) busy(c.querySelector(".ph-fly"), () => openFly(id)); return; }
       if (t.dataset.act === "guide") return;
       e.preventDefault();
-      if (t.dataset.act === "fly") busy(t, () => openFly(id)); else openDetails(id, t);
+      busy(t.classList.contains("ph-media") ? c.querySelector(".ph-fly") : t, () => openFly(id));
     });
     if (window.__phScroll) { window.__phScroll = false; requestAnimationFrame(() => host.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" })); }
   }
@@ -130,7 +129,6 @@
 
   function openFly(id) {
     const d = byId(id); if (!d) return;
-    closeDetailsSoft();
     const st = { ap: d.fly.airports[0].code, from: d.fly.origin };
     const dr = App().openDrawer(`<div class="drawer-img ph-dimg" style="--tint:${d.tint}"><span class="ph-img">${pimg(heroOf(d), 960, heroOf(d).cap, { wiki: d.wiki, eager: true })}</span><h2>${esc(d.name)}</h2><button type="button" class="drawer-close" aria-label="Close">${icon("x")}</button></div><div class="drawer-b ph-flyb"></div>`, `Flights to ${d.name}`);
     const body = $(".ph-flyb", dr);
@@ -161,83 +159,20 @@
       const ap = e.target.closest("[data-ap]"), fr = e.target.closest("[data-from]"), go = e.target.closest("[data-go]");
       if (ap) { st.ap = ap.dataset.ap; paint(); const n = $(`[data-ap="${st.ap}"]`, dr); if (n) n.focus(); }
       else if (fr) { st.from = fr.dataset.from; paint(); const n = $(`[data-from="${st.from}"]`, dr); if (n) n.focus(); }
-      else if (go) busy(go, () => { const app = App(), q = Object.assign({}, app.S.q, { from: st.from, to: st.ap }); app.S.q = q; app.save(); app.closeDrawer(); closeDetails(true); app.go(app.searchHash(q)); });
+      else if (go) busy(go, () => { const app = App(), q = Object.assign({}, app.S.q, { from: st.from, to: st.ap }); app.S.q = q; app.save(); app.closeDrawer(); app.go(app.searchHash(q)); });
     });
     paint();
   }
 
-  /* ---------- Details modal ---------- */
-  let modal = null, modalBg = null, modalReturn = null;
-  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const MLBL = { p: "Best time", g: "Good", s: "Mixed weather", w: "Wet or typhoon risk" };
   const credit = (d) => [heroOf(d)].concat(d.photos.gallery).map((p) => ({ f: p.files[0], cap: p.cap })).filter((x) => filePage(x.f))
     .map((x) => `<a href="${filePage(x.f)}" target="_blank" rel="noopener noreferrer">${esc(x.cap)}</a>`).join(" · ");
-  function detailsHTML(d, i) {
-    const prev = DATA[(i + DATA.length - 1) % DATA.length], next = DATA[(i + 1) % DATA.length];
-    return `<button type="button" class="ph-x" aria-label="Close details">${icon("x")}</button>
-      <header class="ph-m-hero" style="--tint:${d.tint}"><span class="ph-img">${pimg(heroOf(d), 1600, `${d.name}: ${heroOf(d).cap}`, { wiki: d.wiki, eager: true })}</span>
-        <div class="ph-m-title"><span class="ph-chip">${esc(d.area)}</span><h2 id="phm-t">${esc(d.name)}</h2><p>${esc(d.scene)}</p></div></header>
-      <div class="ph-m-body">
-        <div class="ph-facts4"><div><span>Best time</span><b>${esc(d.best)}</b></div><div><span>Suggested stay</span><b>${esc(d.stay)}</b></div><div><span>Fly into</span><b class="mono">${gateways(d).join(" · ")}</b></div><div><span>Region</span><b>${esc(d.area.split(" · ").pop())}</b></div></div>
-        <section class="ph-ms"><h3>Overview</h3><p class="ph-lead">${esc(d.overview)}</p></section>
-        <section class="ph-ms"><h3>Famous attractions</h3><ol class="ph-attr">${d.attractions.map((a, k) => `<li><span class="ph-num">${k + 1}</span><div><b>${esc(a[0])}</b><p>${esc(a[1])}</p></div></li>`).join("")}</ol></section>
-        <div class="ph-two"><section class="ph-ms"><h3>Must-visit places</h3><ul class="ph-pins">${d.mustVisit.map((x) => `<li>${icon("pin")}<span>${esc(x)}</span></li>`).join("")}</ul></section>
-          <section class="ph-ms"><h3>Popular activities</h3><ul class="ph-chips">${d.activities.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section></div>
-        <section class="ph-ms"><h3>Best time to visit</h3><ul class="ph-months" aria-label="Month by month">${d.months.split("").map((c, k) => `<li class="m-${c}"><i></i><b>${MON[k]}</b><span class="sr">${MLBL[c]}</span></li>`).join("")}</ul>
-          <ul class="ph-legend">${["p", "g", "s", "w"].map((c) => `<li class="m-${c}"><i></i>${MLBL[c]}</li>`).join("")}</ul><p class="small muted">${esc(d.bestNote)} A general climate guide, not a forecast.</p></section>
-        <section class="ph-ms"><h3>Local highlights</h3><ul class="ph-hl">${d.highlights.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
-        <section class="ph-ms"><h3>Gallery</h3><div class="ph-gal">${d.photos.gallery.map((g) => `<figure><span class="ph-img">${pimg(g, 1000, g.cap)}</span><figcaption>${esc(g.cap)}</figcaption></figure>`).join("")}</div>
-          <p class="ph-credit">Photos from Wikimedia Commons: ${credit(d)}</p></section>
-      </div>
-      <footer class="ph-m-foot"><div class="ph-m-act">${flyBtn(d.id, "lg")}<a class="btn lg ph-b2" href="#/local/${d.id}">${ICON.guide}<span>Travel guide</span></a></div>
-        <div class="ph-m-nav"><button type="button" class="btn ghost sm" data-step="${prev.id}" aria-label="Previous destination: ${esc(prev.name)}">${ICON.back}<span>${esc(prev.name)}</span></button><button type="button" class="btn ghost sm" data-step="${next.id}" aria-label="Next destination: ${esc(next.name)}"><span>${esc(next.name)}</span>${ICON.arrow}</button></div></footer>`;
-  }
-  function openDetails(id, trigger) {
-    const d = byId(id), i = DATA.indexOf(d); if (!d) return;
-    const stepping = !!modal;
-    if (!stepping) modalReturn = trigger || document.activeElement;
-    closeDetailsSoft();
-    modalBg = document.createElement("div"); modalBg.className = "ph-modal-bg";
-    modal = document.createElement("div"); modal.className = "ph-modal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "phm-t");
-    modal.innerHTML = detailsHTML(d, i);
-    document.body.append(modalBg, modal);
-    document.documentElement.classList.add("ph-lock");
-    modalBg.addEventListener("click", () => closeDetails());
-    modal.addEventListener("click", (e) => {
-      if (e.target.closest(".ph-x")) { closeDetails(); return; }
-      const s = e.target.closest("[data-step]"); if (s) { openDetails(s.dataset.step); return; }
-      const f = e.target.closest('[data-act="fly"]'); if (f) { e.preventDefault(); busy(f, () => openFly(f.dataset.id)); return; }
-      if (e.target.closest('a[href^="#/local/"]')) closeDetails(true);
-    });
-    modal.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { e.stopPropagation(); closeDetails(); return; }
-      if (e.key !== "Tab") return;
-      const f = $$("button:not([disabled]), a[href]", modal); if (!f.length) return;
-      const a = f[0], z = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
-    });
-    modal.scrollTop = 0;
-    $(".ph-x", modal).focus({ preventScroll: true });
-  }
-  function closeDetailsSoft() {
-    if (modal) { modal.remove(); modal = null; }
-    if (modalBg) { modalBg.remove(); modalBg = null; }
-  }
-  function closeDetails(skipFocus) {
-    if (!modal) return;
-    closeDetailsSoft();
-    document.documentElement.classList.remove("ph-lock");
-    const r = modalReturn; modalReturn = null;
-    if (!skipFocus && r && r.isConnected && r.focus) r.focus({ preventScroll: true });
-  }
-  window.addEventListener("hashchange", () => closeDetails(true));
 
   /* ---------- Travel guide page (#/local/<id>) ---------- */
   const SECTIONS = [["phg-itin", "Itinerary"], ["phg-places", "Places"], ["phg-go", "Getting there & around"], ["phg-cost", "Costs"], ["phg-stay", "Where to stay"], ["phg-food", "Food"], ["phg-remind", "Reminders"]];
   function guide(r, main) {
     const d = byId(r.parts[1]);
     if (!d) { App().go("#/"); return; }
-    closeDetails(true); wireImages();
+    wireImages();
     App().title(`${d.name} travel guide`);
     const g = d.guide, h = hint(d), others = DATA.filter((x) => x.id !== d.id);
     const sec = (id, eyebrow, title, intro, inner) => `<section class="sec reveal" id="${id}"><div class="sec-head"><div><span class="eyebrow">${eyebrow}</span><h2 class="display">${title}</h2>${intro ? `<p>${intro}</p>` : ""}</div></div>${inner}</section>`;
@@ -246,7 +181,7 @@
         <div class="wrap phg-hero-in"><a class="phg-back" href="#/" data-back>${ICON.back}<span>Local destinations</span></a>
           <div><span class="ph-chip">${esc(d.area)} · Travel guide</span><h1 id="phg-h1">${esc(d.name)}</h1><p class="phg-tag">${esc(g.tagline)}</p></div></div></header>
       <div class="wrap phg-bar"><div class="phg-facts"><span><b>Best time</b>${esc(d.best)}</span><span><b>Suggested stay</b>${esc(d.stay)}</span><span><b>Fly into</b><i class="mono">${gateways(d).join(" · ")}</i></span><span><b>Flight from ${esc(h.from)}</b>≈ ${h.dur}</span></div>
-        <div class="phg-cta">${flyBtn(d.id, "lg")}<button type="button" class="btn lg ph-b2" data-act="details" data-id="${d.id}">${icon("info")}<span>Details</span></button></div></div>
+        <div class="phg-cta">${flyBtn(d.id, "lg")}</div></div>
       <nav class="phg-nav" aria-label="Guide sections"><div class="wrap">${SECTIONS.map((s, i) => `<button type="button" data-s="${s[0]}"${i ? "" : ' class="on"'}>${s[1]}</button>`).join("")}</div></nav>
       <div class="wrap">
         ${sec("phg-itin", "Suggested itinerary", `${g.itinerary.length} days in <em>${esc(d.name)}</em>`, "A relaxed plan you can copy or trim. Swap days around to match the weather and your flights.", `<div class="phg-days">${g.itinerary.map((day) => `<div class="phg-day"><h3>${esc(day.t)}</h3><ul>${day.s.map((s) => { const p = split(s); return `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`; }).join("")}</ul></div>`).join("")}</div>`)}
@@ -271,7 +206,7 @@
       const back = e.target.closest("[data-back]"); if (back) { window.__phScroll = true; return; }
       const t = e.target.closest("[data-act]"); if (!t) return;
       e.preventDefault();
-      if (t.dataset.act === "fly") busy(t, () => openFly(t.dataset.id)); else if (t.dataset.act === "details") openDetails(t.dataset.id, t);
+      if (t.dataset.act === "fly") busy(t, () => openFly(t.dataset.id));
     });
     // section nav
     const nav = $(".phg-nav", main), btns = $$("button", nav);
@@ -297,5 +232,5 @@
     });
   }
 
-  window.PHLocal = { mount, guide, openFly, openDetails };
+  window.PHLocal = { mount, guide, openFly };
 })();

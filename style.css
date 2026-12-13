@@ -1713,7 +1713,7 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .bn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .bn-copy { min-width: 0; max-width: 400px; }
 .bn-logo { display: flex; align-items: center; gap: 8px; font: 600 1rem var(--font); }
-.bn-logo i { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 70% 28%, #f6b95b 0 18%, transparent 19%), #2f7de1; }
+.bn-logo i { width: 28px; height: 28px; background: url("airline/img/mark.svg") center / contain no-repeat; }
 .bn-logo span { padding: 2px 9px; border-radius: 999px; font: 600 .6rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #ffd48a; border: 1px solid rgba(255,212,138,.45); }
 .bn h4 { margin: 12px 0 8px; font: 400 clamp(24px, 5.2cqw, 46px)/1.04 "Instrument Serif", Georgia, serif; text-wrap: balance; }
 .bn h4 em { color: #f6b95b; }

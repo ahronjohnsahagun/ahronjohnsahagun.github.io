@@ -229,7 +229,7 @@
     return list;
   }
 
-  /* ---------- Hero spotlight: the caption in the hero changes with each photo; dots sit at the top centre ---------- */
+  /* ---------- Hero spotlight: caption changes with each photo; thumbnails pick a place ---------- */
   const slideUrl = (h) => UI.photoUrl(h.dest || "hero", h.photo, 1800);
   function heroCarousel(hero, slides) {
     const ctl = hero && hero.querySelector(".hero-ctl");
@@ -263,6 +263,8 @@
       dots.forEach((d, n) => { d.classList.toggle("on", n === i); d.setAttribute("aria-current", n === i ? "true" : "false"); d.classList.remove("run"); });
       hero.style.setProperty("--glow", slides[i].glow || "#f4b860");
       load(i); load(step(i, 1));
+      const rail = dots[i].parentNode; // keep the current thumbnail in view without moving the page
+      rail.scrollTo({ left: dots[i].offsetLeft - (rail.clientWidth - dots[i].offsetWidth) / 2, behavior: instant || still ? "auto" : "smooth" });
       void dots[i].offsetWidth; // restart the progress animation
       if (!still) dots[i].classList.add("run");
       clearTimeout(swapT);
@@ -275,7 +277,7 @@
       const g = e.target.closest(".hc-go"); if (!g) return;
       if (g.dataset.dest) destDrawer(g.dataset.dest); else $("#search").scrollIntoView({ behavior: "smooth", block: "center" });
     });
-    // the dot's progress animation ends → go to the next place
+    // the thumbnail's progress animation ends → go to the next place
     ctl.addEventListener("animationend", (e) => { if (e.target.closest(".hd") && hero.isConnected) next(false); });
     // hold the current slide while the pointer or keyboard focus is on the dots or the caption
     const hold = (v) => ctl.classList.toggle("hold", v);
@@ -292,16 +294,13 @@
     title("International flights");
     const routes = (window.FEATURED_ROUTES || []).map(([f, t, id]) => ({ f, t, d: dest(id), best: SAMPLE_WINDOW(f, t) }));
     const ns = nonstopsFrom("MNL").slice(0, 8);
-    const HS = window.HERO_SLIDES || [{ photo: window.HERO_PHOTO, place: "Above the clouds", sub: "", pos: "center 40%" }];
-    const lead = `Search ${E.AIRPORTS.length} airports in ${new Set(E.AIRPORTS.map((a) => a.cc)).size} countries, compare ${E.AIRLINES.length} airlines, pick your cabin and seat, and walk away with a boarding pass — all in a portfolio demo running on sample data.`;
-    HS[0] = Object.assign({}, HS[0], { sub: lead });
+    const HS = window.HERO_SLIDES;
     main.innerHTML = `<section class="hero"><div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-slides" aria-hidden="true">${HS.map((h, i) => `<div class="hs${i === 0 ? " on" : ""}" data-i="${i}" style="background-position:${UI.photoPos(h.dest || "hero", h.pos)}${i === 0 && slideUrl(h) ? `;background-image:url('${slideUrl(h)}')` : ""}"></div>`).join("")}</div>
-        <div class="hero-ctl" role="group" aria-roledescription="carousel" aria-label="Featured places">
-          <div class="hc-nav"><div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}"><i></i></button>`).join("")}</div></div>
-        </div>
         <div class="wrap hero-main">
           <div class="hc-cap" aria-live="off"><span class="eyebrow hc-n"></span><h1 class="hc-p"></h1><p class="lead hc-s"></p><button type="button" class="btn sm glassbtn hc-go"></button></div>
-          <div class="hero-stats"><div><b>${E.AIRPORTS.length}</b><span>Airports</span></div><div><b>${E.AIRLINES.length}</b><span>Airlines</span></div><div><b>${Object.keys(E.TYPES).length}</b><span>Aircraft types</span></div><div><b>4</b><span>Cabin classes</span></div></div></div></section>
+          <div class="hero-ctl" role="group" aria-roledescription="carousel" aria-label="Featured destinations">
+            <div class="hc-dots">${HS.map((h, i) => `<button type="button" class="hd${i === 0 ? " on" : ""}" data-i="${i}" aria-label="Show ${esc(h.place)}">${UI.img(h.dest, h.photo, 320, "")}<span>${esc(h.place)}</span><i></i></button>`).join("")}</div>
+          </div></div></section>
       <div class="wrap search-dock" id="search"></div>
 
       <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><span class="eyebrow">Featured destinations</span><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Fifteen places worth the long-haul. Tap “Fly here” to drop one into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>

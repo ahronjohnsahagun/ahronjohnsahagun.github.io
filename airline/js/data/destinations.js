@@ -71,14 +71,12 @@ window.FEATURED_ROUTES = [
   ["MNL", "DXB", "dubai"], ["MNL", "LHR", "london"], ["MNL", "SYD", "sydney"], ["MNL", "BKK", "bangkok"]
 ];
 
-window.HERO_PHOTO = "photo-1436491865332-7a61a109cc05";
-
-/* Home-page hero spotlights (10). The big caption in the hero shows the current one, the dots at the top centre
+/* Home-page destination showcase. The big caption shows the current place, the thumbnails under it
    jump between them, and they rotate on their own (also swipe, ← → keys).
    `title` splits into lines with "|" (HTML allowed, <em> turns gold); leave it out for "Fly to|<em>Place.</em>".
    `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows. */
 window.HERO_SLIDES = [
-  { photo: "photo-1436491865332-7a61a109cc05", place: "Above the clouds", title: "Every journey starts|<em>with a lakbay.</em>", sub: "Your window seat is waiting. Pick a route and go.", dest: null, glow: "#f4b860", pos: "center 40%" },
+  { photo: "https://images.pexels.com/photos/16336376/pexels-photo-16336376.jpeg", place: "Seoul", sub: "Palace gates, spring blossoms and late-night street food.", dest: "seoul", glow: "#ff7eb0", pos: "center 50%" },
   { photo: "photo-1514282401047-d79a71a590e8", place: "Maldives", sub: "Overwater villas and house reefs, a seaplane away.", dest: "maldives", glow: "#22c3c8", pos: "center 55%" },
   { photo: "photo-1754379446407-215d8afdd1ff", place: "Tokyo", sub: "Tokyo Tower over a sea of skyscrapers, and quiet shrines a short train ride away.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
   { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },

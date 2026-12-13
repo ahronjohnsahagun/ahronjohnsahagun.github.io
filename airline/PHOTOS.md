@@ -5,49 +5,48 @@ Landscape or square, at least 1600 px on the long side. One photo per slot, neve
 
 | File name | Shows |
 |---|---|
-| `paris.jpg` | Paris: cards, routes, hero |
+| `paris.jpg` | Paris: cards, routes, showcase |
 | `paris-1.jpg` | Eiffel Tower |
 | `paris-2.jpg` | Seine River Cruise |
-| `tokyo.jpg` | Tokyo: cards, routes, hero |
+| `tokyo.jpg` | Tokyo: cards, routes, showcase |
 | `tokyo-1.jpg` | Tokyo Skytree |
 | `tokyo-2.jpg` | Senso-ji Temple |
-| `seoul.jpg` | Seoul: cards, routes, hero |
+| `seoul.jpg` | Seoul: cards, routes, showcase |
 | `seoul-1.jpg` | Gyeongbokgung Palace |
 | `seoul-2.jpg` | N Seoul Tower |
-| `switzerland.jpg` | Swiss Alps: cards, routes, hero |
+| `switzerland.jpg` | Swiss Alps: cards, routes, showcase |
 | `switzerland-1.jpg` | Matterhorn |
 | `switzerland-2.jpg` | Lake Lucerne |
-| `bali.jpg` | Bali: cards, routes, hero |
+| `bali.jpg` | Bali: cards, routes, showcase |
 | `bali-1.jpg` | Tanah Lot |
 | `bali-2.jpg` | Tegallalang Rice Terraces |
-| `rome.jpg` | Rome: cards, routes, hero |
+| `rome.jpg` | Rome: cards, routes, showcase |
 | `rome-1.jpg` | Colosseum |
 | `rome-2.jpg` | Trevi Fountain |
-| `london.jpg` | London: cards, routes, hero |
+| `london.jpg` | London: cards, routes, showcase |
 | `london-1.jpg` | Tower Bridge |
 | `london-2.jpg` | Big Ben & Westminster |
-| `dubai.jpg` | Dubai: cards, routes, hero |
+| `dubai.jpg` | Dubai: cards, routes, showcase |
 | `dubai-1.jpg` | Burj Khalifa |
 | `dubai-2.jpg` | Dubai Marina |
-| `newyork.jpg` | New York: cards, routes, hero |
+| `newyork.jpg` | New York: cards, routes, showcase |
 | `newyork-1.jpg` | Central Park |
 | `newyork-2.jpg` | Brooklyn Bridge |
-| `sydney.jpg` | Sydney: cards, routes, hero |
+| `sydney.jpg` | Sydney: cards, routes, showcase |
 | `sydney-1.jpg` | Sydney Opera House |
 | `sydney-2.jpg` | Bondi Beach |
-| `singapore.jpg` | Singapore: cards, routes, hero |
+| `singapore.jpg` | Singapore: cards, routes, showcase |
 | `singapore-1.jpg` | Gardens by the Bay |
 | `singapore-2.jpg` | Marina Bay Sands |
-| `maldives.jpg` | Maldives: cards, routes, hero |
+| `maldives.jpg` | Maldives: cards, routes, showcase |
 | `maldives-1.jpg` | Overwater Villas |
 | `maldives-2.jpg` | Coral reef, underwater, no snorkellers |
-| `hongkong.jpg` | Hong Kong: cards, routes, hero |
+| `hongkong.jpg` | Hong Kong: cards, routes, showcase |
 | `hongkong-1.jpg` | Victoria Peak |
 | `hongkong-2.jpg` | Tian Tan Buddha |
-| `bangkok.jpg` | Bangkok: cards, routes, hero |
+| `bangkok.jpg` | Bangkok: cards, routes, showcase |
 | `bangkok-1.jpg` | Grand Palace |
 | `bangkok-2.jpg` | Wat Arun |
-| `amsterdam.jpg` | Amsterdam: cards, routes, hero |
+| `amsterdam.jpg` | Amsterdam: cards, routes, showcase |
 | `amsterdam-1.jpg` | Canal Ring |
 | `amsterdam-2.jpg` | Rijksmuseum |
-| `hero.jpg` | Above the clouds (opening slide) |

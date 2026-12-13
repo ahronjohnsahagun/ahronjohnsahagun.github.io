@@ -3,7 +3,6 @@
 .doc-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; background: #0b1b33; color: #fff; flex-wrap: wrap; }
 .doc-brand { display: flex; align-items: center; gap: 12px; }
 .doc-brand .lk-mark { width: 30px; height: 30px; }
-.doc-brand .lk-mark::before { background: #0b1b33 !important; width: 20px; height: 20px; }
 .doc-brand b { display: block; font-size: 20px; letter-spacing: -.02em; }
 .doc-brand span { display: block; font-size: 12px; color: #b8c4da; }
 .doc-ref { text-align: right; }

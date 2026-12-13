@@ -257,10 +257,10 @@
   }
 
   /* ---------- Images with graceful fallback ---------- */
-  const unsplash = (id, w) => id.startsWith("https:") ? `${id}?auto=compress&cs=tinysrgb&w=${w}` : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
+  const unsplash = (id, w, q = 72) => id.startsWith("https:") ? `${id}?auto=compress&cs=tinysrgb&w=${w}` : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=${q}`;
   /* A slot's own checked photo wins; otherwise the Unsplash id (unless only checked photos are allowed). */
   const own = (slot) => (window.PHOTOS || {})[slot] || null;
-  const photoUrl = (slot, id, w) => own(slot) ? own(slot).src : (id && !window.PHOTOS_VERIFIED_ONLY ? unsplash(id, w) : "");
+  const photoUrl = (slot, id, w, q) => own(slot) ? own(slot).src : (id && !window.PHOTOS_VERIFIED_ONLY ? unsplash(id, w, q) : "");
   const photoPos = (slot, fallback) => (own(slot) && own(slot).pos) || fallback || "center";
   const img = (slot, id, w, alt) => {
     const src = photoUrl(slot, id, w);

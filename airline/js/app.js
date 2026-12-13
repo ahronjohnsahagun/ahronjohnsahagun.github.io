@@ -230,7 +230,7 @@
   }
 
   /* ---------- Hero spotlight: caption changes with each photo; thumbnails pick a place ---------- */
-  const slideUrl = (h) => UI.photoUrl(h.dest || "hero", h.photo, 1800);
+  const slideUrl = (h) => UI.photoUrl(h.dest || "hero", h.photo, 2400, 85);
   function heroCarousel(hero, slides) {
     const ctl = hero && hero.querySelector(".hero-ctl");
     if (!hero || slides.length < 2) { if (ctl) ctl.hidden = true; return; }
@@ -252,7 +252,7 @@
     const lines = (h) => (h.title || `Fly to|<em>${esc(h.place)}.</em>`).split("|").map((t) => `<span class="ln"><span>${t}</span></span>`).join("");
     function fillCaption(i) {
       const h = slides[i];
-      cap.n.textContent = `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} · Spotlight`;
+      cap.n.textContent = `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")} · Best of Europe`;
       cap.p.innerHTML = lines(h); cap.s.textContent = h.sub || "";
       cap.go.textContent = h.dest ? `Explore ${h.place}` : "Search flights"; cap.go.dataset.dest = h.dest || "";
       capEl.classList.remove("out", "hc-in"); void capEl.offsetWidth; if (!still) capEl.classList.add("hc-in");

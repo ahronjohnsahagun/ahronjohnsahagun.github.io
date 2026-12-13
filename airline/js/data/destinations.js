@@ -76,14 +76,9 @@ window.FEATURED_ROUTES = [
    `title` splits into lines with "|" (HTML allowed, <em> turns gold); leave it out for "Fly to|<em>Place.</em>".
    `dest` links to a featured destination (opens its details); `glow` tints the page glow while that slide shows. */
 window.HERO_SLIDES = [
-  { photo: "https://images.pexels.com/photos/16336376/pexels-photo-16336376.jpeg", place: "Seoul", sub: "Palace gates, spring blossoms and late-night street food.", dest: "seoul", glow: "#ff7eb0", pos: "center 50%" },
-  { photo: "photo-1514282401047-d79a71a590e8", place: "Maldives", sub: "Overwater villas and house reefs, a seaplane away.", dest: "maldives", glow: "#22c3c8", pos: "center 55%" },
-  { photo: "photo-1754379446407-215d8afdd1ff", place: "Tokyo", sub: "Tokyo Tower over a sea of skyscrapers, and quiet shrines a short train ride away.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
-  { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
-  { photo: "photo-1537996194471-e657df975ab4", place: "Bali", sub: "Rice terraces, temple gates and surf-break sunsets.", dest: "bali", glow: "#9ad14b", pos: "center 50%" },
   { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" },
-  { photo: "photo-1749273858638-ea678cb48e94", place: "Dubai", sub: "Sky-high decks, desert dunes at sunset and a stopover worth staying for.", dest: "dubai", glow: "#e8a548", pos: "center 50%" },
-  { photo: "photo-1496442226666-8d4d0e62e6e9", place: "New York", sub: "Broadway, bagels and a skyline that never sits still.", dest: "newyork", glow: "#7fb2ff", pos: "center 55%" },
-  { photo: "photo-1506973035872-a4ec16b8e8d9", place: "Sydney", sub: "Harbour ferries, Bondi mornings and that famous opera house.", dest: "sydney", glow: "#35b6e8", pos: "center 55%" },
-  { photo: "photo-1525625293386-3f8f99389edd", place: "Singapore", sub: "Hawker centres, garden supertrees and an airport worth visiting.", dest: "singapore", glow: "#4fd1b0", pos: "center 50%" }
+  { photo: "photo-1552832230-c0197dd311b5", place: "Rome", sub: "Two thousand years of history and a perfect carbonara around every corner.", dest: "rome", glow: "#e8a36a", pos: "center 50%" },
+  { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
+  { photo: "photo-1513635269975-59663e0ac1ad", place: "London", sub: "Royal parks, free museums and a theatre district that never sleeps.", dest: "london", glow: "#7f9cff", pos: "center 50%" },
+  { photo: "photo-1534351590666-13e3e96b5017", place: "Amsterdam", sub: "Canal-side gables, world-class museums and a bike for everyone.", dest: "amsterdam", glow: "#ff9b6a", pos: "center 55%" }
 ];

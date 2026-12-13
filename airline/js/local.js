@@ -57,11 +57,17 @@
       const im = e.target;
       if (im && im.tagName === "IMG" && im.dataset && im.dataset.f) { im.classList.add("ld"); const p = im.closest(".ph-img"); if (p) p.classList.add("is-ld"); }
     }, true);
+    /* Images that finished loading before they were attached (cache, local files) never fire a usable load event. */
+    const mark = (im) => { if (im.complete && im.naturalWidth) { im.classList.add("ld"); const p = im.closest(".ph-img"); if (p) p.classList.add("is-ld"); } };
+    const sweep = (n) => { if (n.nodeType !== 1) return; if (n.tagName === "IMG" && n.dataset.f) mark(n); else n.querySelectorAll && n.querySelectorAll("img[data-f]").forEach(mark); };
+    new MutationObserver((ms) => { ms.forEach((m) => m.addedNodes.forEach((n) => { sweep(n); setTimeout(() => sweep(n), 120); })); }).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ---------- Small helpers ---------- */
   const heroOf = (d) => d.photos.hero;
   const fmtMin = (m) => { m = Math.round(m / 5) * 5; return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
+  const PH_ORDER = ["manila", "cebu", "iloilo", "palawan", "boracay", "siargao", "bohol", "leyte"];
+  DATA.sort((x, y) => PH_ORDER.indexOf(x.id) - PH_ORDER.indexOf(y.id));
   const gateways = (d) => d.fly.airports.map((a) => a.code);
   function hint(d) {
     const O = AP(d.fly.origin), A = AP(d.fly.airports[0].code);
@@ -80,21 +86,18 @@
   /* ---------- Home section ---------- */
   function card(d, i) {
     const L = d.layout || {}, h = hint(d), span = L.span || 2;
-    return `<article class="ph-card s${span}${L.h ? " is-h" : ""}${L.rev ? " is-rev" : ""}" data-id="${d.id}" style="--tint:${d.tint};--i:${i}">
+    return `<article class="ph-card s${span}${L.feat ? " is-feat" : ""}" data-id="${d.id}" style="--tint:${d.tint};--i:${i}">
       <button type="button" class="ph-media" data-act="details" aria-label="${esc(d.name)}: open details">
-        <span class="ph-img">${pimg(heroOf(d), L.h ? 1400 : 1000, `${d.name}: ${heroOf(d).cap}`, { wiki: d.wiki, eager: i === 0 })}</span>
-        <span class="ph-chip">${esc(d.area.split(" · ").pop())}</span><span class="ph-chip r mono">${gateways(d).join(" · ")}</span>
+        <span class="ph-img">${pimg(heroOf(d), L.feat ? 1600 : 1000, `${d.name}: ${heroOf(d).cap}`, { wiki: d.wiki, eager: i < 2 })}</span>
+        <span class="ph-chip">${esc(d.area.split(" · ").pop())}</span><span class="ph-chip r mono">${esc(gateways(d)[0])}</span>
       </button>
       <div class="ph-body">
-        <span class="ph-scene">${esc(d.scene)}</span>
-        <h3 class="ph-name">${esc(d.name)}</h3>
-        <p class="ph-blurb">${esc(d.blurb)}</p>
-        <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li><li>${icon("cal")}<span>Best ${esc(d.best)}</span></li></ul>
-        <div class="ph-act">
-          <button type="button" class="btn pri ph-fly" data-act="fly" aria-label="Fly here: flight information for ${esc(d.name)}">${icon("plane")}<span>Fly here</span></button>
-          <button type="button" class="btn ph-b2" data-act="details" aria-label="Details about ${esc(d.name)}">${icon("info")}<span>Details</span></button>
-          <a class="btn ph-b2" href="#/local/${d.id}" data-act="guide" aria-label="Travel guide for ${esc(d.name)}">${ICON.guide}<span>Travel guide</span></a>
+        <div class="ph-txt">
+          <h3 class="ph-name">${esc(d.name)}</h3>
+          <p class="ph-blurb">${esc(d.blurb)}</p>
+          <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li><li>${icon("cal")}<span>Best ${esc(d.best)}</span></li></ul>
         </div>
+        <button type="button" class="ph-fly" data-act="fly" aria-label="Fly here: flight information for ${esc(d.name)}">${icon("plane")}<span>Fly here</span></button>
       </div>
     </article>`;
   }
@@ -102,9 +105,9 @@
     if (!host || !DATA.length) return;
     wireImages();
     host.classList.add("ph-wrap");
-    host.innerHTML = `<div class="sec-head"><div><span class="eyebrow">Local destinations · Philippines</span><h2 class="display" id="h-local">Discover the <em>Philippines</em></h2><p>Eight places across Luzon, the Visayas and Mindanao. See how to fly there, read what makes each one special, then open a travel guide to plan the trip.</p></div></div>
+    host.innerHTML = `<header class="ph-head"><div class="ph-head-t"><h2 class="display" id="h-local">Local Destinations <em>Philippines</em></h2><p>Eight islands and cities, from Luzon to Mindanao. Tap a place to see what makes it special, or fly there in a tap.</p></div></header>
       <div class="ph-grid">${DATA.map(card).join("")}</div>
-      <p class="ph-foot">${icon("info")}<span>Photos are from Wikimedia Commons; file links are in each destination’s Details. Flight times are estimates from airport coordinates, not schedules.</span></p>`;
+      <p class="ph-foot">${icon("info")}<span>Hero photos are supplied by the site owner; other photos are from Wikimedia Commons, with file links in each destination’s Details. Flight times are estimates from airport coordinates, not schedules.</span></p>`;
     host.addEventListener("click", (e) => {
       const c = e.target.closest(".ph-card"); if (!c) return;
       const t = e.target.closest("[data-act]"), id = c.dataset.id;

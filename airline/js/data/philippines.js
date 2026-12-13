@@ -4,7 +4,7 @@
    PHOTOS: hot-linked from Wikimedia Commons by exact file name (Special:FilePath), so every photo is tied to a named
    subject. Each slot lists fallbacks in order; if the first file fails to load the next is tried, then the lead image of
    the Wikipedia article named in `wiki`, then a plain colour panel. To use your own photo instead, put it in
-   img/local/<id>.jpg and add it first in `files` as "local:img/local/<id>.jpg".
+   img/local/<id>.jpg and add it first in `files` as "local:img/local/<id>.jpg". Manila, Iloilo, Boracay, Palawan, Siargao and Bohol already use supplied photos this way.
 
    MONTHS: 12 letters, Jan to Dec. p = best, g = good, s = shoulder (mixed weather), w = wet / typhoon risk.
    This is a general climate guide, not a forecast.
@@ -15,7 +15,7 @@ window.PH_DESTS = [
   {
     id: "manila", name: "Manila", area: "Metro Manila · Luzon", tint: "#1b2a4a", code: "MNL",
     scene: "Bonifacio Global City at night", tag: "City lights & old walls",
-    layout: { span: 4, h: true },
+    layout: { span: 6, feat: true },
     blurb: "Skyline nights in BGC, walled-city history in Intramuros and the country’s best food crawl in one capital.",
     overview: "Manila is a metro of sixteen cities and the Philippines’ main gateway. Spanish-era Intramuros sits a short ride from the glass towers of Makati and Bonifacio Global City, so one trip covers fort walls at breakfast, a museum in the afternoon and a rooftop skyline at night.",
     best: "Dec – Feb", months: "ppggswwwwsgp",
@@ -23,7 +23,7 @@ window.PH_DESTS = [
     stay: "2–4 days",
     wiki: "Bonifacio Global City",
     photos: {
-      hero: { files: ["Bonifacio Global City skyline close-up Kapitolyo night view (Taguig City; 12-29-2023).jpg", "Bonifacio night.JPG", "Bonifacio Global City skyline.jpg"], pos: "50% 55%", cap: "Bonifacio Global City skyline at night" },
+      hero: { files: ["local:img/local/manila.jpg", "Bonifacio Global City skyline close-up Kapitolyo night view (Taguig City; 12-29-2023).jpg", "Bonifacio night.JPG", "Bonifacio Global City skyline.jpg"], pos: "50% 78%", cap: "Bonifacio Global City skyline at night" },
       gallery: [
         { files: ["Fort Santiago, Intramuros, Manila.jpg", "Fort Santiago-Manila.JPG"], cap: "Fort Santiago, Intramuros" },
         { files: ["The Manila Cathedral, Intramuros, Manila.jpg", "Manila Cathedral Dome and Bell Tower.jpg"], cap: "Manila Cathedral, Intramuros" }
@@ -47,8 +47,7 @@ window.PH_DESTS = [
     fly: {
       origin: "CEB",
       airports: [
-        { code: "MNL", role: "Main gateway", note: "Ninoy Aquino International serves most domestic and international flights. Allow 45–90 minutes by road to BGC or Makati depending on traffic." },
-        { code: "CRK", role: "Alternative gateway", note: "Clark is north of the capital, roughly 2–3 hours by bus or road to Metro Manila." }
+        { code: "MNL", role: "Main gateway", note: "Ninoy Aquino International serves most domestic and international flights. Allow 45–90 minutes by road to BGC or Makati depending on traffic." }
       ],
       note: "Manila is the country’s main hub, so most domestic routes pass through it. Terminal assignments change, so check your airline for the right terminal before you leave for the airport."
     },
@@ -217,7 +216,7 @@ window.PH_DESTS = [
     stay: "3–5 days",
     wiki: "Gigantes Islands",
     photos: {
-      hero: { files: ["North-South Gigante.JPG", "Floating Happiness at Tangke Salt Water Lagoon Iloilo.jpg", "Bancal Port, Carles.jpg"], pos: "50% 55%", cap: "Islas de Gigantes" },
+      hero: { files: ["local:img/local/iloilo.jpg", "North-South Gigante.JPG", "Floating Happiness at Tangke Salt Water Lagoon Iloilo.jpg", "Bancal Port, Carles.jpg"], pos: "50% 55%", cap: "Islas de Gigantes" },
       gallery: [
         { files: ["Floating Happiness at Tangke Salt Water Lagoon Iloilo.jpg", "Tangke.jpg"], cap: "Tangke saltwater lagoon, Gigantes Sur" },
         { files: ["Miagao Church (Santo Tomás de Villanueva Parish Church).jpg", "Church of Santo Tomas de Villanueva Miagao, Iloilo.jpg", "Baroque-Romanesque Style Miag-ao Church.jpg"], cap: "Miag-ao Church, a UNESCO World Heritage site" }
@@ -306,7 +305,7 @@ window.PH_DESTS = [
   {
     id: "boracay", name: "Boracay", area: "Aklan · Western Visayas", tint: "#b85a2a", code: "MPH",
     scene: "White Beach at sunset", tag: "Powder sand & sunsets",
-    layout: { span: 4, h: true, rev: true },
+    layout: { span: 6, feat: true },
     blurb: "Four kilometres of powder-white sand, paraw sailboats and sunsets that draw the whole island to the water.",
     overview: "Boracay is a small island off the northern tip of Panay, famous for White Beach, a crescent of powder-fine sand about four kilometres long. After a six-month closure for rehabilitation in 2018, the island runs under stricter environmental rules and is quieter and cleaner than it was a decade ago.",
     best: "Nov – May", months: "ppppgwwwwsgp",
@@ -314,7 +313,7 @@ window.PH_DESTS = [
     stay: "3–5 days",
     wiki: "Boracay",
     photos: {
-      hero: { files: ["Sunset portrait White Sands Beach Boracay Philippines.jpg", "Sunset in Boracay Island March 2013.jpg", "Boracay sunset.jpg", "Boracay Sun Setting.JPG"], pos: "50% 60%", cap: "White Beach at sunset" },
+      hero: { files: ["local:img/local/boracay.jpg", "Sunset portrait White Sands Beach Boracay Philippines.jpg", "Sunset in Boracay Island March 2013.jpg", "Boracay sunset.jpg", "Boracay Sun Setting.JPG"], pos: "50% 72%", cap: "White Beach at sunset" },
       gallery: [
         { files: ["Paraw boats in Boracay sunset.jpg", "Boracay boat sunset.jpg"], cap: "Paraw sailboats at sunset" },
         { files: ["WV banner Visayas Boracay white beach.jpg", "Boracay banner.jpg"], cap: "White Beach by day" }
@@ -404,7 +403,7 @@ window.PH_DESTS = [
   {
     id: "palawan", name: "Palawan", area: "El Nido · MIMAROPA", tint: "#0f6a5c", code: "PPS",
     scene: "Big Lagoon, El Nido", tag: "Limestone lagoons",
-    layout: { span: 3 },
+    layout: { span: 2 },
     blurb: "Limestone karst, hidden lagoons and island-hopping routes across Bacuit Bay.",
     overview: "Palawan stretches along the western edge of the Philippines, and its two big draws are far apart: the Puerto Princesa Underground River near the capital, and the lagoons and cliffs of El Nido about five to six hours north by road. Plan both ends, or choose one: either is worth the journey.",
     best: "Dec – May", months: "ppppgswwwwsg",
@@ -412,7 +411,7 @@ window.PH_DESTS = [
     stay: "5–7 days",
     wiki: "El Nido, Palawan",
     photos: {
-      hero: { files: ["Big Lagoon at El Nido, Palawan, Philippines.jpg", "El Nido Palawan Big Lagoon.jpg"], pos: "50% 55%", cap: "Big Lagoon, El Nido" },
+      hero: { files: ["local:img/local/palawan.jpg", "Big Lagoon at El Nido, Palawan, Philippines.jpg", "El Nido Palawan Big Lagoon.jpg"], pos: "50% 55%", cap: "Big Lagoon, El Nido" },
       gallery: [
         { files: ["Island lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg", "Lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg"], cap: "A lagoon in Bacuit Bay, El Nido" },
         { files: ["Tropical lagoon in Bacuit Bay, Palawan, Philippines.jpg", "Lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg"], cap: "Bacuit Bay, Palawan" }
@@ -503,7 +502,7 @@ window.PH_DESTS = [
   {
     id: "siargao", name: "Siargao", area: "Surigao del Norte · Mindanao", tint: "#2a7a8c", code: "IAO",
     scene: "Sugba Lagoon", tag: "Surf island & lagoons",
-    layout: { span: 3 },
+    layout: { span: 2 },
     blurb: "The country’s surf capital, with island-hopping day trips and a turquoise lagoon hidden in the mangroves.",
     overview: "Siargao is a teardrop-shaped island off north-eastern Mindanao, known for Cloud 9, one of the Philippines’ most famous surf breaks. Away from the waves you’ll find coconut-palm roads, tidal rock pools and Sugba Lagoon, a quiet turquoise basin reached by boat through the mangroves of Del Carmen.",
     best: "Mar – Oct", months: "wspppgggggsw",
@@ -511,7 +510,7 @@ window.PH_DESTS = [
     stay: "4–6 days",
     wiki: "Siargao",
     photos: {
-      hero: { files: ["SUGBA LAGOON (MAY 2019).jpg"], pos: "50% 50%", cap: "Sugba Lagoon, Del Carmen" },
+      hero: { files: ["local:img/local/siargao.jpg", "SUGBA LAGOON (MAY 2019).jpg"], pos: "50% 50%", cap: "Sugba Lagoon, Del Carmen" },
       gallery: [
         { files: ["Siargao Cloud 9.jpg", "The calm sea of cloud 9 siargao island philippines.jpg"], cap: "Cloud 9, General Luna" },
         { files: ["Siargao Island.jpg", "Siargao 18.jpg"], cap: "Siargao Island" }
@@ -601,7 +600,7 @@ window.PH_DESTS = [
   {
     id: "bohol", name: "Bohol", area: "Central Visayas", tint: "#5a6a2a", code: "TAG",
     scene: "Chocolate Hills", tag: "Hills, rivers & reefs",
-    layout: { span: 4, h: true },
+    layout: { span: 2 },
     blurb: "Over a thousand grass-covered hills, jungle river cruises and Panglao’s dive-ready beaches.",
     overview: "Bohol packs a country’s worth of sights onto one island: the Chocolate Hills in the interior, the Loboc River and tarsier sanctuary in the middle, and Panglao Island’s beaches and reefs on the south-west coast. Most visitors base in Panglao and take one long day through the countryside.",
     best: "Dec – May", months: "ppppgssssssg",
@@ -609,7 +608,7 @@ window.PH_DESTS = [
     stay: "3–4 days",
     wiki: "Chocolate Hills",
     photos: {
-      hero: { files: ["Chocolate Hills overview.JPG", "Bohol - Chocolate Hills.jpg", "Chocolate Hills Bohol Philippines.jpg"], pos: "50% 50%", cap: "Chocolate Hills, Carmen" },
+      hero: { files: ["local:img/local/bohol.jpg", "Chocolate Hills overview.JPG", "Bohol - Chocolate Hills.jpg", "Chocolate Hills Bohol Philippines.jpg"], pos: "50% 50%", cap: "Chocolate Hills, Carmen" },
       gallery: [
         { files: ["Bohol Tarsier.jpg", "Philippine Tarsier Bohol.jpg", "Philippines - Bohol Island - Tarsier.jpg"], cap: "Philippine tarsier, Bohol" },
         { files: ["Chocolate Hills at Bohol 2017 12.jpg", "Chocolate Hills in Carmen, Bohol.jpg"], cap: "Chocolate Hills from the viewing deck" }

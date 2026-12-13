@@ -22,3 +22,5 @@ Home section "Discover the Philippines" with eight places. Each card has Fly her
 - Code: `js/local.js`. Styles: `css/local.css`.
 - Photos come from Wikimedia Commons by exact file name, with fallbacks per slot. If one looks wrong, edit its `files` list in the data file, or add `"local:img/local/<id>.jpg"` first to use your own photo.
 - Flights: no schedules, fares or airline availability are stored. The Fly panel shows airports, distance, an estimated flight time, links to airline sites, and opens the demo flight search.
+
+Hero photos for Manila, Iloilo, Boracay, Palawan, Siargao and Bohol are the site owner's own files in `img/local/`. Cebu and Leyte still use Wikimedia Commons photos until local files are added: drop `cebu.jpg` / `leyte.jpg` into `img/local/` and prepend `"local:img/local/<id>.jpg"` to that destination's hero `files` in `js/data/philippines.js`.

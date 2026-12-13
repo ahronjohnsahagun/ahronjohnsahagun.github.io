@@ -1779,3 +1779,7 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .pdlg.closing::backdrop { opacity: 0; transition: opacity 0.26s; }
 @keyframes bdIn { from { opacity: 0; backdrop-filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { .pdlg[open]::backdrop { animation: none; } .pd3-live { filter: none; } }
+
+/* Opening straight into the live app: show the app panel at once, keep the 3D scene hidden */
+.pdlg.opening .pd3-scene, .pdlg.opening .pd3-live { transition: none !important; }
+.pdlg.opening .pd3-live { filter: none; transform: none; }

@@ -8,7 +8,7 @@ window.DESTINATIONS = [
     blurb: "Boulevards, bistros and the Louvre — the city that wrote the book on café life.",
     best: "Apr – Jun, Sep – Oct", info: "Paris CDG is 35 min from the centre by RER B. Orly serves most domestic and some European flights." },
   { id: "tokyo", city: "Tokyo", cc: "JP", code: "HND", tint: "#7a2a3a",
-    photo: "photo-1540959733332-eab4deabeeaf", tags: ["City", "Food", "Culture"],
+    photo: "photo-1754379446407-215d8afdd1ff", tags: ["City", "Food", "Culture"],
     blurb: "Neon crossings, quiet shrines and the best ramen of your life, often on the same street.",
     best: "Mar – May, Oct – Nov", info: "Haneda (HND) is closest to the city; Narita (NRT) is about an hour out by Skyliner or N'EX." },
   { id: "seoul", city: "Seoul", cc: "KR", code: "ICN", tint: "#2d4a6a",
@@ -80,7 +80,7 @@ window.HERO_PHOTO = "photo-1436491865332-7a61a109cc05";
 window.HERO_SLIDES = [
   { photo: "photo-1436491865332-7a61a109cc05", place: "Above the clouds", title: "Every journey starts|<em>with a lakbay.</em>", sub: "Your window seat is waiting. Pick a route and go.", dest: null, glow: "#f4b860", pos: "center 40%" },
   { photo: "photo-1514282401047-d79a71a590e8", place: "Maldives", sub: "Overwater villas and house reefs, a seaplane away.", dest: "maldives", glow: "#22c3c8", pos: "center 55%" },
-  { photo: "photo-1540959733332-eab4deabeeaf", place: "Tokyo", sub: "Neon crossings and quiet shrines on the same street.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
+  { photo: "photo-1754379446407-215d8afdd1ff", place: "Tokyo", sub: "Tokyo Tower over a sea of skyscrapers, and quiet shrines a short train ride away.", dest: "tokyo", glow: "#ff5f8f", pos: "center 50%" },
   { photo: "photo-1530122037265-a5f1f91d3b99", place: "Swiss Alps", sub: "Glacier lakes, chocolate-box villages, panoramic trains.", dest: "switzerland", glow: "#6fd39a", pos: "center 60%" },
   { photo: "photo-1537996194471-e657df975ab4", place: "Bali", sub: "Rice terraces, temple gates and surf-break sunsets.", dest: "bali", glow: "#9ad14b", pos: "center 50%" },
   { photo: "photo-1502602898657-3e91760cbb34", place: "Paris", sub: "Boulevards, bistros and the city that wrote café life.", dest: "paris", glow: "#8fa7ff", pos: "center 45%" },

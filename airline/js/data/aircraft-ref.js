@@ -3,7 +3,7 @@
    boeing.com (737 MAX "By design", 777, 777X, 787 pages). Other rows use the same manufacturers' published
    figures, rounded. Always check the manufacturer's page before quoting a number.
    s = typical seats in the manufacturer's quoted layout, x = maximum seats, h = height (m), r = published range (km),
-   u = page to open ("a" = Airbus, "b" = Boeing; "" = none), w = Wikipedia article(s) used for a representative photo. */
+   u = manufacturer page to open ("" = none), w = Wikipedia article title (reference only). */
 (function () {
   "use strict";
   const AB = "https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft", BO = "https://www.boeing.com/commercial";
@@ -49,16 +49,4 @@
     dh8d:       { s: "78", x: 90, h: 8.3, r: 2040, u: "", w: "De Havilland Canada Dash 8" }
   };
   window.AC_REF = REF;
-
-  /* Photo slots for Art/Cabin step (see js/wiki-photos.js). Free-licensed Wikipedia / Commons images only,
-     with the drawn illustration underneath as the fallback. Put your own file at img/cabin/Y.jpg, W.jpg, J.jpg or F.jpg
-     to override the cabin pictures. */
-  const slots = {
-    "cab-Y": "File:British Airways A321 Y cabin, GB (GT) March 2008.jpg|Economy class",
-    "cab-W": "Premium economy|Aircraft cabin",
-    "cab-J": "Business class|Aircraft cabin",
-    "cab-F": "First class (aviation)|First class|Aircraft cabin"
-  };
-  Object.keys(REF).forEach((id) => { slots["ac-" + id] = REF[id].w; });
-  window.WIKI_PHOTOS = Object.assign(window.WIKI_PHOTOS || {}, slots);
 })();

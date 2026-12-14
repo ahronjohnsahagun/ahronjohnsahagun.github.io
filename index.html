@@ -326,7 +326,7 @@
 
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
-        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines and aircraft, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
+        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
         { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
         { name: "Library Management System", desc: "Manages book records, search, borrowing, returns, and library inventory.", tags: ["Java", "Swing", "Collections"], link: "" },
         { name: "Banking Management System", desc: "Simulates bank account management, deposits, withdrawals, and transaction records.", tags: ["Java", "Exceptions", "File I/O"], link: "" },
@@ -1061,7 +1061,7 @@
         </div>
         <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><em>${time}</em><b>${city}</b><span>Manila → ${code}</span></li>`).join("")}</ul>
         <div class="bn-foot">
-          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
+          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
           <span class="bn-cta">↗ Open live site</span>
         </div>
       </div>`;
@@ -1081,7 +1081,7 @@
             <span class="idx">${pad(i)}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
-            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li><li><b>20</b> destination travel guides</li></ul>' : ""}
+            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and airlines</li><li><b>20</b> destination travel guides</li></ul>' : ""}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
             <span class="more">${LOOK[i][0] === "live" ? "Open live site" : "Try live demo"} <b>↗</b></span>
           </div></article>`;
@@ -1368,7 +1368,7 @@
         pd3.classList.toggle("wide", isLive);
         pd3.classList.toggle("has-lv", isLive);
         $("pd3-hint").textContent = isLive ? (matchMedia("(pointer: coarse)").matches ? "Live app · pick a device, then use its screen" : "Live app · pick a device, use its screen, or drag empty space to rotate") : "Drag to rotate · interface preview, not a screenshot";
-        dlg.querySelector(".pd3-note").textContent = isLive ? "Lakbay is a web app I built for this project. Airports, airlines and aircraft are real reference data; schedules, fares and seats are simulated. No real bookings." : "A web version of this idea running on sample data. It is not the Java program itself.";
+        dlg.querySelector(".pd3-note").textContent = isLive ? "Lakbay is a web app I built for this project. Airports and airlines are real reference data; schedules, fares and seats are simulated. No real bookings." : "A web version of this idea running on sample data. It is not the Java program itself.";
         demoFor = -1;
         tgt.x = 0; tgt.y = 0;
         setLive(false);

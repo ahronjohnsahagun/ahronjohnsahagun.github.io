@@ -32,6 +32,6 @@ Hero photos for Manila, Iloilo, Boracay, Palawan, Siargao and Bohol are the site
 
 ## Aircraft and cabin pictures (Cabin step)
 - `js/data/aircraft-ref.js`: manufacturer figures (seats, height, published range, official page link) per aircraft type, from airbus.com and boeing.com. Edit a row to correct a number.
-- Aircraft cards show the drawn side view in the airline's colours plus, when it loads, a representative free-licensed photo of the type (Wikipedia/Commons, credited).
-- Cabin cards show a photo when one loads, otherwise the drawn illustration. To use your own pictures, drop licensed files at `img/cabin/Y.jpg`, `W.jpg`, `J.jpg`, `F.jpg` (they win over Wikipedia).
+- Aircraft cards show the drawn side view in the airline's colours with the specs (no photo).
+- Cabin cards use the four photos in `img/cabin/` (`Y.jpg` economy, `W.jpg` premium economy, `J.jpg` business, `F.jpg` first) for every airline, with the drawn illustration as fallback if a file is missing. Replace a file to change that class everywhere.
 - Cabin cards that the journey cannot offer stay readable and say which flight/aircraft lacks that cabin.

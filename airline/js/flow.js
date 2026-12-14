@@ -5,9 +5,13 @@
   "use strict";
   const E = window.Engine, D = window.Docs, UI = window.UI, Art = window.Art, A = window.App;
   const { $, $$, esc, icon, flag, money } = UI;
+  const SU = window.SmartUI, B = window.Brain;
   const main = $("#main"), S = A.S, save = A.save, go = A.go, views = A.views;
   const STEPS = ["Flight Search", "Flight Selection", "Cabin Class", "Seat Selection", "Passenger Details", "Booking Summary", "Confirmation"];
-  const progress = (n) => `<nav class="steps" aria-label="Booking progress"><ol style="display:contents;list-style:none">${STEPS.map((s, i) => `${i ? `<hr class="${i < n ? "done" : ""}" aria-hidden="true">` : ""}<li class="step ${i + 1 < n ? "done" : i + 1 === n ? "on" : ""}" ${i + 1 === n ? 'aria-current="step"' : ""}><i>${i + 1 < n ? "✓" : i + 1}</i><span>${s}</span></li>`).join("")}</ol></nav>`;
+  const progress = (n) => `<nav class="bkprog" aria-label="Booking progress" style="--p:${((Math.min(n, STEPS.length) - 1) / (STEPS.length - 1)) * 100}%">
+    <div class="bkprog-now"><span>Step ${Math.min(n, STEPS.length)} of ${STEPS.length}</span><b>${STEPS[Math.min(n, STEPS.length) - 1]}</b></div>
+    <ol class="bkprog-list">${STEPS.map((s, i) => `<li class="bks ${i + 1 < n ? "done" : i + 1 === n ? "on" : ""}" ${i + 1 === n ? 'aria-current="step"' : ""}><i>${i + 1 < n ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : i + 1}</i><span>${s}</span></li>`).join("")}</ol>
+    <div class="bkprog-bar" aria-hidden="true"><i></i></div></nav>`;
   const tzOf = (c) => E.AP[c].tz;
   /* Banner for a featured arrival city (nothing for other airports, or when it has no photo to show) */
   const destBanner = (code) => { const d = A.destByCode(code), pic = d && UI.img(d.id, d.photo, 1400, d.city); return pic ? `<div class="dest-banner" style="--tint:${d.tint}">${pic}<div><h2>${esc(d.city)}</h2><span>Best time: ${esc(d.best)}</span></div></div>` : ""; };
@@ -86,20 +90,27 @@
       h += `<button type="button" class="arrow" aria-label="Later dates">${icon("chev")}</button>`;
       strip.innerHTML = h;
     };
+    let prio = B && ["balanced", "cheapest", "fastest", "comfort"].includes(P.get("pr")) ? P.get("pr") : "balanced";
+    const keepPr = () => (prio !== "balanced" ? "&pr=" + prio : "");
+    const changeDate = (k) => {
+      if (k < minD) { UI.toast("That date is before your outbound flight."); return; }
+      const nq = JSON.parse(JSON.stringify(q));
+      if (leg === "out") { nq.dep = k; if (round && nq.ret < k) nq.ret = k; if (round) { const gap = Math.max(0, E.dayDiff(q.dep, q.ret)); nq.ret = E.addDays(k, gap); } }
+      else nq.ret = k;
+      if (leg === "ret") { S.sel.ret = null; S.q = nq; save(); go(A.searchHash(nq) + "&leg=ret" + keepPr()); } else { S.q = nq; S.sel = null; S.cabins = {}; S.seats = {}; save(); go(A.searchHash(nq) + keepPr()); }
+    };
     strip.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || b.disabled) return;
       let k = b.dataset.k;
       if (!k) { const sh = b.classList.contains("back") ? -7 : 7; k = E.addDays(date, sh); if (k < minD) k = minD; }
-      const nq = JSON.parse(JSON.stringify(q));
-      if (leg === "out") { nq.dep = k; if (round && nq.ret < k) nq.ret = k; if (round) { const gap = Math.max(0, E.dayDiff(q.dep, q.ret)); nq.ret = E.addDays(k, gap); } }
-      else nq.ret = k;
-      if (leg === "ret") { S.sel.ret = null; S.q = nq; save(); go(A.searchHash(nq) + "&leg=ret"); } else { S.q = nq; S.sel = null; S.cabins = {}; S.seats = {}; save(); go(A.searchHash(nq)); }
+      changeDate(k);
     });
     drawStrip();
 
     /* loading → results */
     const res = $("#res"), filt = $("#filters");
     res.innerHTML = `<div class="loading-line"><svg class="ic pl"><use href="#i-plane"/></svg> Searching sample schedules for ${from} → ${to}…</div>${'<div class="skel" style="margin-bottom:12px"></div>'.repeat(4)}`;
+    let allRef = null;
     const token = {}; views.flights.token = token;
     setTimeout(() => { if (views.flights.token !== token) return; show(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
 
@@ -110,13 +121,18 @@
         const msg = { "same-airport": "Origin and destination are the same airport.", "too-close": "These two airports are too close together for a flight in the demo network." }[resu.error] || "We couldn't read this search.";
         res.innerHTML = `<div class="empty"><div class="em-ic">${icon("info")}</div><h3>No flights for this search</h3><p>${msg}</p><div class="acts"><button class="btn pri" onclick="document.getElementById('mod').click()">Modify search</button></div></div>`; filt.style.display = "none"; return;
       }
-      const F = { stops: new Set(), al: new Set(), dep: new Set(), arr: new Set(), maxP: Infinity, maxD: Infinity, sort: "rec" };
+      const F = { stops: new Set(), al: new Set(), dep: new Set(), arr: new Set(), maxP: Infinity, maxD: Infinity, sort: "rec", via: null };
+      allRef = all;
       const pr = all.map((f) => f.adult), pMin = Math.min(...pr, 0), pMax = Math.max(...pr, 1), dMax = Math.max(...all.map((f) => f.duration), 60), dMin = Math.min(...all.map((f) => f.duration), 60);
       F.maxP = pMax; F.maxD = dMax;
       const alMap = {}; all.forEach((f) => { names(f).forEach((n, i) => { const code = [...new Set(f.segs.map((s) => s.carrier))][i]; alMap[code] = alMap[code] ? Math.min(alMap[code], f.adult) : f.adult; }); });
       const rec = (f) => f.adult * 0.55 + f.duration * 14 + f.stops * 1800;
-      const sorters = { rec: (a, b) => rec(a) - rec(b), low: (a, b) => a.adult - b.adult, dep: (a, b) => a.segs[0].dep - b.segs[0].dep, depl: (a, b) => b.segs[0].dep - a.segs[0].dep, arr: (a, b) => a.segs.slice(-1)[0].arr - b.segs.slice(-1)[0].arr, dur: (a, b) => a.duration - b.duration };
-      const applyF = () => all.filter((f) => (!F.stops.size || F.stops.has(Math.min(f.stops, 2))) && (!F.al.size || f.segs.some((s) => F.al.has(s.carrier))) && (!F.dep.size || [...F.dep].some((i) => inBucket(depH(f), BUCKETS[i]))) && (!F.arr.size || [...F.arr].some((i) => inBucket(arrH(f), BUCKETS[i]))) && f.adult <= F.maxP && f.duration <= F.maxD);
+      const req = { text: P.get("rq") || "", ns: P.get("ns") === "1", mp: P.get("mp") ? +P.get("mp") : null, dp: P.get("dp") ? P.get("dp").split(".").map(Number) : null, ap: P.get("ap") ? P.get("ap").split(".").map(Number) : null, al: P.get("al") ? P.get("al").split(".") : null, via: P.get("via") || null, md: P.get("md") ? +P.get("md") : null, re: P.get("re") === "1" };
+      let reqOn = !!req.text && leg === "out";
+      const analyze = () => { if (B) B.analyze(all, { priority: prio, learned: B.profile(), prefs: { avoidRedeye: req.re } }); };
+      analyze();
+      const sorters = { rec: (a, b) => (B ? b.smart.score - a.smart.score || a.adult - b.adult : rec(a) - rec(b)), low: (a, b) => a.adult - b.adult, dep: (a, b) => a.segs[0].dep - b.segs[0].dep, depl: (a, b) => b.segs[0].dep - a.segs[0].dep, arr: (a, b) => a.segs.slice(-1)[0].arr - b.segs.slice(-1)[0].arr, dur: (a, b) => a.duration - b.duration };
+      const applyF = () => all.filter((f) => (!F.stops.size || F.stops.has(Math.min(f.stops, 2))) && (!F.al.size || f.segs.some((s) => F.al.has(s.carrier))) && (!F.dep.size || [...F.dep].some((i) => inBucket(depH(f), BUCKETS[i]))) && (!F.arr.size || [...F.arr].some((i) => inBucket(arrH(f), BUCKETS[i]))) && (!F.via || f.segs.slice(0, -1).some((s) => s.to === F.via)) && f.adult <= F.maxP && f.duration <= F.maxD);
       const stopCt = (n) => all.filter((f) => Math.min(f.stops, 2) === n).length;
       const stopMin = (n) => { const l = all.filter((f) => Math.min(f.stops, 2) === n); return l.length ? Math.min(...l.map((f) => f.adult)) : null; };
       filt.innerHTML = `<div class="fhead"><b>Filters</b><button class="btn sm ghost" type="button" id="fclr">Reset</button></div>
@@ -128,11 +144,31 @@
         <div class="fgroup"><h4>Max duration</h4><input type="range" id="fd" min="${dMin}" max="${dMax}" step="15" value="${dMax}" aria-label="Maximum duration"><div class="range-v"><span>${E.fmtDur(dMin)}</span><b id="fdv" style="color:var(--ink)">${E.fmtDur(dMax)}</b></div></div>
         <button class="btn pri" type="button" id="fdone" style="width:100%;margin-top:8px;display:none">Show results</button>`;
       filt.style.display = "";
+      const syncUI = () => {
+        $$("[data-stops]", filt).forEach((c) => { c.checked = F.stops.has(+c.dataset.stops); });
+        $$("[data-al]", filt).forEach((c) => { c.checked = F.al.has(c.dataset.al); });
+        for (const k of ["dep", "arr"]) $$(`[data-${k}]`, filt).forEach((b) => b.setAttribute("aria-pressed", F[k].has(+b.dataset[k])));
+        $("#fp").value = Math.min(pMax, Math.max(pMin, F.maxP)); $("#fpv").textContent = money(F.maxP);
+        $("#fd").value = Math.min(dMax, Math.max(dMin, F.maxD)); $("#fdv").textContent = E.fmtDur(F.maxD);
+      };
+      if (reqOn) {
+        if (req.ns) F.stops.add(0);
+        if (req.mp != null) F.maxP = Math.min(pMax, req.mp);
+        if (req.dp) req.dp.forEach((i) => F.dep.add(i));
+        if (req.ap) req.ap.forEach((i) => F.arr.add(i));
+        if (req.al) req.al.filter((c) => alMap[c]).forEach((c) => F.al.add(c));
+        if (req.md) F.maxD = Math.min(dMax, Math.max(req.md, 1));
+        if (req.via) F.via = req.via;
+        syncUI();
+      }
+      let insight = null;
+      if (B) { try { insight = B.priceInsight(from, to, date, q.cabin); } catch (e) { insight = null; } if (insight && insight.ok && leg === "ret") { insight.series = insight.series.filter((x) => x.k >= minD); if (insight.cheapest && insight.cheapest.k < minD) insight.cheapest = null; if (insight.series.length < 5) insight = null; } }
       const cheapestByAl = Object.entries(alMap).map(([c]) => { const l = all.filter((f) => f.segs.some((s) => s.carrier === c)); const b = l.slice().sort((x, y) => x.adult - y.adult)[0]; const ns = l.filter((f) => f.stops === 0).sort((x, y) => x.adult - y.adult)[0]; return { c, b, ns, fast: l.slice().sort((x, y) => x.duration - y.duration)[0] }; }).sort((a, b) => a.b.adult - b.b.adult);
       const draw = () => {
         const list = applyF().sort(sorters[F.sort]);
         const best = Math.min(...all.map((f) => f.adult));
-        res.innerHTML = `${all.length >= 3 ? `<details class="cmp"><summary>Compare airlines <span>${icon("chev")}</span></summary><div class="cmp-scroll"><table><thead><tr><th>Airline</th><th>Cheapest</th><th>Nonstop</th><th>Fastest</th></tr></thead><tbody>${cheapestByAl.map((x) => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${D.logoHTML(x.c, "sm")} ${esc(E.AL[x.c].name)}</span></td><td><b class="${x.b.adult === best ? "best" : ""}">${money(x.b.adult)}</b></td><td>${x.ns ? money(x.ns.adult) : "—"}</td><td>${E.fmtDur(x.fast.duration)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+        const pk = B && list.length >= 3 ? B.picks(list) : null;
+        res.innerHTML = `${reqOn ? SU.requestBar({ ns: F.stops.size === 1 && F.stops.has(0), mp: req.mp != null ? F.maxP : null, dp: F.dep.size ? [...F.dep] : null, ap: F.arr.size ? [...F.arr] : null, al: F.al.size ? [...F.al] : null, via: F.via, md: req.md ? F.maxD : null, re: req.re }, req.text) : ""}${B ? SU.profileNote(B.profile()) : ""}${B ? SU.priorityBar(prio) : ""}${pk ? SU.picksHTML(pk, list, prio) : ""}${insight ? SU.insightHTML(insight, date) : ""}${all.length >= 3 ? `<details class="cmp"><summary>Compare airlines <span>${icon("chev")}</span></summary><div class="cmp-scroll"><table><thead><tr><th>Airline</th><th>Cheapest</th><th>Nonstop</th><th>Fastest</th></tr></thead><tbody>${cheapestByAl.map((x) => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${D.logoHTML(x.c, "sm")} ${esc(E.AL[x.c].name)}</span></td><td><b class="${x.b.adult === best ? "best" : ""}">${money(x.b.adult)}</b></td><td>${x.ns ? money(x.ns.adult) : "—"}</td><td>${E.fmtDur(x.fast.duration)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
           <div class="sortbar"><button class="btn sm filter-toggle" type="button" id="ftog">${icon("filter")} Filters</button><span class="count"><b>${list.length}</b> of ${all.length} flights · sample data</span><label class="sr" for="sort">Sort by</label><select id="sort">${[["rec", "Recommended"], ["low", "Lowest price"], ["dep", "Earliest departure"], ["depl", "Latest departure"], ["arr", "Earliest arrival"], ["dur", "Shortest duration"]].map(([k, l]) => `<option value="${k}" ${F.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
           <div class="rlist">${list.length ? list.map((f, i) => card(f, i, best)).join("") : `<div class="empty"><div class="em-ic">${icon("filter")}</div><h3>No flights match your filters</h3><p>${all.length} sample flights exist for this date. Loosen a filter to see them.</p><div class="acts"><button class="btn pri" id="fclr2" type="button">Clear filters</button></div></div>`}</div>`;
       };
@@ -146,6 +182,7 @@
             <div class="rline"><span class="dur">${E.fmtDur(f.duration)}</span><div class="rtrack ${f.stops ? "" : "ns"}">${via.map(() => "<u></u>").join("")}</div><span class="stops ${f.stops ? "cx" : "ns"}">${f.stops ? `${f.stops} stop${f.stops > 1 ? "s" : ""} · ${via.join(", ")}` : "Nonstop"}</span></div>
             <div class="rt-t r"><b>${E.fmtTime(z.arr, tzOf(z.to))}${pd ? `<sup aria-label="arrives ${pd} day later">+${pd}</sup>` : ""}</b><span>${z.to}</span><small>${E.fmtDate(z.arr, tzOf(z.to))}</small></div></div>
           <div class="rprice"><span class="amt">${money(f.adult)}</span><span class="per">per adult · ${E.CABINS[f.cabin].name}</span><button type="button" class="btn pri sm" data-pick="${f.id}">${picked ? "Selected" : "Select"}</button></div></div>
+          ${B ? SU.cardSmart(f) : ""}
           <div class="rfoot">${f.adult === best ? `<span class="tag ok">Lowest fare</span>` : ""}${f.seatsLeft < 5 ? `<span class="tag warn">${f.seatsLeft} seats left (sample)</span>` : ""}<span class="tag">${esc(f.baggage.short)}</span><span class="tag">${f.refundable ? "Refundable (sample)" : "Non-refundable"}</span><span class="tag">${f.cabins.length} cabin${f.cabins.length > 1 ? "s" : ""}</span>
           <button type="button" class="lnk" data-det="${f.id}" aria-expanded="false">Flight details ${icon("chev")}</button></div>
           <div class="rdet">${details(f)}</div></article>`;
@@ -173,9 +210,17 @@
         if (b.id === "fclr") clear();
         if (b.id === "fdone") filt.classList.remove("open");
       });
-      const clear = () => { F.stops.clear(); F.al.clear(); F.dep.clear(); F.arr.clear(); F.maxP = pMax; F.maxD = dMax; $("#fp").value = pMax; $("#fd").value = dMax; $("#fpv").textContent = money(pMax); $("#fdv").textContent = E.fmtDur(dMax); $$("input[type=checkbox]", filt).forEach((c) => { c.checked = false; }); $$(".tbuckets button", filt).forEach((b) => b.setAttribute("aria-pressed", "false")); redraw(); };
+      const clear = () => { F.stops.clear(); F.al.clear(); F.dep.clear(); F.arr.clear(); F.via = null; reqOn = false; F.maxP = pMax; F.maxD = dMax; syncUI(); redraw(); };
       res.addEventListener("click", (e) => {
-        if (e.target.closest("#fclr2")) return clear();
+        if (e.target.closest("#fclr2") || e.target.closest("[data-clearreq]")) return clear();
+        const pb = e.target.closest("[data-prio]");
+        if (pb) { prio = pb.dataset.prio; analyze(); draw(); const nb = res.querySelector(`[data-prio="${prio}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+        const lb = e.target.closest("[data-learn]");
+        if (lb) { const a = lb.dataset.learn; if (a === "forget") B.resetProfile(); else B.setLearning(a === "on"); analyze(); draw(); UI.toast(a === "forget" ? "Your saved choices were cleared." : a === "off" ? "Personalisation is off." : "Personalisation is on."); return; }
+        const pd = e.target.closest("[data-pdate]");
+        if (pd) return changeDate(pd.dataset.pdate);
+        const sp = e.target.closest("[data-sp]");
+        if (sp) return pick(all.find((f) => f.id === sp.dataset.sp));
         if (e.target.closest("#ftog")) { filt.classList.add("open"); $("#fdone").style.display = "block"; return; }
         const dt = e.target.closest("[data-det]");
         if (dt) { const c = dt.closest(".rcard"); const o = c.classList.toggle("open"); dt.setAttribute("aria-expanded", o); return; }
@@ -189,7 +234,8 @@
       S.sel[leg] = f;
       if (!f.cabins.includes(q.cabin)) { /* never expected: search is cabin-specific */ }
       S.cabins[leg] = q.cabin; S.seats = {}; save();
-      if (round && leg === "out") { S.sel.ret = null; save(); UI.toast("Outbound flight selected. Now choose your return."); go(A.searchHash(q) + "&leg=ret"); }
+      if (B && allRef) { try { B.learn(f, allRef); } catch (e) { /* preference memory is optional */ } }
+      if (round && leg === "out") { S.sel.ret = null; save(); UI.toast("Outbound flight selected. Now choose your return."); go(A.searchHash(q) + "&leg=ret" + keepPr()); }
       else go("#/book/cabin");
     }
   };
@@ -202,25 +248,31 @@
     ({ cabin: cabinStep, seats: seatStep, passengers: paxStep, summary: summaryStep }[step] || cabinStep)();
   };
   function aside(n) {
-    const its = itins(), p = priceNow(), pl = paxList();
-    return `<aside class="aside" aria-label="Trip summary"><div class="trip-card"><div class="tc-h"><b>${its[0].from} ${its.length > 1 ? "⇄" : "→"} ${its[0].to}</b><span>${window.Docs.paxSummary(S.q.pax)}</span></div>
-      ${its.map((it, i) => `<div class="tc-leg"><div class="lh"><span class="tag brand">${i ? "Return" : "Outbound"}</span><b>${it.from} → ${it.to}</b></div><span>${UI.fmtLong(E.localDateKey(it.segs[0].dep, tzOf(it.from)))} · ${E.fmtTime(it.segs[0].dep, tzOf(it.from))} → ${E.fmtTime(it.segs.slice(-1)[0].arr, tzOf(it.to))}</span><span class="muted">${esc(names(it).join(" + "))} · ${it.stops ? it.stops + " stop" + (it.stops > 1 ? "s" : "") : "Nonstop"} · <b>${E.CABINS[it.cabin].name}</b></span></div>`).join("")}
-      <div class="tc-lines"><div><span>Base fare</span><span>${E.money(p.base)}</span></div><div><span>Taxes &amp; fees</span><span>${E.money(p.taxes)}</span></div><div><span>Seats, bags &amp; service</span><span>${E.money(p.extras)}</span></div><div class="tot"><span>Total</span><span>${E.money(p.total)}</span></div>${UI.getCurrency() !== "PHP" ? `<div class="conv">${money(p.total)} (estimate)</div>` : ""}</div></div>
+    const its = itins(), p = priceNow();
+    return `<aside class="aside" aria-label="Trip summary"><div class="ts">
+      <div class="ts-top"><span class="ts-eyebrow">Your trip</span>
+        <div class="ts-route"><b>${its[0].from}</b><span class="ts-plane" aria-hidden="true">${icon("plane")}</span><b>${its[0].to}</b></div>
+        <span class="ts-sub">${S.q.trip === "round" ? "Round trip" : "One way"} · ${window.Docs.paxSummary(S.q.pax)}</span></div>
+      <div class="ts-legs">${its.map((it, i) => `<div class="ts-leg"><div class="ts-lh"><span class="ts-dir">${its.length > 1 ? (i ? "Return" : "Outbound") : "Flight"}</span><b>${it.from} → ${it.to}</b></div>
+        <div class="ts-when"><b>${UI.fmtLong(E.localDateKey(it.segs[0].dep, tzOf(it.from)))}</b><span>${E.fmtTime(it.segs[0].dep, tzOf(it.from))} → ${E.fmtTime(it.segs.slice(-1)[0].arr, tzOf(it.to))}</span></div>
+        <div class="ts-meta">${esc(names(it).join(" + "))} · ${it.stops ? it.stops + " stop" + (it.stops > 1 ? "s" : "") : "Nonstop"} · <b>${E.CABINS[it.cabin].name}</b></div></div>`).join("")}</div>
+      <div class="ts-cut" aria-hidden="true"></div>
+      <div class="ts-lines"><div><span>Base fare</span><span>${E.money(p.base)}</span></div><div><span>Taxes &amp; fees</span><span>${E.money(p.taxes)}</span></div><div><span>Seats, bags &amp; service</span><span>${E.money(p.extras)}</span></div>
+        <div class="ts-tot"><span>Total</span><b>${E.money(p.total)}</b></div>${UI.getCurrency() !== "PHP" ? `<div class="ts-conv">${money(p.total)} (estimate)</div>` : ""}</div></div>
       <p class="small muted">Prices are simulated and charged in PHP. Nothing is paid in this demo.</p></aside>`;
   }
-  function acCard(seg, color) {
+  /* Aircraft on the journey: a plain card, plane icon + type name + the figures that matter (no drawing or photo) */
+  function acCard(seg) {
     const T = E.TYPES[seg.type], al = E.AL[seg.carrier], map = E.seatMap(seg), sp = Art.specOf(T.id), R = (window.AC_REF || {})[T.id] || {};
     const total = Object.values(E.seatCount(seg.config)).reduce((a, b) => a + b, 0), range = R.r || T.range;
-    const pct = (v, max) => Math.max(5, Math.min(100, Math.round(v / max * 100)));
-    const meter = (label, v, txt, max) => `<div class="mt"><div class="mt-h"><span>${label}</span><b>${txt}</b></div><i><u style="width:${pct(v, max)}%"></u></i></div>`;
-    const fact = (l, v, cls) => v == null || v === "" ? "" : `<div><dt>${l}</dt><dd class="${cls || ""}">${v}</dd></div>`;
-    const src = R.u ? `<a class="ac2-src" href="${R.u}" target="_blank" rel="noopener">${T.maker === "Boeing" ? "boeing.com" : "airbus.com"} ↗<span class="sr-only"> official ${esc(T.name)} page</span></a>` : "";
-    return `<article class="ac2"><div class="ac2-vis"><div class="ac2-sky">${Art.aircraft(T.shape, color, { id: T.id })}<span class="ac2-ill">Illustration · ${esc(al.name)} colours</span></div></div>
-      <div class="ac2-body"><div class="ac2-kick">${esc(seg.flight)} · ${seg.from} → ${seg.to} · ${esc(al.name)}</div>
-        <h4>${esc(T.name.startsWith(T.maker) ? T.name : T.maker + " " + T.name)} <span class="tag">${T.category}</span></h4>
-        <dl class="ac2-facts">${fact("Typical seats", R.s ? esc(R.s) : "")}${fact("Maximum seats", R.x)}${fact("ICAO type", T.icao, "mono")}${fact("Height", R.h ? R.h + " m" : "")}</dl>
-        <div class="ac2-meters">${sp ? meter("Length", sp.len, sp.len + " m", 76.7) + meter("Wingspan", sp.span, sp.span + " m", 79.8) : ""}${meter("Range", range, range.toLocaleString() + " km", 16200)}</div>
-        <div class="ac2-foot"><span>This demo’s cabin: <b>${total}</b> simulated seats · ${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</span>${src}</div></div></article>`;
+    const stat = (l, v, cls) => v == null || v === "" ? "" : `<div><dt>${l}</dt><dd class="${cls || ""}">${v}</dd></div>`;
+    const src = R.u ? `<a class="ac3-src" href="${R.u}" target="_blank" rel="noopener">${T.maker === "Boeing" ? "boeing.com" : "airbus.com"} ↗<span class="sr-only"> official ${esc(T.name)} page</span></a>` : "";
+    return `<article class="ac3"><span class="ac3-ic" aria-hidden="true">${icon("plane")}</span>
+      <div class="ac3-main"><div class="ac3-kick"><b>${esc(seg.flight)}</b> · ${seg.from} → ${seg.to} · ${esc(al.name)}</div>
+        <h4>${esc(T.name.startsWith(T.maker) ? T.name : T.maker + " " + T.name)}</h4>
+        <div class="ac3-tags"><span class="tag">${T.category}</span><span class="tag mono">ICAO ${T.icao}</span></div>
+        <dl class="ac3-facts">${stat("Typical seats", R.s ? esc(R.s) : "")}${stat("Range", range.toLocaleString() + " km")}${sp ? stat("Length", sp.len + " m") + stat("Wingspan", sp.span + " m") : ""}${stat("Height", R.h ? R.h + " m" : "")}</dl>
+        <div class="ac3-foot"><span>This demo’s cabin: <b>${total}</b> simulated seats · ${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</span>${src}</div></div></article>`;
   }
   function cabinStep() {
     A.title("Cabin class");
@@ -233,8 +285,8 @@
       const pl = paxList();
       $("#cab").innerHTML = `<div class="panel"><div class="panel-h"><div><h2>Choose your cabin</h2><p>Only cabins fitted to every aircraft on this journey are offered. Each journey can use a different cabin.</p></div></div>
         ${js.length > 1 ? `<div class="journey-tabs" role="tablist">${js.map((x) => `<button role="tab" type="button" data-t="${x.k}" aria-selected="${x.k === tab}">${x.label} ${x.f.from} → ${x.f.to} <span class="tag">${E.CABINS[S.cabins[x.k] || x.f.cabin].name}</span></button>`).join("")}</div>` : ""}
-        <h3 style="margin-bottom:4px">Aircraft on this journey</h3><p class="small muted" style="margin-bottom:10px">Dimensions, seats and range follow the manufacturer’s published data (airbus.com, boeing.com).</p><div class="ac-grid">${f.segs.map((s) => acCard(s, E.AL[s.carrier].color)).join("")}</div>
-        <p class="small muted" style="margin-top:8px">Aircraft come from each airline's active fleet and are assigned by route length. The drawing is an illustration in the airline’s colours, not a photo of your exact aircraft.</p>
+        <h3 style="margin-bottom:4px">Aircraft on this journey</h3><p class="small muted" style="margin-bottom:10px">Dimensions, seats and range follow the manufacturer’s published data (airbus.com, boeing.com).</p><div class="ac-grid">${f.segs.map((s) => acCard(s)).join("")}</div>
+        <p class="small muted" style="margin-top:8px">Aircraft come from each airline's active fleet and are assigned by route length. Your exact aircraft can change before departure.</p>
         <h3 style="margin:26px 0 4px">Choose a cabin</h3><p class="small muted" style="margin-bottom:2px">Pictures are representative of each class, not of a specific airline’s seat.</p>
         <div class="cabins" role="radiogroup" aria-label="Cabin class">${["Y", "W", "J", "F"].map((c) => {
           const ok = f.fares[c] != null, fare = ok ? f.fares[c] : null, seg = f.segs[0], cab = ok ? E.CONFIGS[seg.config].cabins.find((x) => x.c === c) : null, bag = E.baggage(E.AL[f.carrier], c);
@@ -277,6 +329,7 @@
     const keys = segKeys(), pl = paxList();
     const trav = pl.map((p, i) => ({ ...p, i })).filter((p) => p.type !== "Infant");
     let ki = 0, pi = trav[0].i, focusSeat = null;
+    const SA = { pref: "any", together: true, legroom: false, forward: false, free: false, all: false, msg: "" };
     const noExit = (i) => pl[i].type === "Child" || (pl[i].type === "Adult" && pl.slice(0, i).filter((x) => x.type === "Adult").length < S.q.pax.infants);
     main.innerHTML = `<div class="wrap">${progress(4)}<div class="bk-layout"><div class="panel" id="sp"></div><div id="asd"></div></div></div>`;
     const draw = () => {
@@ -302,6 +355,7 @@
         <p class="small muted" style="margin-bottom:10px">${esc(E.TYPES[seg.type].name)} · ${esc(map.name)} (simulated layout). Your cabin: <b>${E.CABINS[it.cabin].name}</b>.</p>
         <div class="pax-tabs" role="group" aria-label="Passenger">${trav.map((p) => `<button type="button" data-p="${p.i}" aria-pressed="${p.i === pi}" class="${mine[p.i] ? "has" : ""}"><i>${mine[p.i] || p.i + 1}</i>Passenger ${p.i + 1} · ${p.type}</button>`).join("")}</div>
         ${S.q.pax.infants ? `<p class="small muted" style="margin-bottom:8px">Infants travel on an adult's lap and don't get a seat. Exit rows aren't offered to children or to adults travelling with an infant.</p>` : ""}
+        ${B ? SU.seatAssistantHTML(SA, { group: trav.length > 1, multi: keys.length > 1 }) : ""}
         <div class="seat-wrap"><div class="fuse-scroll"><div class="fuselage"><div class="sm-nose"><div class="cockpit" aria-hidden="true"></div>Front</div>${body}<div class="sm-tail">Rear</div></div></div>
           <div style="display:grid;gap:14px"><div class="seat-info" aria-live="polite">${infoSeat ? `<span class="big">${infoSeat.id}</span><dl><dt>Cabin</dt><dd>${E.CABINS[infoSeat.cabin].name}</dd><dt>Position</dt><dd>${infoSeat.pos}</dd><dt>Type</dt><dd>${E.SEAT_TYPES[infoSeat.type].label}</dd><dt>Pitch</dt><dd>${esc(si.pitch)}</dd><dt>Fee</dt><dd>${infoSeat.fee ? E.money(infoSeat.fee) : "Included / none"}</dd><dt>Status</dt><dd>${infoSeat.taken ? "Occupied" : infoSeat.cabin !== it.cabin ? "Other cabin" : mine.includes(infoSeat.id) ? "Yours" : "Available"}</dd></dl><span class="small muted">${esc(E.SEAT_TYPES[infoSeat.type].info)}</span>` : `<b>Seat details</b><span class="small muted">Tap or hover a seat to see its position, type and fee.</span>`}</div>
             <div class="legend" aria-label="Legend"><span><i class="seat" style="display:inline-block"></i>Available</span><span><i class="seat mine" style="display:inline-block"></i>Selected</span><span><i class="seat" disabled style="display:inline-block;background:repeating-linear-gradient(135deg,var(--surface-3) 0 3px,var(--surface-2) 3px 6px)"></i>Occupied</span><span><i class="seat legroom" style="display:inline-block"></i>Extra legroom / exit</span><span><i class="seat preferred" style="display:inline-block"></i>Preferred</span><span><i class="seat premium" style="display:inline-block"></i>Premium (included)</span></div>
@@ -312,7 +366,22 @@
     const root = $("#sp");
     main.addEventListener("click", function h(e) {
       if (!document.body.contains(root)) return main.removeEventListener("click", h);
-      const t = e.target.closest("[data-k]"); if (t) { ki = +t.dataset.k; focusSeat = null; draw(); return; }
+      const sp = e.target.closest("[data-sa-pref]"); if (sp) { SA.pref = sp.dataset.saPref; draw(); const b = $(`[data-sa-pref="${SA.pref}"]`); if (b) b.focus(); return; }
+      const so = e.target.closest("[data-sa-opt]"); if (so) { const k = so.dataset.saOpt; SA[k] = !SA[k]; draw(); const b = $(`[data-sa-opt="${k}"]`); if (b) b.focus(); return; }
+      if (e.target.id === "sa-all") { SA.all = e.target.checked; return; }
+      if (e.target.closest("#sa-go")) {
+        const targets = SA.all ? keys : [keys[ki]], parts = []; let fee = 0, placed = 0;
+        targets.forEach(({ key, seg, it }) => {
+          const res = B.autoSeats(E.seatMap(seg), pl.map((x, i) => ({ type: x.type, noExit: noExit(i) })), { cabin: it.cabin, pref: SA.pref, together: SA.together, legroom: SA.legroom, forward: SA.forward, free: SA.free });
+          const got = res.seats.filter(Boolean);
+          if (got.length) { S.seats[key] = res.seats.slice(); fee += res.fee; placed++; }
+          parts.push(`${seg.flight}: ${got.length ? got.join(", ") : "no seats found"}${res.notes.length ? " (" + res.notes.join(" ") + ")" : ""}`);
+        });
+        SA.msg = parts.join(" · ") + (fee ? ` · Seat fees ${E.money(fee)}` : placed ? " · No seat fees" : "");
+        save(); draw(); const g = $("#sa-go"); if (g) g.focus();
+        return;
+      }
+      const t = e.target.closest("[data-k]"); if (t) { ki = +t.dataset.k; focusSeat = null; SA.msg = ""; draw(); return; }
       const p = e.target.closest("[data-p]"); if (p) { pi = +p.dataset.p; draw(); return; }
       const s = e.target.closest("[data-s]");
       if (s) {
@@ -399,6 +468,7 @@
         <tr class="sub"><td>Base fare</td><td></td><td>${E.money(p.base)}</td></tr><tr class="sub"><td>Taxes &amp; fees</td><td></td><td>${E.money(p.taxes)}</td></tr><tr class="sub"><td>Seats, bags &amp; service</td><td></td><td>${E.money(p.extras)}</td></tr><tr class="grand"><td>Total (PHP)</td><td></td><td>${E.money(p.total)}</td></tr></tbody></table></div>
         ${UI.getCurrency() !== "PHP" ? `<p class="small muted">${money(p.total)} in ${UI.getCurrency()} is an estimate at fixed demo rates. The booking currency is PHP.</p>` : ""}
         <div class="fl" style="margin-top:12px;max-width:260px"><label for="bags"><span>Extra checked bags (₱2,400 each)</span></label><select class="inp" id="bags">${[0, 1, 2, 3, 4].map((n) => `<option ${n === S.bags ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+      ${B ? SU.tripCheckHTML(B.tripCheck(its, { pax: S.q.pax, seats: S.seats, segKeys: segKeys(), bags: S.bags }), { flights: A.searchHash(S.q) }) : ""}
       <div class="panel"><label class="consent" id="cons"><input type="checkbox" id="ack" ${S.ack ? "checked" : ""}><span>I understand this is a <b>portfolio demonstration</b>: no real airline reservation will be made, no payment is taken, and the documents I receive are not valid for travel.</span></label>
         <div class="bk-nav"><a class="btn" href="#/book/passengers">← Passengers</a><button class="btn pri lg" id="confirm" type="button">Confirm demo booking</button></div></div></div><div id="asd">${aside(6)}</div></div></div>`;
     $("#bags").onchange = (e) => { S.bags = +e.target.value; save(); summaryStep(); };

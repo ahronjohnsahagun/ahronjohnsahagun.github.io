@@ -216,9 +216,11 @@
     const c = { Y: "1 × 23 kg", W: "2 × 23 kg", J: "2 × 32 kg", F: "3 × 32 kg" }[cabin];
     return { cabin: cabin === "Y" || cabin === "W" ? "7 kg" : "2 × 7 kg", checked: c, short: `${c} checked` };
   }
+  /* Lead-time fare tiers of the sample fare model (exposed so the price-outlook feature reads the same numbers) */
+  const leadFactor = (days) => (days < 7 ? 1.38 : days < 21 ? 1.16 : days > 90 ? 0.9 : 1);
   function demand(dateKey) {
     const days = dayDiff(todayKey(), dateKey);
-    let f = days < 7 ? 1.38 : days < 21 ? 1.16 : days > 90 ? 0.9 : 1;
+    let f = leadFactor(days);
     const [y, m, d] = dateKey.split("-").map(Number);
     const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     if (wd === 5 || wd === 0) f *= 1.06;
@@ -367,6 +369,7 @@
   }
 
   /* ---------- Pricing for a set of chosen itineraries ---------- */
+  const BAG_FEE = 2400;   // one extra checked bag (23 kg), PHP
   function price(itins, pax, extras = {}) {
     const lines = [];
     let base = 0, taxes = 0, surcharges = 0, add = 0;
@@ -390,7 +393,7 @@
     if (surcharges) lines.push({ label: "Carrier-imposed surcharges", qty: 1, unit: surcharges, amount: surcharges, kind: "tax" });
     (extras.seatLines || []).forEach((l) => { add += l.fee; lines.push({ label: `Seat ${l.seat} · ${l.kind}`, group: `${l.flight} · ${l.pax}`, qty: 1, unit: l.fee, amount: l.fee, kind: "seat" }); });
     const bags = extras.bags || 0;
-    if (bags) { const u = 2400; add += bags * u; lines.push({ label: "Extra checked bag (23 kg)", qty: bags, unit: u, amount: bags * u, kind: "extra" }); }
+    if (bags) { const u = BAG_FEE; add += bags * u; lines.push({ label: "Extra checked bag (23 kg)", qty: bags, unit: u, amount: bags * u, kind: "extra" }); }
     const svc = 250;
     add += svc; lines.push({ label: "Booking service fee", qty: 1, unit: svc, amount: svc, kind: "extra" });
     return { base, taxes: taxes + surcharges, extras: add, total: base + taxes + surcharges + add, lines, currency: "PHP" };
@@ -469,6 +472,7 @@
     countryName, flagEmoji, searchAirports, unavailableCountries, distKm, blockMinutes, configCabins, seatCount, pickAircraft,
     search, lowestFare, withCabin, price, adultFareTotal, seatMap, seatFee, baggage, canFly,
     fmtTime, fmtDate, fmtDur, localDateKey, dayDiff, gmt, todayKey, addDays, tzOffsetMin, zonedToUtc,
-    newPNR, ticketNo, listBookings, getBooking, addBooking, updateBooking, money, convert, hash, rng
+    newPNR, ticketNo, listBookings, getBooking, addBooking, updateBooking, money, convert, hash, rng,
+    leadFactor, BAG_FEE, fold, local, HUBS
   };
 })();

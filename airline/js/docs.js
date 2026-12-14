@@ -47,30 +47,26 @@
 
   /* ---------- HTML: one boarding pass ---------- */
   function passHTML(b, pi, seg) {
-    const p = b.passengers[pi], a = seg.al, tz1 = seg.O.tz, tz2 = seg.D.tz;
+    const p = b.passengers[pi], a = seg.al, tz1 = seg.O.tz, tz2 = seg.D.tz, seat = seatFor(b, seg, pi);
     const plus = E.dayDiff(E.localDateKey(seg.dep, tz1), E.localDateKey(seg.arr, tz2));
+    const cell = (k, v, cls) => `<div class="${cls || ""}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
     return `<article class="bp" style="--al:${a.color};--al-ink:${inkOn(a.color)}" aria-label="Boarding pass ${esc(seg.flight)} ${seg.from} to ${seg.to}">
       <div class="bp-main">
-        <header class="bp-head">${logoHTML(a.code, "sm")}<div class="bp-al"><b>${esc(a.name)}</b><span>${esc(seg.flight)} · ${esc(seg.aircraft)}</span></div><span class="bp-kind">${seg.dir} · Boarding pass</span></header>
+        <header class="bp-head">${logoHTML(a.code, "sm")}<div class="bp-al"><b>${esc(a.name)}</b><span>${esc(seg.flight)} · ${esc(seg.aircraft)}</span></div><div class="bp-pills"><span class="bp-pill">${seg.dir}</span><span class="bp-pill solid">${cabinName(seg.itin.cabin)}</span></div></header>
         <div class="bp-route">
           <div class="bp-port"><span class="bp-l">From</span><b class="bp-code">${seg.from}</b><span class="bp-city">${esc(seg.O.city)}, ${esc(seg.O.country)}</span><span class="bp-time">${E.fmtTime(seg.dep, tz1)} <small>${E.fmtDate(seg.dep, tz1)}</small></span></div>
-          <div class="bp-line"><span class="bp-track"><i></i><span class="bp-plane">${PLANE}</span><i></i></span><span class="bp-dur">${E.fmtDur(seg.dur)}</span></div>
+          <div class="bp-line"><span class="bp-dur">${E.fmtDur(seg.dur)}</span><span class="bp-track"><i></i><span class="bp-plane">${PLANE}</span><i></i></span><span class="bp-ac">${esc(seg.aircraft)}</span></div>
           <div class="bp-port r"><span class="bp-l">To</span><b class="bp-code">${seg.to}</b><span class="bp-city">${esc(seg.D.city)}, ${esc(seg.D.country)}</span><span class="bp-time">${E.fmtTime(seg.arr, tz2)}${plus ? ` <sup>+${plus}</sup>` : ""} <small>${E.fmtDate(seg.arr, tz2)}</small></span></div>
         </div>
         <dl class="bp-grid">
-          <div class="w2"><dt>Passenger</dt><dd>${esc(fullName(p))}</dd></div>
-          <div><dt>Flight</dt><dd>${esc(seg.flight)}</dd></div>
-          <div><dt>Boarding <small>(sample)</small></dt><dd>${E.fmtTime(seg.board, tz1)}</dd></div>
-          <div><dt>Gate <small>(sample)</small></dt><dd>${seg.terminal} · ${seg.gate}</dd></div>
-          <div><dt>Seat</dt><dd>${esc(seatFor(b, seg, pi))}</dd></div>
-          <div><dt>Class</dt><dd>${cabinName(seg.itin.cabin)}</dd></div>
-          <div><dt>Zone</dt><dd>${zone(seg.itin.cabin)}</dd></div>
+          ${cell("Passenger", fullName(p), "w2")}${cell("Flight", seg.flight)}${cell("Seat", seat, "hl")}
+          ${cell("Boarding (sample)", E.fmtTime(seg.board, tz1))}${cell("Gate (sample)", `${seg.terminal} · ${seg.gate}`)}${cell("Class", cabinName(seg.itin.cabin))}${cell("Zone", zone(seg.itin.cabin))}
         </dl>
       </div>
       <div class="bp-stub">
         <div class="bp-stub-top"><span class="bp-l">Booking ref</span><b class="mono">${b.pnr}</b></div>
         <div class="bp-qr">${window.QR.svg(qrText(b, pi, seg), { margin: 1, label: `QR code containing demo booking reference ${b.pnr}` })}</div>
-        <div class="bp-stub-row"><div><span class="bp-l">Seat</span><b>${esc(seatFor(b, seg, pi))}</b></div><div><span class="bp-l">Flight</span><b>${esc(seg.flight)}</b></div></div>
+        <div class="bp-stub-row"><div><span class="bp-l">Seat</span><b>${esc(seat)}</b></div><div><span class="bp-l">Flight</span><b>${esc(seg.flight)}</b></div></div>
         <span class="bp-void">Demo · not valid for travel</span>
       </div>
     </article>`;
@@ -191,7 +187,10 @@
     doc.text(a.code, x + 23, y + 21.5, { font: "B", size: 8.5, color: band === "#ffffff" ? NAVY : band, align: "center" });
     doc.text(a.name, x + 42, y + 17, { font: "B", size: 10, color: bandInk, maxWidth: 210 });
     doc.text(`${seg.flight}  ·  ${seg.aircraft}`, x + 42, y + 28.5, { size: 7.2, color: bandInk });
-    doc.text(`${seg.dir.toUpperCase()} · BOARDING PASS`, stubX - 14, y + 22, { font: "B", size: 7, color: bandInk, align: "right", spacing: 0.6 });
+    const cab = cabinName(seg.itin.cabin).toUpperCase(), cw = doc.width(cab, "B", 6.8, 0.6) + 16;
+    doc.fill(bandInk).rrect(stubX - 14 - cw, y + 11, cw, 15, 7.5);
+    doc.text(cab, stubX - 14 - cw / 2, y + 21.5, { font: "B", size: 6.8, color: band, align: "center", spacing: 0.6 });
+    doc.text(`${seg.dir.toUpperCase()}`, stubX - 22 - cw, y + 22, { font: "B", size: 7, color: bandInk, align: "right", spacing: 0.6 });
     doc.text("DEMO", x + w - 14, y + 22, { font: "B", size: 7, color: bandInk, align: "right", spacing: 1 });
     // route
     const ry = y + 58;
@@ -215,10 +214,11 @@
     doc.fill("#ffffff").circle((l1 + l2) / 2, ly, 11);
     planeIcon(doc, (l1 + l2) / 2, ly, 0.75, band === "#ffffff" || lum(band) > 0.6 ? SKY : band);
     doc.text(E.fmtDur(seg.dur), (l1 + l2) / 2, ly + 22, { size: 7.5, color: MUTE, align: "center" });
+    doc.text(seg.aircraft, (l1 + l2) / 2, ly + 32, { size: 6.8, color: MUTE, align: "center", maxWidth: l2 - l1 });
     // fields
     const fy = y + 146;
     doc.stroke(LINE).lw(0.6).line(x + 14, fy - 14, stubX - 12, fy - 14);
-    const fields = [["Passenger", fullName(p), 96], ["Flight", seg.flight, 44], ["Boarding (sample)", E.fmtTime(seg.board, tz1), 66], ["Gate (sample)", `${seg.terminal} · ${seg.gate}`, 62], ["Seat", seatFor(b, seg, pi), 30], ["Class", cabinName(seg.itin.cabin), 60]];
+    const fields = [["Passenger", fullName(p), 96], ["Flight", seg.flight, 44], ["Boarding", E.fmtTime(seg.board, tz1), 66], ["Gate", `${seg.terminal} · ${seg.gate}`, 62], ["Seat", seatFor(b, seg, pi), 30], ["Class", cabinName(seg.itin.cabin), 60]];
     let fx = x + 18;
     fields.forEach(([k, v, fw]) => { label(doc, k, fx, fy); doc.text(String(v), fx, fy + 14, { font: "B", size: 9.5, color: INK, maxWidth: fw - 6 }); fx += fw; });
     doc.text(`Zone ${zone(seg.itin.cabin)}  ·  Baggage ${seg.itin.baggage.checked}  ·  Times are local`, x + 18, fy + 30, { size: 6.8, color: MUTE });

@@ -32,6 +32,16 @@ Hero photos for Manila, Iloilo, Boracay, Palawan, Siargao and Bohol are the site
 
 ## Aircraft and cabin pictures (Cabin step)
 - `js/data/aircraft-ref.js`: manufacturer figures (seats, height, published range, official page link) per aircraft type, from airbus.com and boeing.com. Edit a row to correct a number.
-- Aircraft cards show the drawn side view in the airline's colours with the specs (no photo).
+- Aircraft cards are text only: a plane icon, the aircraft type name, category and ICAO code, and the specs. There is no drawing or photo of the aircraft.
 - Cabin cards use the four photos in `img/cabin/` (`Y.jpg` economy, `W.jpg` premium economy, `J.jpg` business, `F.jpg` first) for every airline, with the drawn illustration as fallback if a file is missing. Replace a file to change that class everywhere.
 - Cabin cards that the journey cannot offer stay readable and say which flight/aircraft lacks that cabin.
+
+## Smart features (v47)
+All on-device: no API, no server, works from `file://`. Fares are the demo's sample fare model, and the UI says so.
+- `js/brain.js` (pure logic, no DOM): `parseTrip` (plain-language search, e.g. "family of 4 to Hong Kong Dec 26 to Dec 30 under 60k"), `analyze` (0-100 flight score with reasons, connection risk and bag-inclusive true cost), `picks`, `priceInsight` (is this date cheap? cheaper days nearby, sample-model outlook), preference memory (`learn`/`profile`, stored in this browser only, can be forgotten or turned off), `autoSeats` (seat assistant) and `tripCheck` (pre-booking check).
+- `js/smart-ui.js` + `css/smart.css`: the on-screen parts. "Ask Lakbay" bar in the search form (shows what it understood, assumed values are dashed, nothing is searched until you confirm); results page: request banner, priority switch (Balanced / Lowest price / Fastest / Most comfortable), smart picks, price insight chart, score and reasons on every flight; seat step: seat assistant (window/aisle, sit together, legroom, near front, lowest cost, optional "every flight"); summary step: smart trip check.
+- Tests: `node tools/test-brain.mjs` (35 checks, needs Node only).
+
+## Booking layout and tickets (v47)
+- `css/steps.css` (loaded last): stepper, two-column layout, ticket-style trip summary, text aircraft card, action bar. The stepper collapses to "Step n of 7" with a progress bar on phones.
+- Boarding pass and e-ticket (screen and PDF) were redesigned: carrier-colour header, direction and cabin pills, route with plane line, details grid, QR stub.

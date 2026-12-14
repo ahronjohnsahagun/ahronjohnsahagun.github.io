@@ -72,6 +72,7 @@
         <button type="button" role="radio" data-trip="round" aria-checked="${q.trip === "round"}">Round trip</button>
         <button type="button" role="radio" data-trip="one" aria-checked="${q.trip === "one"}">One way</button></div>
         <span class="tag demo">Sample schedules &amp; fares</span></div>
+      ${window.SmartUI ? window.SmartUI.askHTML() : ""}
       <div class="sf-grid ${q.trip === "one" ? "ow" : ""}">
         <div class="field from-field"><button type="button" class="fbtn"></button><button type="button" class="swap" aria-label="Swap origin and destination">${icon("swap")}</button></div>
         <div class="field to-field"><button type="button" class="fbtn"></button></div>
@@ -82,6 +83,7 @@
         <button class="btn pri sf-go" type="submit">${icon("search")} Search flights</button>
       </div>${opts.quick ? `<div class="sf-quick"><span>Popular from Manila</span>${(window.FEATURED_ROUTES || []).slice(0, 6).map(([f, t, id]) => { const d = dest(id); return d ? `<button type="button" class="sf-chip" data-to="${t}" data-from="${f}">${flag(d.cc)}<b>${esc(d.city)}</b><i>${t}</i></button>` : ""; }).join("")}</div>` : ""}</form>`;
     const form = host.querySelector("form"), grid = form.querySelector(".sf-grid");
+    if (window.SmartUI) window.SmartUI.wireAsk(form, { from: () => q.from, trip: () => q.trip });
     const fromF = form.querySelector(".from-field"), toF = form.querySelector(".to-field"), depF = form.querySelector(".dep-field"), retF = form.querySelector(".ret-field");
     const clearErr = (f) => { f.classList.remove("invalid"); const e = f.querySelector(".ferr"); if (e) e.remove(); };
     const from = UI.airportField(fromF, { label: "From", get: () => q.from, set: (c) => { q.from = c; clearErr(fromF); dep.paint(); }, other: () => q.to });
@@ -508,7 +510,7 @@
       <div><h3 style="font-size:15px;margin-bottom:6px">Hubs</h3>${a.hubs.map((h) => E.AP[h] ? `<div class="small" style="padding:4px 0">${flag(E.AP[h].cc)} <b class="mono">${h}</b> ${esc(E.AP[h].name)}, ${esc(E.AP[h].city)}</div>` : "").join("")}</div>
       <div><h3 style="font-size:15px">Fleet</h3><p class="small muted">Passenger aircraft as of mid-2026 (public sources). Configurations are simulated typical layouts, not the airline's certified seat maps.</p>
         <div style="overflow-x:auto"><table class="fleet-table"><thead><tr><th>Aircraft</th><th>Status</th><th>Simulated layout</th></tr></thead><tbody>
-        ${fleet.map((f) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="ac-thumb">${Art.aircraft(f.type.shape, a.color, { id: f.type.id })}</span><span><b>${esc(f.type.name)}</b><br><span class="small muted mono">${f.type.icao} · ${f.type.range.toLocaleString()} km</span></span></div></td>
+        ${fleet.map((f) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="ac-ic" aria-hidden="true">${icon("plane")}</span><span><b>${esc(f.type.name)}</b><br><span class="small muted mono">${f.type.icao} · ${f.type.range.toLocaleString()} km</span></span></div></td>
           <td><span class="tag ${f.status === "Active" ? "ok" : f.status === "On order" ? "brand" : ""}">${f.status}</span></td><td class="small">${esc(cabinsOf(f.config))}<br><span class="muted">${seats(f.config)} seats</span></td></tr>`).join("")}</tbody></table></div>
         <p class="small muted" style="margin-top:6px">Aircraft drawings are illustrations in the airline's colour, not photographs.</p></div>
       <a class="btn pri" href="${searchHash(Object.assign({}, S.q, { from: a.hubs[0], to: S.q.to && S.q.to !== a.hubs[0] ? S.q.to : "" }))}" ${S.q.to && S.q.to !== a.hubs[0] ? "" : `data-hub="${a.hubs[0]}"`}>${icon("plane")} Fly from ${E.AP[a.hubs[0]] ? esc(E.AP[a.hubs[0]].city) : a.hubs[0]}</a>

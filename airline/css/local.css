@@ -206,11 +206,7 @@
 .ph-head h2 { font-size: clamp(34px, 4.4vw, 56px); line-height: 1.04; letter-spacing: -.02em; }
 .ph-head h2 em { color: var(--brand); }
 .ph-head p { max-width: 600px; margin-top: 12px; color: var(--ink-2); font-size: 16px; line-height: 1.55; }
-/* Card hint */
 
-/* Season bar, top spots, hover blurb */
-.ph-best { gap: 8px !important; }
-.ph-seas { display: inline-flex; gap: 2px; margin-left: 2px; }
-.ph-seas i { width: 6px; height: 12px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
-.ph-seas .m-p { background: #6ee7a6; } .ph-seas .m-g { background: rgba(255, 255, 255, .78); } .ph-seas .m-s { background: #f4b860; } .ph-seas .m-w { background: rgba(255, 255, 255, .2); }
-.ph-best > span:not(.ph-seas), .ph-meta li > span { white-space: nowrap; }
+
+
+.ph-meta li > span { white-space: nowrap; }

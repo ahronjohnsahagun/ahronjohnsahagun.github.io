@@ -94,7 +94,7 @@
       <div class="ph-body">
         <div class="ph-txt">
           <h3 class="ph-name">${esc(d.name)}</h3>
-          <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li><li class="ph-best">${icon("cal")}<span>Best ${esc(d.best)}</span><span class="ph-seas" role="img" aria-label="Best months: ${esc(d.best)}">${d.months.split("").map((c) => `<i class="m-${c}"></i>`).join("")}</span></li></ul>
+          <ul class="ph-meta"><li>${icon("clock")}<span>≈ ${h.dur} from ${esc(h.from)}</span></li></ul>
         </div>
         <button type="button" class="ph-fly" data-act="fly" aria-label="Fly here: flight information for ${esc(d.name)}">${icon("plane")}<span>Fly here</span></button>
       </div>

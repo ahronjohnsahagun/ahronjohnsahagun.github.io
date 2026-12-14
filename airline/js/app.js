@@ -80,7 +80,7 @@
         <div class="field pax-field"><button type="button" class="fbtn"></button></div>
         <div class="field cabin-field"><button type="button" class="fbtn"></button></div>
         <button class="btn pri sf-go" type="submit">${icon("search")} Search flights</button>
-      </div></form>`;
+      </div>${opts.quick ? `<div class="sf-quick"><span>Popular from Manila</span>${(window.FEATURED_ROUTES || []).slice(0, 6).map(([f, t, id]) => { const d = dest(id); return d ? `<button type="button" class="sf-chip" data-to="${t}" data-from="${f}">${flag(d.cc)}<b>${esc(d.city)}</b><i>${t}</i></button>` : ""; }).join("")}</div>` : ""}</form>`;
     const form = host.querySelector("form"), grid = form.querySelector(".sf-grid");
     const fromF = form.querySelector(".from-field"), toF = form.querySelector(".to-field"), depF = form.querySelector(".dep-field"), retF = form.querySelector(".ret-field");
     const clearErr = (f) => { f.classList.remove("invalid"); const e = f.querySelector(".ferr"); if (e) e.remove(); };
@@ -104,6 +104,10 @@
       ret.paint();
     }));
     UI.cabinField(form.querySelector(".cabin-field"), { get: () => q.cabin, set: (c) => { q.cabin = c; } });
+    form.querySelectorAll(".sf-chip").forEach((b) => b.addEventListener("click", () => {
+      q.from = b.dataset.from; q.to = b.dataset.to; clearErr(fromF); clearErr(toF); from.paint(); to.paint(); dep.paint();
+      form.querySelectorAll(".sf-chip").forEach((x) => x.classList.toggle("on", x === b));
+    }));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       $$(".field", form).forEach(clearErr);
@@ -380,7 +384,7 @@
             <div class="gk-rs"><div><span class="gk-lbl real">Real data</span><ul><li>Airports and countries</li><li>Time zones</li><li>Airline hubs</li><li>Fleets and aircraft</li></ul></div><div><span class="gk-lbl sim">Simulated</span><ul><li>Schedules</li><li>Fares</li><li>Seat maps</li><li>Bookings</li></ul></div></div></div></div></section>
       <section class="wrap reveal"><div class="cta-band"><div><span class="eyebrow" style="color:var(--gold)">Ready for takeoff?</span><h2 class="display">Your next <em>lakbay</em> is one search away.</h2><p>Pick a route, choose your seat and download your boarding pass in under two minutes.</p></div><button type="button" class="btn pri lg cta-go">Search flights</button></div></section>`;
     main.querySelector(".cta-go").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-    heroForm = searchForm($("#search"));
+    heroForm = searchForm($("#search"), { quick: true });
     picksShowcase($("#home-dest"));
     if (window.PHLocal) window.PHLocal.mount($("#home-local"));
     heroCarousel(main.querySelector(".hero"), HS);

@@ -252,12 +252,13 @@
       <div class="pd3-live">
         <div class="pd3-frame">
           <div class="pd3-bar">
-            <span class="label lv-title">Live demo · <span id="pd3-livetitle"></span></span>
+            <span class="label lv-title"><i class="lv-dot" aria-hidden="true"></i>Live demo · <span id="pd3-livetitle"></span></span>
             <div class="lv-acts">
-              <a class="btn lv-only" id="lv-newtab" href="airline/index.html" target="_blank" rel="noopener" aria-label="Open in new tab">↗ <span class="hide-sm">New tab</span></a>
-              <button class="btn lv-only" type="button" id="lv-max" aria-pressed="false" aria-label="Maximize preview">⤢ <span class="hide-sm">Maximize</span></button>
-              <button class="btn lv-only" type="button" id="lv-fs" aria-pressed="false" aria-label="Enter full screen" hidden>⛶ <span class="hide-sm">Full screen</span></button>
-              <button class="btn" type="button" id="lv-close" aria-label="Close preview">✕</button>
+              <a class="btn lv-only" id="lv-newtab" href="airline/index.html" target="_blank" rel="noopener" aria-label="Open in new tab"><svg class="lv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="hide-sm">New tab</span></a>
+              <button class="btn lv-only" type="button" id="lv-max" aria-pressed="false" aria-label="Maximize preview"><svg class="lv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span class="hide-sm">Maximize</span></button>
+              <button class="btn lv-only" type="button" id="lv-fs" aria-pressed="false" aria-label="Enter full screen" hidden><svg class="lv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="hide-sm">Full screen</span></button>
+              <span class="lv-sep" aria-hidden="true"></span>
+              <button class="btn lv-x" type="button" id="lv-close" aria-label="Close preview"><svg class="lv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
           </div>
           <div class="pd-demo" id="pd-demo"></div>
@@ -1073,7 +1074,7 @@
     function renderProjects() {
       $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
         const feat = i === 0;
-        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(p.name)}: open 3D preview">
+        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button"${LOOK[i][0] === "live" ? "" : ' aria-haspopup="dialog"'} aria-label="${esc(p.name)}: ${LOOK[i][0] === "live" ? "open the live site in a new tab" : "open 3D preview"}">
           <div class="stage" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
             ${feat ? '<span class="badge">Featured project</span>' : ""}
@@ -1082,7 +1083,7 @@
             <p>${esc(p.desc)}</p>
             ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and aircraft</li><li><b>20</b> destination travel guides</li></ul>' : ""}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="more">Try live demo <b>↗</b></span>
+            <span class="more">${LOOK[i][0] === "live" ? "Open live site" : "Try live demo"} <b>↗</b></span>
           </div></article>`;
       }).join("");
       document.querySelectorAll("#project-grid .trio-wrap").forEach((w) => (trioIO ? trioIO.observe(w) : wakeTrio(w)));
@@ -1349,6 +1350,8 @@
       }
 
       function show(i, dir) {
+        const total = CONFIG.projects.length;
+        for (let k = 0; k < total && LOOK[((i % total) + total) % total][0] === "live"; k++) i += dir || 1;   // the live site opens in its own tab, so the dialog skips it
         cur = (i + n) % n;
         const p = CONFIG.projects[cur], [type, sceneName, brand] = LOOK[cur];
         $("pd-count").textContent = `${pad(cur)} / ${String(n).padStart(2, "0")}`;
@@ -1375,7 +1378,11 @@
             { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
         }
       }
+      /* Lakbay is a full web app, so it opens as its own site in a new tab instead of running inside this page */
+      const LIVE_SITE = "airline/index.html";
+      const openLiveSite = () => { const w = window.open(LIVE_SITE, "_blank", "noopener"); if (!w) location.href = LIVE_SITE; };
       const open = (i, srcEl) => {
+        if (LOOK[i][0] === "live") return openLiveSite();
         const from = srcEl ? srcEl.getBoundingClientRect() : null;
         document.querySelectorAll("dialog[open]").forEach((d) => d.close());
         show(i, 0);

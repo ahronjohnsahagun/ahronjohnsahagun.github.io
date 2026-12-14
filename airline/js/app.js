@@ -354,7 +354,7 @@
           </div></div></section>
       <div class="wrap search-dock" id="search"></div>
 
-      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Our best places to go, picked for beaches, food, scenery and history. Open a photo, then tap “Fly here” to drop it into your search.</p></div><a class="btn" href="#/destinations">All destinations ${icon("chev")}</a></div><div id="home-dest"></div></section>
+      <section class="sec wrap reveal" aria-labelledby="h-dest"><div class="sec-head"><div><h2 class="display" id="h-dest">Where to <em>next?</em></h2><p>Our best places to go, picked for beaches, food, scenery and history. Open a photo, then tap “Fly here” to drop it into your search.</p></div></div><div id="home-dest"></div></section>
 
       <section class="sec wrap reveal" id="home-local" aria-labelledby="h-local"></section>
 

@@ -209,11 +209,19 @@
       <p class="small muted">Prices are simulated and charged in PHP. Nothing is paid in this demo.</p></aside>`;
   }
   function acCard(seg, color) {
-    const T = E.TYPES[seg.type], al = E.AL[seg.carrier], map = E.seatMap(seg);
-    const total = Object.values(E.seatCount(seg.config)).reduce((a, b) => a + b, 0);
-    return `<div class="ac-card"><div class="ac-art">${Art.aircraft(T.shape, color, { id: T.id })}<span class="illus">Illustration</span></div><div><h4>${esc(seg.flight)} · ${esc(T.name)} <span class="tag">${T.category}</span></h4>
-      <div class="small muted">${seg.from} → ${seg.to} · ${esc(al.name)}</div>
-      <div class="ac-specs"><div><span>Manufacturer</span><b>${esc(T.maker)}</b></div><div><span>ICAO type</span><b class="mono">${T.icao}</b></div>${(Art.specOf(T.id) ? `<div><span>Length</span><b>${Art.specOf(T.id).len} m</b></div><div><span>Wingspan</span><b>${Art.specOf(T.id).span} m</b></div><div><span>Engines</span><b>${Art.specOf(T.id).eng}</b></div>` : "")}<div><span>Typical range</span><b>${T.range.toLocaleString()} km</b></div><div><span>Simulated seats</span><b>${total}</b></div><div><span>Layout</span><b>${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</b></div></div></div></div>`;
+    const T = E.TYPES[seg.type], al = E.AL[seg.carrier], map = E.seatMap(seg), sp = Art.specOf(T.id), R = (window.AC_REF || {})[T.id] || {};
+    const total = Object.values(E.seatCount(seg.config)).reduce((a, b) => a + b, 0), range = R.r || T.range;
+    const pct = (v, max) => Math.max(5, Math.min(100, Math.round(v / max * 100)));
+    const meter = (label, v, txt, max) => `<div class="mt"><div class="mt-h"><span>${label}</span><b>${txt}</b></div><i><u style="width:${pct(v, max)}%"></u></i></div>`;
+    const fact = (l, v, cls) => v == null || v === "" ? "" : `<div><dt>${l}</dt><dd class="${cls || ""}">${v}</dd></div>`;
+    const src = R.u ? `<a class="ac2-src" href="${R.u}" target="_blank" rel="noopener">${T.maker === "Boeing" ? "boeing.com" : "airbus.com"} ↗<span class="sr-only"> official ${esc(T.name)} page</span></a>` : "";
+    return `<article class="ac2"><div class="ac2-vis"><div class="ac2-sky">${Art.aircraft(T.shape, color, { id: T.id })}<span class="ac2-ill">Illustration · ${esc(al.name)} colours</span></div>
+        <div class="ac2-photo" data-wiki="ac-${T.id}" data-alt="${esc(T.name)}"></div></div>
+      <div class="ac2-body"><div class="ac2-kick">${esc(seg.flight)} · ${seg.from} → ${seg.to} · ${esc(al.name)}</div>
+        <h4>${esc(T.name.startsWith(T.maker) ? T.name : T.maker + " " + T.name)} <span class="tag">${T.category}</span></h4>
+        <dl class="ac2-facts">${fact("Typical seats", R.s ? esc(R.s) : "")}${fact("Maximum seats", R.x)}${fact("ICAO type", T.icao, "mono")}${fact("Height", R.h ? R.h + " m" : "")}</dl>
+        <div class="ac2-meters">${sp ? meter("Length", sp.len, sp.len + " m", 76.7) + meter("Wingspan", sp.span, sp.span + " m", 79.8) : ""}${meter("Range", range, range.toLocaleString() + " km", 16200)}</div>
+        <div class="ac2-foot"><span>This demo’s cabin: <b>${total}</b> simulated seats · ${map.sections.map((s) => `${s.cabin} ${s.layout}`).join(" · ")}</span>${src}</div></div></article>`;
   }
   function cabinStep() {
     A.title("Cabin class");
@@ -226,22 +234,27 @@
       const pl = paxList();
       $("#cab").innerHTML = `<div class="panel"><div class="panel-h"><div><h2>Choose your cabin</h2><p>Only cabins fitted to every aircraft on this journey are offered. Each journey can use a different cabin.</p></div></div>
         ${js.length > 1 ? `<div class="journey-tabs" role="tablist">${js.map((x) => `<button role="tab" type="button" data-t="${x.k}" aria-selected="${x.k === tab}">${x.label} ${x.f.from} → ${x.f.to} <span class="tag">${E.CABINS[S.cabins[x.k] || x.f.cabin].name}</span></button>`).join("")}</div>` : ""}
-        <h3 style="margin-bottom:10px">Aircraft on this journey</h3><div class="ac-grid">${f.segs.map((s) => acCard(s, E.AL[s.carrier].color)).join("")}</div>
-        <p class="small muted" style="margin-top:8px">Aircraft come from each airline's active fleet and are assigned by route length. Drawings are illustrations, not photos of the actual aircraft.</p>
+        <h3 style="margin-bottom:4px">Aircraft on this journey</h3><p class="small muted" style="margin-bottom:10px">Dimensions, seats and range follow the manufacturer’s published data (airbus.com, boeing.com).</p><div class="ac-grid">${f.segs.map((s) => acCard(s, E.AL[s.carrier].color)).join("")}</div>
+        <p class="small muted" style="margin-top:8px">Aircraft come from each airline's active fleet and are assigned by route length. Drawings are illustrations in the airline’s colours; any photo is a representative picture of the type, not of your exact aircraft.</p>
+        <h3 style="margin:26px 0 4px">Choose a cabin</h3><p class="small muted" style="margin-bottom:2px">Pictures are representative of each class, not of a specific airline’s seat.</p>
         <div class="cabins" role="radiogroup" aria-label="Cabin class">${["Y", "W", "J", "F"].map((c) => {
           const ok = f.fares[c] != null, fare = ok ? f.fares[c] : null, seg = f.segs[0], cab = ok ? E.CONFIGS[seg.config].cabins.find((x) => x.c === c) : null, bag = E.baggage(E.AL[f.carrier], c);
-          const delta = ok ? fare - f.fares[cur] : 0;
-          return `<button type="button" class="ccard" role="radio" aria-checked="${cur === c}" data-c="${c}" ${ok ? "" : "disabled"} aria-label="${E.CABINS[c].name}${ok ? "" : ", not available on this journey"}">
-            <div class="cc-art">${Art.cabin(c, cab && cab.groups.map((g) => g.length))}<span class="glass illus" style="font-size:10px;padding:2px 8px">Illustration</span>${cab ? `<span class="cc-lay">${cab.groups.map((g) => g.length).join("-")} layout</span>` : ""}<span class="cc-check">${icon("check")}</span></div>
-            <div class="cc-b"><h4>${E.CABINS[c].name}</h4><p>${CAB_FEAT[c]}</p>
-              ${ok ? `<ul class="cc-feat"><li>${icon("check")}${esc(cab.seat)}</li><li>${icon("check")}Pitch ${esc(cab.pitch)} · layout ${cab.groups.map((g) => g.length).join("-")}</li><li>${icon("check")}${esc(bag.short)}</li><li>${icon("check")}${c === "Y" ? "Seat selection from a small fee" : "Seat selection included"}</li></ul>
-              <div class="cc-price"><b>${money(fare)}</b><span>${cur === c ? "selected" : delta > 0 ? "+" + money(delta) : money(delta)} per adult</span></div>`
-              : `<p class="small" style="margin-top:auto">Not fitted on at least one aircraft of this journey.</p>`}</div></button>`; }).join("")}</div>
+          const delta = ok ? fare - f.fares[cur] : 0, name = E.CABINS[c].name, lay = cab ? cab.groups.map((g) => g.length).join("-") : "";
+          const lack = ok ? null : f.segs.find((s) => !E.CONFIGS[s.config].cabins.some((x) => x.c === c)) || f.segs[0];
+          return `<button type="button" class="ccard cc2" role="radio" aria-checked="${cur === c}" data-c="${c}" ${ok ? "" : "disabled"} aria-label="${name}${ok ? "" : ", not available on this journey"}">
+            <div class="cc-art"><div class="cc-fb">${Art.cabin(c, cab && cab.groups.map((g) => g.length))}</div>
+              <div class="cc-photo" data-wiki="cab-${c}" data-alt="${name} cabin"><img src="img/cabin/${c}.jpg" alt="" onerror="this.remove()"></div>
+              <span class="cc-ill">Illustration</span>${cab ? `<span class="cc-lay">${lay} layout</span>` : ""}${ok ? "" : `<span class="cc-na">Not on this journey</span>`}<span class="cc-check">${icon("check")}</span></div>
+            <div class="cc-b"><div class="cc-top"><h4>${name}</h4>${cur === c ? `<span class="tag brand">Selected</span>` : ""}</div><p>${CAB_FEAT[c]}</p>
+              ${ok ? `<ul class="cc-feat"><li>${icon("check")}${esc(cab.seat)}</li><li>${icon("check")}Seat pitch ${esc(cab.pitch)}</li><li>${icon("check")}${esc(bag.short)}</li><li>${icon("check")}${c === "Y" ? "Seat selection from a small fee" : "Seat selection included"}</li></ul>
+              <div class="cc-price"><b>${money(fare)}</b><span>${cur === c ? "per adult" : (delta > 0 ? "+" + money(delta) : money(delta)) + " per adult"}</span></div>`
+              : `<div class="cc-off"><b>Not available here</b><span>${esc(lack.flight)} (${esc(E.TYPES[lack.type].name)}) has no ${name} cabin. Pick another flight to fly ${name}.</span></div>`}</div></button>`; }).join("")}</div>
         <h3 style="margin:26px 0 8px">Compare cabins</h3><div class="cmp-scroll" style="overflow-x:auto"><table class="cmp-table"><thead><tr><th></th>${f.cabins.map((c) => `<th>${E.CABINS[c].name}</th>`).join("")}</tr></thead><tbody>
           ${[["Seat", (c, cab) => cab.seat], ["Seat pitch", (c, cab) => cab.pitch], ["Layout", (c, cab) => cab.groups.map((g) => g.length).join("-")], ["Checked baggage", (c) => E.baggage(E.AL[f.carrier], c).checked], ["Cabin baggage", (c) => E.baggage(E.AL[f.carrier], c).cabin], ["Seat selection", (c) => c === "Y" ? "Fee applies" : "Included"], ["Fare per adult", (c) => money(f.fares[c])]]
             .map(([l, fn]) => `<tr><th scope="row">${l}</th>${f.cabins.map((c) => `<td class="${c === cur ? "on" : ""}">${esc(fn(c, E.CONFIGS[f.segs[0].config].cabins.find((x) => x.c === c)))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
         <p class="small muted" style="margin-top:6px">Seat type, pitch and layout come from simulated configurations for the aircraft on the first flight (${esc(f.segs[0].flight)}); they can differ on other aircraft. Baggage uses the demo's simple policy.</p>
-        <div class="bk-nav"><a class="btn" href="${A.searchHash(S.q)}${S.q.trip === "round" ? "&leg=ret" : ""}">← Back to flights</a><button type="button" class="btn pri lg" id="next">Continue to seats →</button></div></div>`;
+        <div class="bk-nav"><a class="btn" href="${A.searchHash(S.q)}${S.q.trip === "round" ? "&leg=ret" : ""}">← Back to flights</a><span class="bk-sel"><small>Your cabin</small><b>${E.CABINS[cur].name} · ${money(f.fares[cur])}</b></span><button type="button" class="btn pri lg" id="next">Continue to seats →</button></div></div>`;
+      if (window.WikiPhotos) window.WikiPhotos.fill($("#cab"));
     };
     draw();
     main.addEventListener("click", function h(e) {

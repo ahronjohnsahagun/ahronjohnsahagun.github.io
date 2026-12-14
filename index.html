@@ -1062,7 +1062,7 @@
         <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><em>${time}</em><b>${city}</b><span>Manila → ${code}</span></li>`).join("")}</ul>
         <div class="bn-foot">
           <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>39</b>aircraft</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
-          <span class="bn-cta">▶ Open live demo</span>
+          <span class="bn-cta">↗ Open live site</span>
         </div>
       </div>`;
     };
@@ -1380,7 +1380,10 @@
       }
       /* Lakbay is a full web app, so it opens as its own site in a new tab instead of running inside this page */
       const LIVE_SITE = "airline/index.html";
-      const openLiveSite = () => { const w = window.open(LIVE_SITE, "_blank", "noopener"); if (!w) location.href = LIVE_SITE; };
+      const openLiveSite = () => {   // an anchor click opens exactly one new tab; window.open with "noopener" always returns null, so its result cannot be used to detect a blocked popup
+        const a = document.createElement("a"); a.href = LIVE_SITE; a.target = "_blank"; a.rel = "noopener"; a.hidden = true;
+        document.body.appendChild(a); a.click(); a.remove();
+      };
       const open = (i, srcEl) => {
         if (LOOK[i][0] === "live") return openLiveSite();
         const from = srcEl ? srcEl.getBoundingClientRect() : null;

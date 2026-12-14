@@ -29,3 +29,9 @@ Hero photos for Manila, Iloilo, Boracay, Palawan, Siargao and Bohol are the site
 - The portfolio opens Lakbay as its own site in a new tab (`airline/index.html`) instead of embedding it, so only one copy of the app runs.
 - No blur filters, backdrop-filter or blend modes on large or scrolling surfaces (see the Performance block at the end of `css/polish.css`).
 - `js/perf.js` pauses looping animations (hero, airline marquee) while they are off-screen.
+
+## Aircraft and cabin pictures (Cabin step)
+- `js/data/aircraft-ref.js`: manufacturer figures (seats, height, published range, official page link) per aircraft type, from airbus.com and boeing.com. Edit a row to correct a number.
+- Aircraft cards show the drawn side view in the airline's colours plus, when it loads, a representative free-licensed photo of the type (Wikipedia/Commons, credited).
+- Cabin cards show a photo when one loads, otherwise the drawn illustration. To use your own pictures, drop licensed files at `img/cabin/Y.jpg`, `W.jpg`, `J.jpg`, `F.jpg` (they win over Wikipedia).
+- Cabin cards that the journey cannot offer stay readable and say which flight/aircraft lacks that cabin.

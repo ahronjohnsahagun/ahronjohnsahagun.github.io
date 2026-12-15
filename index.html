@@ -1025,15 +1025,17 @@
     /* Card banner for the live project: destination photos, routes and a boarding pass in HTML/CSS/SVG.
        The real app opens large from the dialog. Swap a photo by changing its id in PICS. */
     const bannerHTML = () => {
-      const PICS = [ /* city, code, flight time from MNL, Unsplash id, fallback colour */
-        ["Tokyo", "HND", "4h 30m", "photo-1754379446407-215d8afdd1ff", "#7a2a3a"],
-        ["Dubai", "DXB", "9h 45m", "photo-1749273858638-ea678cb48e94", "#8a6a3a"],
+      const PICS = [ /* city, code, flight time from MNL, Unsplash id or local path, fallback colour */
+        ["Tokyo", "HND", "4h 30m", "airline/img/dest/tokyo.jpg", "#7a2a3a"],
+        ["Dubai", "DXB", "9h 45m", "airline/img/dest/dubai.jpg", "#8a6a3a"],
         ["Maldives", "MLE", "1 stop", "photo-1514282401047-d79a71a590e8", "#1a6a7a"],
         ["Paris", "CDG", "1 stop", "photo-1502602898657-3e91760cbb34", "#3b4a6b"]
       ];
-      const url = (id, w) => `url('https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70')`;
-      const route = "M24 66 Q150 -4 300 40 T576 28";
-      const stops = [[24, 66, "MNL"], [168, 23, "SIN"], [300, 40, "DXB"], [438, 54, "LHR"], [576, 28, "JFK"]];
+      const url = (id, w) => id.includes("/") ? `url('${id}')` : `url('https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70')`;
+      const P = [[24, 80], [190, -16], [400, 104], [576, 22]]; /* one cubic curve MNL → JFK */
+      const route = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
+      const at = (t) => [0, 1].map((k) => +((1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]).toFixed(1));
+      const stops = [[0, "MNL"], [.27, "SIN"], [.5, "DXB"], [.75, "LHR"], [1, "JFK"]].map(([t, c]) => [...at(t), c]);
       return `<div class="bn" aria-hidden="true">
         <div class="bn-bg">${PICS.map((p, i) => `<i style="background-image:${url(p[3], 1200)};--n:${i}"></i>`).join("")}</div>
         <div class="bn-head">
@@ -1052,7 +1054,7 @@
           </div>
         </div>
         <div class="bn-sky">
-          <svg viewBox="0 0 600 96" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 600 104" preserveAspectRatio="xMidYMid meet">
             <path d="${route}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
             <path class="bn-arc" d="${route}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
             ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/><rect class="bn-code" x="${x - 17}" y="${y + 11}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 22.5}" text-anchor="middle">${c}</text>`).join("")}
@@ -1068,7 +1070,7 @@
     };
     const stageHTML = (i) => {
       const p = CONFIG.projects[i], [dev, scene] = LOOK[i];
-      return `<span class="prev-tag">${LOOK[i][0] === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
+      return `<span class="prev-tag${LOOK[i][0] === "live" ? " is-live" : ""}">${LOOK[i][0] === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
     };
 
     function renderProjects() {

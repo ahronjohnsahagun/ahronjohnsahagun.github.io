@@ -1815,3 +1815,59 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .pd3-bar .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 760px) { .lv-sep { display: none; } .pd3-bar .lv-acts .btn:not(.lv-x) { padding: 8px 10px; } }
 @media (prefers-reduced-motion: reduce) { .lv-dot::after { animation: none; } }
+
+/* ---------- v54: banner + project layout polish ---------- */
+/* Banner background: dimmer and calmer so the headline, route and tiles read cleanly over any photo */
+.bn-bg i { filter: saturate(1.05) brightness(.8); }
+.bn-bg::after {
+  background:
+    linear-gradient(95deg, rgba(5,14,32,.95) 0%, rgba(5,14,32,.74) 46%, rgba(5,14,32,.36) 100%),
+    linear-gradient(180deg, rgba(5,14,32,.2) 0%, rgba(5,14,32,.5) 55%, rgba(5,14,32,.92) 100%);
+}
+
+/* "Live app" tag: sits on the same left edge as the logo, with a live dot */
+.prev-tag.is-live {
+  display: inline-flex; align-items: center; gap: 7px;
+  top: 16px; left: clamp(14px, 3.6cqw, 30px);
+  padding: 4px 11px 4px 9px; color: #fff;
+  background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.prev-tag.is-live::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: #3ecf6e; box-shadow: 0 0 0 3px rgba(62,207,110,.28);
+}
+.bn { padding-top: 54px; }
+
+/* Destination tiles: taller, with a scrim strong enough for white text on bright photos */
+.bn-dests li { height: clamp(104px, 26cqh, 184px); padding: 12px 13px; }
+.bn-dests i { z-index: -2; }
+.bn-dests li::before { z-index: -1;
+  background: linear-gradient(to top, rgba(4,10,24,.95) 0%, rgba(4,10,24,.72) 32%, rgba(4,10,24,.18) 62%, transparent 80%);
+}
+.bn-dests b { text-shadow: 0 1px 12px rgba(0,0,0,.65); }
+.bn-dests span { color: #eef3ff; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.bn-dests em { background: rgba(4,10,24,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Route: larger labels, a clearer line */
+.bn-sky text { font-size: 11px; }
+.bn-code { fill: rgba(5,14,32,.82); stroke: rgba(255,255,255,.22); }
+
+/* Stats: four equal cells with hairline dividers */
+.bn .bn-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 9px 0; justify-content: stretch; }
+.bn-stats li { padding: 0 clamp(10px, 2.2cqw, 20px); }
+.bn-stats li + li { border-left: 1px solid rgba(255,255,255,.14); }
+
+/* Featured card: wider text column, so the title sits on two lines */
+@media (min-width: 901px) {
+  .card.feature { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
+  .feature .body { padding: 36px 32px; }
+  .feature h3 { font-size: clamp(1.7rem, 2.1vw, 2.1rem); }
+  .feature p { max-width: 52ch; }
+}
+
+/* Project grid: devices clear the "Interface preview" tag, titles balance, tags line up across a row */
+.card:not(.feature) .stage { padding-top: 30px; }
+.card:not(.feature) h3 { text-wrap: balance; }
+.card:not(.feature) .body .meta { margin-top: auto; }
+@container (max-width: 540px) { .bn-sky text { font-size: 15px; } .bn-code { display: none; } }

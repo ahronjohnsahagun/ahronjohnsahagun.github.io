@@ -23,8 +23,8 @@
   --frame: var(--line);
   --shadow: none;
   color-scheme: dark;
-  --font: "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;   /* only inside the product previews */
+  --font: "Plus Jakarta Sans", "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Plus Jakarta Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;   /* only inside the product previews */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --side: 280px;
   --gutter: 32px;                         /* one gutter for every grid */
@@ -53,7 +53,6 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  font-feature-settings: "ss01", "cv11", "tnum" 0;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -2155,6 +2154,47 @@ footer { margin-top: 56px; }
 @media (prefers-reduced-motion: reduce) { .wb-win { transition: none; } .card.feature:hover .wb-win { transform: none; } }
 
 /* Fit details: solar house height on phones, Corevia headline on two-column cards */
-.wb.tall .hs { border-radius: 16px; background: #cfeeff; overflow: hidden; }
-.wb.tall .house { height: 132px; }
 .wb.wide.t-erp h4 { font-size: 38px; }
+
+
+/* ---------- Type: Plus Jakarta Sans ---------- */
+h1, h2, .contact > h2 { font-weight: 800; letter-spacing: -0.035em; }
+.feature h3, .feature.lead h3 { font-weight: 800; letter-spacing: -0.025em; }
+.wb h4 { font-weight: 800; letter-spacing: -0.035em; }
+
+/* ---------- Banners show the whole browser window ---------- */
+.wb-win { top: 62px; bottom: 3.5cqw; border-radius: 12px; border: 1px solid var(--winb); }
+.card.feature .stage { height: 450px; }
+.card.feature.lead .stage { height: clamp(540px, 53vw, 700px); }
+@media (max-width: 1100px) { .card.feature .stage, .card.feature.lead .stage { height: clamp(460px, 58vw, 580px); } }
+@media (max-width: 600px) { .card.feature .stage, .card.feature.lead .stage { height: 490px; } .wb-win { top: 52px; } }
+
+/* ---------- Wattwise house ---------- */
+.hx-en { padding: 11px; }
+.hx-en .hx-top { padding: 0 3px; }
+.hs { margin: 8px 0; overflow: hidden; border-radius: 15px; }
+.house { display: block; width: 100%; height: auto; }
+.kw { top: 7px; left: 7px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chips li { padding: 6px 8px; border-radius: 10px; background: #fff4dc; font: 500 10px var(--font); color: #7d6226; white-space: nowrap; }
+.chips b { display: block; font: 800 12.5px var(--font); color: #33230a; }
+.wb.wide.t-energy .ws-card { width: 356px; }
+.wb.wide.t-energy .ws-hero { gap: 20px; }
+.wb.wide.t-energy h4 { font-size: 34px; }
+.wb.wide.t-energy .ws-btn.g { display: none; }
+.wb.tall.t-energy .ws-copy p { display: none; }
+
+/* ---------- Doctor: full picture with the name underneath ---------- */
+.doc { aspect-ratio: auto; background: none; overflow: visible; }
+.doc img { height: auto; aspect-ratio: 240 / 270; border-radius: 17px; }
+.doc figcaption { position: static; padding: 8px 4px 1px; background: none; }
+
+/* Nothing clipped: room inside the stats bar, full web address on phones */
+.wb ul.ws-stats { padding: 10px 0; }
+.wb.tall .wb-chrome { grid-template-columns: 46px minmax(0, 1fr); gap: 6px; padding: 0 10px; }
+.wb.tall .wb-url { padding: 0 8px; }
+
+/* ---------- Wattwise house photo: the whole picture, never cropped ---------- */
+.house { height: auto; aspect-ratio: 1376 / 768; }
+.wb.wide.t-energy .ws-card { width: 380px; }
+.wb.wide.t-energy .ws-hero { gap: 18px; }

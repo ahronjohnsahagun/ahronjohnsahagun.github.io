@@ -1537,9 +1537,9 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 /* ---------- Colour identity per product (the banner reads the same in both themes) ---------- */
 .stage[data-k="airline"] { --base:#06142b; --m1:#2f7de1; --m2:#f6b95b; --m3:#6d5cf0; --tx:#fff; --mu:rgba(222,232,252,.78); --ac:#f6b95b; --ac2:#6aa8ff; --win:rgba(7,20,43,.46); --winb:rgba(255,255,255,.26); --chrome:rgba(255,255,255,.07); --gl:rgba(255,255,255,.09); --gb:rgba(255,255,255,.2); --ln:rgba(255,255,255,.14); --sh:rgba(2,8,22,.5); --tile:linear-gradient(165deg,rgba(255,255,255,.15),rgba(255,255,255,.05)); --cta:linear-gradient(135deg,#ffd994,#f6b95b); --ctx:#2a1c05; --toast:rgba(10,24,50,.6); --t1:#ffd48a; --t2:#8ec0ff; --tag:#fff; --tagb:rgba(255,255,255,.16); }
 .stage[data-k="ai"] { --base:#fdeef2; --m1:#f8c4d4; --m2:#ffe6ec; --m3:#e9a9bd; --tx:#4a2433; --mu:rgba(74,36,51,.68); --ac:#c4607f; --ac2:#e9a3b8; --win:rgba(255,255,255,.5); --winb:rgba(255,255,255,.88); --chrome:rgba(255,255,255,.55); --gl:rgba(255,255,255,.58); --gb:rgba(255,255,255,.92); --ln:rgba(170,80,110,.14); --sh:rgba(190,90,120,.3); --tile:linear-gradient(165deg,rgba(255,255,255,.94),rgba(252,222,232,.62)); --cta:linear-gradient(135deg,#c9678a,#b84e73); --ctx:#fff; --toast:rgba(255,255,255,.8); --t1:#a93f66; --t2:#cf6a8a; --tag:#7a3450; --tagb:rgba(255,255,255,.72); }
-.stage[data-k="erp"] { --base:#ff8a4c; --m1:#ff5a36; --m2:#ff3d81; --m3:#5b5bf5; --tx:#1c1424; --mu:rgba(44,30,56,.7); --ac:#f2582d; --ac2:#5b5bf5; --win:rgba(255,255,255,.56); --winb:rgba(255,255,255,.75); --chrome:rgba(255,255,255,.45); --gl:rgba(255,255,255,.55); --gb:rgba(255,255,255,.9); --ln:rgba(60,30,60,.12); --sh:rgba(110,20,50,.32); --tile:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.5)); --cta:linear-gradient(135deg,#ff8a5c,#f2582d); --ctx:#fff; --toast:rgba(255,255,255,.72); --t1:#f2582d; --t2:#d9306e; --tag:#2a1020; --tagb:rgba(255,255,255,.62); }
+.stage[data-k="erp"] { --base:#1b1145; --m1:#7c5cff; --m2:#22d3ee; --m3:#d946ef; --tx:#fff; --mu:rgba(226,221,255,.8); --ac:#8b74ff; --ac2:#22d3ee; --win:rgba(24,15,62,.55); --winb:rgba(255,255,255,.22); --chrome:rgba(255,255,255,.07); --gl:rgba(255,255,255,.09); --gb:rgba(190,175,255,.28); --ln:rgba(255,255,255,.13); --sh:rgba(10,4,36,.55); --tile:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.04)); --cta:linear-gradient(135deg,#8b74ff,#5b3fe0); --ctx:#fff; --toast:rgba(34,22,82,.8); --t1:#c4b5fd; --t2:#67e8f9; --tag:#fff; --tagb:rgba(255,255,255,.16); }
 .stage[data-k="care"] { --base:#c9efe7; --m1:#2dd4bf; --m2:#7dd3fc; --m3:#ff9a9a; --tx:#0b3b3a; --mu:rgba(11,59,58,.68); --ac:#0d9488; --ac2:#ff6b6b; --win:rgba(255,255,255,.6); --winb:rgba(255,255,255,.8); --chrome:rgba(255,255,255,.5); --gl:rgba(255,255,255,.62); --gb:rgba(255,255,255,.95); --ln:rgba(13,148,136,.16); --sh:rgba(8,90,84,.24); --tile:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,255,255,.55)); --cta:linear-gradient(135deg,#14b8a6,#0f766e); --ctx:#fff; --toast:rgba(255,255,255,.74); --t1:#0d9488; --t2:#0891b2; --tag:#0b3b3a; --tagb:rgba(255,255,255,.7); }
-.stage[data-k="energy"] { --base:#03110a; --m1:#c6f135; --m2:#10b981; --m3:#0ea5e9; --tx:#fff; --mu:rgba(207,232,216,.78); --ac:#c6f135; --ac2:#34d399; --win:rgba(5,26,16,.5); --winb:rgba(255,255,255,.2); --chrome:rgba(255,255,255,.06); --gl:rgba(255,255,255,.07); --gb:rgba(198,241,53,.22); --ln:rgba(255,255,255,.13); --sh:rgba(0,10,4,.55); --tile:linear-gradient(165deg,rgba(198,241,53,.2),rgba(255,255,255,.03)); --cta:linear-gradient(135deg,#e1ff7a,#c6f135); --ctx:#14260a; --toast:rgba(6,28,18,.62); --t1:#e1ff7a; --t2:#6ee7b7; --tag:#fff; --tagb:rgba(255,255,255,.16); }
+.stage[data-k="energy"] { --base:#ffefc7; --m1:#ffc043; --m2:#ff9457; --m3:#8fd4ff; --tx:#33230a; --mu:rgba(68,46,10,.72); --ac:#f59e0b; --ac2:#2f9e62; --win:rgba(255,253,246,.74); --winb:rgba(255,255,255,.92); --chrome:rgba(255,255,255,.6); --gl:rgba(255,255,255,.7); --gb:rgba(255,255,255,.98); --ln:rgba(120,80,10,.13); --sh:rgba(170,105,10,.28); --tile:linear-gradient(165deg,rgba(255,255,255,.96),rgba(255,236,190,.6)); --cta:linear-gradient(135deg,#ffc53d,#f79009); --ctx:#2b1a02; --toast:rgba(255,253,245,.86); --t1:#d97706; --t2:#c2410c; --tag:#5a3a05; --tagb:rgba(255,255,255,.7); }
 
 /* ---------- Stage: a rounded glass-framed panel that holds the banner ---------- */
 
@@ -2100,3 +2100,61 @@ footer { margin-top: 56px; }
 
 /* Long email stays on one line in the sidebar */
 #copy-label { font-size: 0.75rem; white-space: nowrap; }
+
+
+/* ---------- Corevia: violet night, white dashboard ---------- */
+.hx-erp { background: #fff; color: #1d1640; border-color: #fff; }
+.hx-erp .hx-top { color: #6b6594; }
+.hx-erp .hx-top b { background: #6d55f0; color: #fff; }
+.hx-erp .big { margin: 10px 0 2px; font-size: 32px; }
+.hx-erp small { color: #0f9f6e; }
+.area { display: block; width: 100%; height: 46px; }
+.mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0 10px !important; }
+.mods li { padding: 4px 0 4px 7px; border-radius: 7px; font: 600 9.5px var(--font); background: color-mix(in srgb, var(--c) 11%, #fff); border-left: 3px solid var(--c); }
+.hx-erp .hx-row { border-top-color: #ddd8f5; color: #6b6594; }
+.hx-erp .hx-row b { color: #1d1640; }
+
+/* ---------- Wattwise: warm daylight ---------- */
+.hx-en { background: rgba(255, 255, 255, .9); color: #33230a; border-color: #fff; padding: 14px 16px; }
+.hx-en .hx-top { color: #7d6226; }
+.hx-en .hx-top b { background: #2f9e62; color: #fff; }
+.hs { position: relative; margin: 9px 0 6px; }
+.house { display: block; width: 100%; height: auto; }
+.kw { position: absolute; left: 8px; top: 8px; padding: 4px 9px; border-radius: 9px; background: #fff; font: 600 10px var(--mono); color: #7d6226; }
+.kw b { font: 700 17px var(--font); color: #33230a; }
+.hx-en .devs li { padding: 6px 0; font-size: 12px; }
+.hx-en .devs i { background: #d8cdb0; }
+.hx-en .devs i.on { background: #2f9e62; box-shadow: 0 0 0 3px rgba(47, 158, 98, .2); }
+.hx-en .devs b { color: #b45309; }
+
+/* ---------- CareSync: doctor card ---------- */
+.care-band { display: none; }
+.doc-card { padding: 8px; }
+.doc { position: relative; margin: 0; overflow: hidden; border-radius: 17px; aspect-ratio: 4 / 4.5; background: #c4eef1; }
+.doc img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.doc figcaption { position: absolute; left: 7px; right: 7px; bottom: 7px; display: flex; align-items: center; gap: 9px; padding: 7px 11px; border-radius: 13px; background: rgba(255, 255, 255, .94); }
+.doc figcaption i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #22b866; box-shadow: 0 0 0 3px rgba(34, 184, 102, .22); }
+.doc figcaption b { display: block; font: 700 13px var(--font); white-space: nowrap; }
+.doc figcaption small { display: block; font: 500 10px var(--mono); color: #4a716f; white-space: nowrap; }
+.doc-vit { position: absolute; top: 8px; right: 8px; padding: 6px 10px; border-radius: 11px; background: rgba(255, 255, 255, .94); font: 600 9.5px var(--mono); text-align: right; color: #4a716f; }
+.doc-vit small { display: block; font-size: 8.5px; text-transform: uppercase; }
+.doc-vit b { font: 700 18px var(--font); color: #ff5a5a; }
+.wb.tall.t-care .ws-hero { flex: none; flex-direction: row; align-items: center; gap: 14px; }
+.wb.tall.t-care .ws-copy { flex: 1 1 0; }
+.wb.tall.t-care .ws-copy p, .wb.tall.t-care .doc-vit, .wb.tall.t-care .doc figcaption small { display: none; }
+.wb.tall.t-care .ws-card { flex: none; width: 162px; }
+.wb.tall.t-care h4 { font-size: 30px; }
+.wb.tall.t-care .doc figcaption { gap: 6px; padding: 6px 8px; }
+.wb.tall.t-care .doc figcaption b { font-size: 10.5px; }
+.wb.tall.t-care .care-band { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; }
+
+/* ---------- Extra polish ---------- */
+.wb-win { transition: transform .45s var(--ease-out); }
+.card.feature:hover .wb-win { transform: translateY(-6px); }
+.sk-ic { width: 34px; height: 34px; padding: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; border: 1px solid var(--border); border-radius: var(--r-s); }
+@media (prefers-reduced-motion: reduce) { .wb-win { transition: none; } .card.feature:hover .wb-win { transform: none; } }
+
+/* Fit details: solar house height on phones, Corevia headline on two-column cards */
+.wb.tall .hs { border-radius: 16px; background: #cfeeff; overflow: hidden; }
+.wb.tall .house { height: 132px; }
+.wb.wide.t-erp h4 { font-size: 38px; }

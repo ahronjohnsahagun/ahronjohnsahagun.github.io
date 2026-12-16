@@ -488,7 +488,7 @@
       $("skills-count").textContent = `${totalSkills} skills · ${CONFIG.skills.length} areas`;
       $("skills").innerHTML = CONFIG.skills.map((g, i) => `
         <article class="sk-card">
-          <div class="sk-top"><span class="sk-idx">${pad(i)}</span><span class="label">${g.items.length} skills</span></div>
+          <div class="sk-top"><svg class="sk-ic" aria-hidden="true"><use href="#${["i-code", "i-layers", "i-monitor"][i % 3]}"/></svg><span class="label">${g.items.length} skills</span></div>
           <h4>${esc(g.group)}</h4>
           <ul>${g.items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
         </article>`).join("");
@@ -803,8 +803,8 @@
        interface previews: they illustrate each project's purpose and are not screenshots.
        LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
     const LOOK = [
-      ["live", "airline", "#2f7de1"], ["static", "ai", "#c4607f"], ["static", "erp", "#f2582d"],
-      ["static", "care", "#0d9488"], ["static", "energy", "#65a30d"]
+      ["live", "airline", "#2f7de1"], ["static", "ai", "#c4607f"], ["static", "erp", "#7c66f5"],
+      ["static", "care", "#0d9488"], ["static", "energy", "#e8890c"]
     ];
     const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
 
@@ -1106,7 +1106,7 @@
       /* Corevia: sunset orange and indigo, light frosted glass */
       erp: {
         brand: "Corevia", url: "corevia.app/dashboard",
-        mark: mark("#f2582d", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
+        mark: mark("#6d55f0", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
         links: ["Modules", "Reports", "Roles", "Contact"], cta: "Request demo",
         eyebrow: ["6", "integrated modules"],
         h1: "One system for", h2: "every department.",
@@ -1114,7 +1114,8 @@
         act: '<div class="ws-acts"><span class="ws-btn">Book a demo</span><span class="ws-btn g">Explore modules</span></div>',
         hero: `<div class="hx hx-erp"><div class="hx-top"><span>Executive dashboard</span><b>Q4</b></div>
           <div class="big">₱48.2M<small>▲ 12.4%</small></div>
-          <div class="bars"><s style="--h:38%"></s><s style="--h:52%"></s><s style="--h:44%"></s><s style="--h:66%"></s><s style="--h:58%"></s><s style="--h:74%"></s><s style="--h:70%"></s><s class="hi" style="--h:100%"></s></div>
+          <svg class="area" viewBox="0 0 200 56" preserveAspectRatio="none"><defs><linearGradient id="pxg-erp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7c66f5" stop-opacity=".38"/><stop offset="1" stop-color="#7c66f5" stop-opacity="0"/></linearGradient></defs><path d="M0 46 C24 40 36 44 56 32 S92 36 112 24 S150 28 168 14 S190 10 200 4 V56 H0Z" fill="url(#pxg-erp)"/><path d="M0 46 C24 40 36 44 56 32 S92 36 112 24 S150 28 168 14 S190 10 200 4" fill="none" stroke="#6d55f0" stroke-width="2.400" vector-effect="non-scaling-stroke"/></svg>
+          <ul class="mods"><li style="--c:#6d55f0">Finance</li><li style="--c:#06b6d4">Inventory</li><li style="--c:#f59e0b">Sales</li><li style="--c:#ec4899">Purchasing</li><li style="--c:#10b981">HR</li><li style="--c:#64748b">Reports</li></ul>
           <div class="hx-row"><span>Open orders<b>1,284</b></span><span>Low stock<b>17</b></span><span>Payroll<b>Paid</b></span></div></div>`,
         midLabel: "Order to cash",
         mid: () => {
@@ -1143,11 +1144,13 @@
         h1: "Every patient,", h2: "one connected record.",
         p: "Records, appointments, wards and pharmacy in one system, so every team sees the same patient story.",
         act: '<div class="ws-acts"><span class="ws-btn">Book appointment</span><span class="ws-btn g">Patient portal</span></div>',
-        hero: `<div class="hx hx-care"><div class="hx-top"><span>Patient record</span><b>Ward 3B</b></div>
+        hero: `<div class="hx hx-care doc-card"><figure class="doc"><img src="img/doctor.svg" alt="">
+          <span class="doc-vit"><small>Heart rate</small><b>72</b> bpm</span>
+          <figcaption><i></i><span><b>Dr. Andrea Santos</b><small>Cardiology · 2:30 PM</small></span></figcaption></figure></div>`,
+        band: `<div class="hx hx-care care-band"><div class="hx-top"><span>Patient record</span><b>Ward 3B</b></div>
           <div class="pt"><i>MR</i><div><strong>Maria Reyes</strong><small>54 F · ID P-20418</small></div></div>
           <div class="vit"><span>HR<b class="hr">72</b>bpm</span><span>BP<b>120/80</b>mmHg</span><span>SpO₂<b>98</b>%</span></div>
-          <svg class="ecg" viewBox="0 0 120 24" preserveAspectRatio="none"><path pathLength="100" d="M0 12 H26 l4 -3 l4 3 H48 l3 4 l4 -14 l5 20 l4 -10 H88 q6 -6 12 0 H120"/></svg>
-          <div class="hx-ok"><i></i>Cardiology · 2:30 PM</div></div>`,
+          <svg class="ecg" viewBox="0 0 120 24" preserveAspectRatio="none"><path pathLength="100" d="M0 12 H26 l4 -3 l4 3 H48 l3 4 l4 -14 l5 20 l4 -10 H88 q6 -6 12 0 H120"/></svg></div>`,
         midLabel: "Patient journey",
         mid: () => {
           const d = "M8 40 H64 l6 -5 l6 5 H108 l6 6 l8 -30 l9 40 l7 -16 H178 q12 -12 24 0 H250 l6 6 l8 -30 l9 40 l7 -16 H320 q12 -12 24 0 H392 l6 6 l8 -30 l9 40 l7 -16 H462 q12 -12 24 0 H520 l6 6 l8 -30 l9 40 l7 -16 H592";
@@ -1169,14 +1172,14 @@
       /* Wattwise: deep green and lime, dark glass */
       energy: {
         brand: "Wattwise", url: "wattwise.home",
-        mark: mark("#c6f135", '<path d="M15.500 5 8 15.500h5L12 23l8-11h-5z" fill="#14260a"/>'),
+        mark: mark("#f59e0b", '<path d="M15.500 5 8 15.500h5L12 23l8-11h-5z" fill="#fff"/>'),
         links: ["Dashboard", "Devices", "Solar", "Schedules"], cta: "Get started",
         eyebrow: ["Eco", "Smart home energy"],
         h1: "A home that", h2: "thinks in watts.",
         p: "See where every kilowatt goes, control appliances from one place, and shift heavy loads to cheaper hours.",
         act: '<div class="ws-acts"><span class="ws-btn">Start saving</span><span class="ws-btn g">See how it works</span></div>',
-        hero: `<div class="hx hx-en"><div class="hx-top"><span>Home energy</span><b>Eco</b></div>
-          <div class="ring"><svg viewBox="0 0 80 80"><circle class="r-t" cx="40" cy="40" r="32"/><circle class="r-a" cx="40" cy="40" r="32" stroke-dasharray="130 201"/><circle class="r-b" cx="40" cy="40" r="32" stroke-dasharray="46 201" stroke-dashoffset="-136"/></svg><div><b>3.2</b><small>kW now</small></div></div>
+        hero: `<div class="hx hx-en"><div class="hx-top"><span>My home</span><b>Solar on</b></div>
+          <div class="hs"><svg class="house" viewBox="0 0 240 118" aria-hidden="true"><rect width="240" height="118" rx="16" fill="#cfeeff"/><circle cx="202" cy="28" r="22" fill="#ffd45c" opacity=".35"/><circle cx="202" cy="28" r="13" fill="#ffc229"/><path d="M0 92q60-18 122 0t118-4v14q0 16-16 16H16Q0 118 0 102z" fill="#a9dd8b"/><path d="M62 60h104v44H62z" fill="#fffaf0"/><path d="M50 62 90 28h52l36 34z" fill="#46566b"/><g fill="#1f6fd1" stroke="#bfe0ff" stroke-width="1.200"><path d="m93 33h16l-4 11H85z"/><path d="m111 33h16l1 11h-20z"/><path d="m129 33h12l9 11h-20z"/><path d="m82 47h22l-4 11H69z"/><path d="m107 47h22l2 11h-28z"/><path d="m132 47h21l10 11h-28z"/></g><rect x="76" y="72" width="22" height="18" rx="3" fill="#ffd45c"/><rect x="130" y="72" width="22" height="18" rx="3" fill="#ffd45c"/><rect x="105" y="74" width="18" height="30" rx="3" fill="#e8890c"/><g fill="#3d9a5f"><circle cx="34" cy="80" r="14"/><circle cx="210" cy="84" r="11"/></g><path d="M34 90v14M210 92v12" stroke="#7a5a36" stroke-width="4" stroke-linecap="round"/><rect x="170" y="76" width="14" height="26" rx="3" fill="#2f9e62"/><path d="m178 80-5 9h4l-1 8 6-10h-4z" fill="#fff"/></svg><span class="kw"><b>3.2</b> kW now</span></div>
           <ul class="devs"><li><i class="on"></i>Living room AC<b>1.1 kW</b></li><li><i class="on"></i>EV charger<b>Off-peak</b></li><li><i></i>Water heater<b>Auto</b></li></ul></div>`,
         midLabel: "Today · solar and usage",
         mid: () => {

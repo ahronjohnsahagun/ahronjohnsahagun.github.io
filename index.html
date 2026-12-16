@@ -1237,16 +1237,31 @@
       return `<span class="prev-tag ${live ? "is-live" : "is-px"}">${live ? "Live app" : "In development"}</span>${wbHTML(LOOK[i][1])}`;
     };
 
-    /* The site inside each window is laid out at a fixed design width and scaled to fit, so it reads like a screenshot at any card size */
+    /* The site inside each window is laid out at a design width, then scaled so the whole page fits the window:
+       nothing is cut off and no empty area is left, at any screen size */
     function fitSite(view) {
       const site = view.firstElementChild, w = view.clientWidth, h = view.clientHeight;
       if (!site || !w || !h) return;
-      const W = w >= 500 ? Math.max(780, w) : 540, k = w / W;
+      const wb = view.closest(".wb"), wide = w / h > 1.15, full = wide && w >= 640 && !!view.closest(".lead");
+      wb.classList.toggle("wide", wide);
+      wb.classList.toggle("tall", !wide);
+      wb.classList.toggle("full", full);
+      let W = full ? 940 : wide ? 700 : 440;
+      site.style.height = "auto";
+      for (let n = 0; n < 4; n++) {
+        site.style.width = W + "px";
+        const need = site.offsetHeight;
+        if (need <= W * h / w + 1) break;
+        W = Math.ceil(need * w / h);
+      }
       site.style.width = W + "px";
-      site.style.height = Math.ceil(h / k) + "px";
-      site.style.transform = `scale(${k})`;
+      site.style.height = Math.ceil(W * h / w) + "px";
+      site.style.transform = `scale(${w / W})`;
     }
     const wbRO = "ResizeObserver" in window ? new ResizeObserver((es) => es.forEach((e) => fitSite(e.target))) : null;
+    const fitAll = () => document.querySelectorAll("#project-grid .wb-view").forEach(fitSite);
+    if (document.fonts) document.fonts.ready.then(fitAll);
+    addEventListener("load", fitAll);
 
     function renderProjects() {
       const last = pad(CONFIG.projects.length - 1);
@@ -1258,7 +1273,7 @@
         const attrs = live
           ? `tabindex="0" role="button" aria-label="${esc(p.name)}: open the live site in a new tab" style="--accent:${LOOK[i][2]}"`
           : `aria-label="${esc(p.name)}: in development" style="--accent:${LOOK[i][2]}"`;
-        return `<article class="card feature${live ? "" : " soon"}${i % 2 ? " flip" : ""}" id="project-${i}" data-i="${i}" ${attrs}>
+        return `<article class="card feature${i ? "" : " lead"}${live ? "" : " soon"}" id="project-${i}" data-i="${i}" ${attrs}>
           <div class="stage" data-k="${LOOK[i][1]}" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
             <div class="b-top"><span class="badge">${live ? "Featured project" : esc(p.cat)}</span><span class="idx">${pad(i)} / ${last}</span></div>

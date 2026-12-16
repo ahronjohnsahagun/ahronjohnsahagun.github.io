@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0a0a0a">
   <title>Ahron John Sahagun | Portfolio</title>
   <link rel="icon" type="image/png" href="photo.png">
   <meta name="description" content="Portfolio of Ahron John Sahagun, Computer Science student.">
@@ -20,7 +20,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -803,7 +803,7 @@
        interface previews: they illustrate each project's purpose and are not screenshots.
        LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
     const LOOK = [
-      ["live", "airline", "#2f7de1"], ["static", "ai", "#8b5cf6"], ["static", "erp", "#f2582d"],
+      ["live", "airline", "#2f7de1"], ["static", "ai", "#c4607f"], ["static", "erp", "#f2582d"],
       ["static", "care", "#0d9488"], ["static", "energy", "#65a30d"]
     ];
     const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
@@ -1087,11 +1087,11 @@
         mid: () => {
           const P = [[24, 64], [190, -12], [400, 112], [576, 40]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
           const nodes = [[0, "Voice"], [.25, "Intent"], [.5, "Plan"], [.75, "Skills"], [1, "Action"]].map(([t, l]) => [...bez(P, t), l]);
-          return pxSvg(`<defs><linearGradient id="pxai" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+          return pxSvg(`<defs><linearGradient id="pxai" x1="0" x2="1"><stop offset="0" stop-color="#e9a3b8"/><stop offset="1" stop-color="#c4607f"/></linearGradient></defs>
             <path d="${d}" fill="none" stroke="url(#pxai)" stroke-width="8" stroke-linecap="round" opacity=".2"/>
             <path class="px-flow" d="${d}" fill="none" stroke="url(#pxai)" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${nodes.map(([x, y, l]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".12"/><circle cx="${x}" cy="${y}" r="4.500" fill="#fff"/>${pxPill(x, y + 11, l)}`).join("")}
-            <circle class="px-orb" r="5" fill="#22d3ee"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>`);
+            ${nodes.map(([x, y, l]) => `<circle cx="${x}" cy="${y}" r="9" fill="#c4607f" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="#c4607f" stroke="#fff" stroke-width="1.5"/>${pxPill(x, y + 11, l)}`).join("")}
+            <circle class="px-orb" r="5" fill="#b84e73"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>`);
         },
         tiles: [
           ['<div class="a-cal"><s style="grid-area:1/1/3/2"></s><s class="h" style="grid-area:2/2/4/3"></s><s style="grid-area:1/3/2/4"></s><s class="k" style="grid-area:3/3/5/4"></s><s style="grid-area:3/1/5/2"></s></div>', "Scheduling", "Finds a free slot"],

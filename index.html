@@ -20,7 +20,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -371,7 +371,7 @@
     function applyTheme(theme) {
       root.dataset.theme = theme;
       document.querySelector('meta[name="theme-color"]')
-        .setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+        .setAttribute("content", theme === "dark" ? "#0a0a0a" : "#fafafa");
       document.querySelectorAll("iframe[src^='airline/']").forEach((f) => { try { f.contentWindow.postMessage({ type: "lakbay-theme", theme }, "*"); } catch (e) {} });
     }
 
@@ -803,8 +803,8 @@
        interface previews: they illustrate each project's purpose and are not screenshots.
        LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
     const LOOK = [
-      ["live", "airline", "#2f7de1"], ["static", "ai", "#c4607f"], ["static", "erp", "#7c66f5"],
-      ["static", "care", "#0d9488"], ["static", "energy", "#e8890c"]
+      ["live", "airline", "#2563eb"], ["static", "ai", "#ec4899"], ["static", "erp", "#2563eb"],
+      ["static", "care", "#0d9488"], ["static", "energy", "#d97706"]
     ];
     const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
 
@@ -1013,252 +1013,229 @@
       if (type === "window") return `<div class="device d-window"><div class="d-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div>${scr(scene)}</div>`;
       return `<div class="device d-phone">${scr(scene, 1)}<i class="d-isl"></i></div>`;
     }
-    /* ===== Project banners =====
-       Every banner is a frosted-glass browser window that shows the product's own website (navigation, hero,
-       highlights, stats) on a colour field made for that product. They are built from HTML, CSS and SVG, so
-       they are interface previews, not screenshots. The site inside is laid out at a fixed design width and
-       scaled to fit its window (see fitSite), like a screenshot of a real page. */
-    const bez = (P, t) => [0, 1].map((k) => +((1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]).toFixed(1));
-    const pxPill = (x, y, label) => { const w = label.length * 6.4 + 20; return `<rect class="px-pill" x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="16" rx="8"/><text x="${x}" y="${y + 11.5}" text-anchor="middle">${label}</text>`; };
-    const pxSvg = (inner) => `<svg viewBox="0 0 600 104" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
-    const mark = (bg, glyph) => `<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="${bg}"/>${glyph}</svg>`;
-    const gi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    /* ===== Project previews =====
+       Each preview is a small software interface built from HTML, CSS and SVG inside a browser frame.
+       It is laid out at a fixed design width and scaled to fit (see fitSite), so nothing is ever cut off.
+       Colours come from the variables in style.css, so every preview follows the light and dark themes.
+       All names, patients and figures are sample data. */
     const GI = {
-      check: "M20 6 9 17l-5-5",
-      bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
-      cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4",
       plane: "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
-      file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4",
-      alert: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+      swap: "M7 7h13l-3-3M17 17H4l3 3",
+      home: "M3 11l9-8 9 8M5 10v10h14V10",
+      wallet: "M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13h.01",
+      box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+      cart: "M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01",
+      chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+      users: "M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M17 4.5a3.5 3.5 0 0 1 0 6.5M21 20v-1a4 4 0 0 0-3-3.8",
+      bag: "M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0",
+      search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M21 21l-5-5",
+      mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3",
+      send: "M5 12h14M13 6l6 6-6 6",
       plus: "M12 5v14M5 12h14",
-      bolt: "M13 2 3 14h9l-1 8 10-12h-9z",
-      sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+      bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0",
+      cal: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M8 3v4M16 3v4M3 10h18",
+      file: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+      bed: "M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6M7 11h.01",
+      grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+      sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+      leaf: "M11 20C5 20 4 14 6 10s7-6 14-6c0 9-3 16-9 16M4 21c3-6 7-9 11-11",
+      bolt: "M13 2 3 14h9l-1 8 10-12h-9z"
     };
-    const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    const photo = (f) => `url('airline/img/dest/${f}.jpg')`;
+    const gi = (n) => `<svg class="gi" viewBox="0 0 24 24"><path d="${GI[n]}"/></svg>`;
+    const rows = (list, fn) => list.map(fn).join("");
+    const brand = (name, mark) => `<span class="ap-logo">${mark}<b>${name}</b></span>`;
+    const tile = (icon) => `<i class="ap-mark">${gi(icon)}</i>`;
+    const rail = (items, on) => `<ul class="ap-side">${rows(items, ([ic, t], i) => `<li${i === on ? ' class="on"' : ""}>${gi(ic)}<span>${t}</span></li>`)}</ul>`;
+    const dest = (f) => `airline/img/dest/${f}.jpg`;
 
-    const PX = {
-      /* Lakbay: ocean blue and amber, destination photos behind the glass */
+    const APPS = {
+      /* Lakbay: flight search, results, boarding pass, route and destinations */
       airline: {
-        brand: "Lakbay", url: "lakbay.app/flights",
-        mark: '<img src="airline/img/mark.svg" alt="">',
-        links: ["Flights", "Destinations", "Manage booking", "Check-in"], cta: "Book now",
-        eyebrow: ["Live", "Runs in your browser"],
-        h1: "Every journey starts", h2: "with a lakbay.",
-        p: "Search, compare, pick a seat and fly. A full flight booking app with real airports, airlines and time zones.",
-        act: '<ul class="ws-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>20 travel guides</li></ul>',
-        photos: ["tokyo", "dubai", "singapore", "london"],
-        hero: `<div class="hx hx-air"><div class="hx-top"><span>Boarding pass</span><b>DEMO</b></div>
-          <div class="rt"><span><strong>MNL</strong>Manila</span>${gi(GI.plane)}<span><strong>HND</strong>Tokyo</span></div>
-          <div class="gr"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
-          <div class="hx-ok"><i></i>Seat 3C reserved</div><i class="bc"></i></div>`,
-        band: `<div class="ws-search"><div><small>From</small><b>Manila · MNL</b></div><div><small>To</small><b>Tokyo · HND</b></div><div><small>Depart</small><b>12 Jan</b></div><div><small>Passengers</small><b>1 Adult</b></div><span class="ws-btn">Search flights</span></div>`,
-        midLabel: "Flight path · MNL to JFK",
-        mid: () => {
-          const P = [[24, 80], [190, -16], [400, 104], [576, 22]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
-          const stops = [[0, "MNL"], [.27, "SIN"], [.5, "DXB"], [.75, "LHR"], [1, "JFK"]].map(([t, c]) => [...bez(P, t), c]);
-          return pxSvg(`<path d="${d}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
-            <path class="px-flow" d="${d}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/>${pxPill(x, y + 11, c)}`).join("")}
-            <g class="px-plane"><path fill="#fff" transform="scale(1.1) translate(-12 -12)" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="${d}"/></g>`);
-        },
-        tiles: [["tokyo", "4h 30m", "Tokyo", "Manila → HND"], ["dubai", "9h 45m", "Dubai", "Manila → DXB"], ["singapore", "3h 40m", "Singapore", "Manila → SIN"], ["london", "1 stop", "London", "Manila → LHR"]],
-        stats: [["414", "airports"], ["103", "airlines"], ["4", "cabins"], ["20", "guides"]],
-        toasts: [["check", "Seat 3C reserved", "Business · boarding pass ready"], ["plane", "MNL → HND", "Departs 09:40 · Gate B12"]]
+        url: "lakbay.app/flights", name: "Lakbay",
+        html: () => `
+          <div class="ap-bar">${brand("Lakbay", '<img class="ap-img" src="airline/img/mark.svg" alt="">')}
+            <span class="ap-nav"><b>Flights</b><span>Destinations</span><span>Manage booking</span><span>Check-in</span></span>
+            <i class="ap-av">AJ</i></div>
+          <div class="lk">
+            <div class="lk-main">
+              <div class="row sp"><p class="h">Manila to Tokyo</p><span class="seg"><b>Round trip</b><span>One way</span></span></div>
+              <div class="pn lk-search">
+                <div class="f"><small>From</small><b>MNL</b><span>Manila</span></div>
+                <i class="swap">${gi("swap")}</i>
+                <div class="f"><small>To</small><b>HND</b><span>Tokyo</span></div>
+                <div class="f"><small>Departure</small><b>12 Jan</b><span>Tuesday</span></div>
+                <div class="f"><small>Return</small><b>19 Jan</b><span>Tuesday</span></div>
+                <div class="f"><small>Passenger</small><b>1 Adult</b><span>Business</span></div>
+                <span class="btnx">Search flights</span>
+              </div>
+              <ul class="lk-flights">${rows([
+                ["PR", "Philippine Airlines", "PR 428 · A330-300", "09:40", "15:00", "₱24,860", "On time"],
+                ["JL", "Japan Airlines", "JL 746 · B787-9", "13:15", "18:35", "₱27,310", "On time"],
+                ["NH", "All Nippon Airways", "NH 870 · B787-8", "14:40", "19:55", "₱29,045", "Few seats"]], (f, i) => `
+                <li class="pn${i ? "" : " on"}"><i class="co">${f[0]}</i>
+                  <span class="al"><b>${f[1]}</b><small>${f[2]}</small></span>
+                  <span class="tm"><b>${f[3]}</b><small>MNL</small></span>
+                  <span class="du"><small>4h ${i === 2 ? "15m" : "20m"} · Direct</small><i></i></span>
+                  <span class="tm"><b>${f[4]}</b><small>HND</small></span>
+                  ${i ? `<span class="chip${i === 2 ? " warn" : ""}">${f[6]}</span>` : '<span class="chip ok swapper"><em>On time</em><em>Gate B12</em></span>'}
+                  <b class="pr">${f[5]}</b></li>`)}</ul>
+            </div>
+            <div class="lk-side">
+              <div class="pn lk-pass">
+                <div class="row sp"><small class="lbl">Boarding pass</small><span class="chip info">Business</span></div>
+                <div class="row sp rt"><span><b>MNL</b><small>Manila</small></span>${gi("plane")}<span><b>HND</b><small>Tokyo</small></span></div>
+                <dl><div><dt>Passenger</dt><dd>J. Dela Cruz</dd></div><div><dt>Flight</dt><dd>PR 428</dd></div><div><dt>Seat</dt><dd>3C</dd></div>
+                  <div><dt>Gate</dt><dd>B12</dd></div><div><dt>Boarding</dt><dd>09:00</dd></div><div><dt>Terminal</dt><dd>1</dd></div></dl>
+                <i class="code"></i>
+              </div>
+              <div class="pn lk-route"><small class="lbl">Route · 3,000 km</small>
+                <svg viewBox="0 0 240 62"><path class="base" d="M14 46Q110 -10 226 24"/><path class="flow" d="M14 46Q110 -10 226 24"/><circle cx="14" cy="46" r="4"/><circle cx="226" cy="24" r="4"/>
+                  <g class="lk-plane"><path transform="rotate(45) scale(.7) translate(-12 -12)" d="${GI.plane}"/><animateMotion dur="8s" repeatCount="indefinite" rotate="auto" path="M14 46Q110 -10 226 24"/></g>
+                  <text x="14" y="60">MNL</text><text x="226" y="40" text-anchor="end">HND</text></svg></div>
+            </div>
+          </div>
+          <ul class="lk-dest">${rows([["tokyo", "Tokyo", "4h 20m", "₱24,860"], ["dubai", "Dubai", "9h 45m", "₱31,200"], ["singapore", "Singapore", "3h 40m", "₱9,480"], ["london", "London", "1 stop", "₱48,900"]], (d) => `
+            <li class="pn"><span class="im"><img src="${dest(d[0])}" alt="" loading="lazy"></span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small><em>${d[3]}</em></span></li>`)}</ul>`
       },
 
-      /* RY: violet and cyan aurora, dark glass. RY's portrait is the face of the assistant */
+      /* RY: conversations, chat thread, suggested prompts, voice and tasks */
       ai: {
-        brand: "RY", url: "ry.app",
-        mark: '<img class="ry-mark" src="img/ry.jpg" alt="">',
-        links: ["Features", "Skills", "Voice", "Docs"], cta: "Get early access",
-        eyebrow: ["New", "Voice and text assistant"],
-        h1: "Ask once.", h2: "RY handles the rest.",
-        p: "An assistant that understands everyday language, then schedules, reminds and drafts for you.",
-        act: '<div class="ws-acts"><span class="ws-btn">Meet RY</span><span class="ws-btn g">Watch demo</span></div>',
-        hero: `<div class="hx hx-ai has-face"><figure class="ry-face"><img src="img/ry.jpg" alt="RY, your AI personal assistant"><figcaption><span class="ry-name"><i></i><b>RY</b><small>AI assistant</small></span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></figcaption></figure>
-          <div class="ry-chat"><p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
-          <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM.</p></div></div>`,
-        band: `<div class="hx hx-ai ry-band"><div class="hx-top"><span><i></i>RY · listening</span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></div>
-          <p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
-          <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM tonight.</p>
-          <div class="hx-in"><span>Ask RY anything…</span><i class="mic"></i></div></div>`,
-        midLabel: "How RY works",
-        mid: () => {
-          const P = [[24, 64], [190, -12], [400, 112], [576, 40]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
-          const nodes = [[0, "Voice"], [.25, "Intent"], [.5, "Plan"], [.75, "Skills"], [1, "Action"]].map(([t, l]) => [...bez(P, t), l]);
-          return pxSvg(`<defs><linearGradient id="pxai" x1="0" x2="1"><stop offset="0" stop-color="#e9a3b8"/><stop offset="1" stop-color="#c4607f"/></linearGradient></defs>
-            <path d="${d}" fill="none" stroke="url(#pxai)" stroke-width="8" stroke-linecap="round" opacity=".2"/>
-            <path class="px-flow" d="${d}" fill="none" stroke="url(#pxai)" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${nodes.map(([x, y, l]) => `<circle cx="${x}" cy="${y}" r="9" fill="#c4607f" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="#c4607f" stroke="#fff" stroke-width="1.5"/>${pxPill(x, y + 11, l)}`).join("")}
-            <circle class="px-orb" r="5" fill="#b84e73"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>`);
-        },
-        tiles: [
-          ['<div class="a-cal"><s style="grid-area:1/1/3/2"></s><s class="h" style="grid-area:2/2/4/3"></s><s style="grid-area:1/3/2/4"></s><s class="k" style="grid-area:3/3/5/4"></s><s style="grid-area:3/1/5/2"></s></div>', "Scheduling", "Finds a free slot"],
-          ['<div class="a-list"><p class="ck"><i></i><u style="width:70%"></u></p><p><i></i><u style="width:55%"></u></p><p><i></i><u style="width:80%"></u></p></div>', "Automation", "Tasks and reminders"],
-          ['<div class="a-mail"><u style="width:38%"></u><u style="width:92%"></u><u style="width:76%"></u><u style="width:58%"></u><b>Send</b></div>', "Email drafts", "Tone-matched replies"],
-          ['<div class="a-bars"><s style="--h:35%"></s><s style="--h:60%"></s><s class="hi" style="--h:92%"></s><s style="--h:48%"></s><s style="--h:70%"></s><s style="--h:40%"></s></div>', "Briefings", "Your day at a glance"]
-        ],
-        stats: [["12", "skills"], ["3", "input modes"], ["4", "modules"], ["24/7", "available"]],
-        toasts: [["bell", "Reminder set", "Submit lab report · 8:00 PM"], ["cal", "Meeting moved", "Fri, 10:00 AM · no conflicts"]]
+        url: "ry.app/assistant", name: "RY",
+        html: () => `
+          <div class="ry">
+            <div class="ry-left">${brand("RY", '<img class="ry-av" src="img/ry.jpg" alt="">')}
+              <span class="btnx">${gi("plus")}New chat</span>
+              <small class="lbl">Recent</small>
+              <ul><li class="on">Move my 3 PM meeting</li><li>Lab report reminder</li><li>Email to Prof. Cruz</li><li>Finals study plan</li><li>Grocery list</li></ul></div>
+            <div class="ry-chat">
+              <div class="ry-head"><img class="ry-av" src="img/ry.jpg" alt=""><span><b>RY</b><small><i class="on"></i>Listening</small></span></div>
+              <div class="ry-thread">
+                <p class="msg me old">What is on my schedule today?</p>
+                <p class="msg bot old">Two classes and a team sync at 10:00 AM.</p>
+                <p class="msg me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
+                <div class="msg bot">Done. Your meeting is now on Friday at 10:00 AM, with no conflicts.
+                  <span class="ry-task">${gi("bell")}<span><b>Submit lab report</b><small>Today · 8:00 PM</small></span></span></div>
+                <p class="typing"><i></i><i></i><i></i></p>
+              </div>
+              <p class="ry-prompts"><span>Plan my day</span><span>Draft an email</span><span>What is due?</span></p>
+              <div class="ry-input"><span>Message RY…</span><i class="mic">${gi("mic")}</i><i class="send">${gi("send")}</i></div>
+            </div>
+            <div class="ry-right">
+              <div class="pn ry-voice"><img src="img/ry.jpg" alt=""><span class="wave">${"<i></i>".repeat(14)}</span><small class="lbl">Voice mode</small></div>
+              <div class="pn ry-todo"><small class="lbl">Today</small><ul><li class="done">Reply to Ana</li><li>Lab report</li><li>Review SQL joins</li></ul></div>
+              <div class="pn ry-next"><small class="lbl">Next up</small><b>Team sync</b><span>10:00 AM · 30 min</span></div>
+            </div>
+          </div>`
       },
 
-      /* Corevia: sunset orange and indigo, light frosted glass */
+      /* Corevia: enterprise dashboard with sidebar, analytics and modules */
       erp: {
-        brand: "Corevia", url: "corevia.app/dashboard",
-        mark: mark("#6d55f0", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
-        links: ["Modules", "Reports", "Roles", "Contact"], cta: "Request demo",
-        eyebrow: ["6", "integrated modules"],
-        h1: "One system for", h2: "every department.",
-        p: "Finance, inventory, sales, procurement and HR on one database, so the whole company works from the same numbers.",
-        act: '<div class="ws-acts"><span class="ws-btn">Book a demo</span><span class="ws-btn g">Explore modules</span></div>',
-        hero: `<div class="hx hx-erp"><div class="hx-top"><span>Executive dashboard</span><b>Q4</b></div>
-          <div class="big">₱48.2M<small>▲ 12.4%</small></div>
-          <svg class="area" viewBox="0 0 200 56" preserveAspectRatio="none"><defs><linearGradient id="pxg-erp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7c66f5" stop-opacity=".38"/><stop offset="1" stop-color="#7c66f5" stop-opacity="0"/></linearGradient></defs><path d="M0 46 C24 40 36 44 56 32 S92 36 112 24 S150 28 168 14 S190 10 200 4 V56 H0Z" fill="url(#pxg-erp)"/><path d="M0 46 C24 40 36 44 56 32 S92 36 112 24 S150 28 168 14 S190 10 200 4" fill="none" stroke="#6d55f0" stroke-width="2.400" vector-effect="non-scaling-stroke"/></svg>
-          <ul class="mods"><li style="--c:#6d55f0">Finance</li><li style="--c:#06b6d4">Inventory</li><li style="--c:#f59e0b">Sales</li><li style="--c:#ec4899">Purchasing</li><li style="--c:#10b981">HR</li><li style="--c:#64748b">Reports</li></ul>
-          <div class="hx-row"><span>Open orders<b>1,284</b></span><span>Low stock<b>17</b></span><span>Payroll<b>Paid</b></span></div></div>`,
-        midLabel: "Order to cash",
-        mid: () => {
-          const xs = [44, 172, 300, 428, 556], L = ["Quote", "Order", "Fulfil", "Invoice", "Paid"], d = "M44 40 H556";
-          return pxSvg(`<path d="${d}" fill="none" stroke="rgba(40,20,50,.14)" stroke-width="6" stroke-linecap="round"/>
-            <path class="px-flow" d="${d}" fill="none" stroke="#f2582d" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${xs.map((x, i) => `<rect class="px-node${i === 2 ? " hi" : ""}" x="${x - 15}" y="25" width="30" height="30" rx="9"/><text class="${i === 2 ? "on" : ""}" x="${x}" y="44" text-anchor="middle">${i + 1}</text>${pxPill(x, 64, L[i])}`).join("")}
-            <circle class="px-orb" r="4.500" fill="#5b5bf5"><animateMotion dur="6s" repeatCount="indefinite" path="${d}"/></circle>`);
-        },
-        tiles: [
-          ['<div class="a-rows"><p><u style="width:46%"></u><b>+128k</b></p><p><u style="width:60%"></u><b>−42k</b></p><p><u style="width:38%"></u><b>+76k</b></p></div>', "Finance", "Ledger and invoices"],
-          ['<div class="a-bars"><s style="--h:80%"></s><s style="--h:62%"></s><s class="lo" style="--h:22%"></s><s style="--h:74%"></s><s style="--h:48%"></s></div>', "Inventory", "Stock and reorders"],
-          ['<div class="a-rows"><p><i></i><u style="width:55%"></u><b>Active</b></p><p><i></i><u style="width:42%"></u><b>Active</b></p><p><i></i><u style="width:62%"></u><b>Leave</b></p></div>', "HR and pay", "Staff and attendance"],
-          ['<div class="a-fun"><s style="--w:100%"></s><s style="--w:76%;--o:.8"></s><s style="--w:52%;--o:.62"></s><s style="--w:30%;--o:.48"></s></div>', "Sales", "Leads to orders"]
-        ],
-        stats: [["6", "modules"], ["4", "user roles"], ["12", "reports"], ["1", "database"]],
-        toasts: [["file", "Invoice #1042 paid", "₱128,000 · order to cash"], ["alert", "Low stock alert", "17 items below reorder level"]]
+        url: "corevia.app/dashboard", name: "Corevia",
+        html: () => `
+          <div class="app-split">
+            <div class="ap-rail">${brand("Corevia", tile("grid"))}
+              ${rail([["home", "Dashboard"], ["wallet", "Finance"], ["box", "Inventory"], ["bag", "Procurement"], ["cart", "Sales"], ["users", "Employees"], ["chart", "Analytics"]], 0)}</div>
+            <div class="ap-main">
+              <div class="ap-head"><span><p class="h">One system for every department.</p><small>Executive dashboard · Q4 2026</small></span><span class="chip ok"><i></i>Live</span></div>
+              <div class="cv">
+                <div class="pn cv-rev"><small class="lbl">Revenue overview</small>
+                  <p class="big"><span class="cnt" style="--n:48"></span>.2M <em>▲ 12.4%</em></p>
+                  <div class="chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none">
+                    <path class="gridl" d="M0 25H300M0 50H300M0 75H300"/>
+                    <path class="area" d="M0 82 30 74 60 78 90 62 120 66 150 48 180 54 210 36 240 40 270 22 300 12V100H0Z"/>
+                    <path class="prev" d="M0 90 30 84 60 86 90 78 120 80 150 70 180 72 210 62 240 60 270 52 300 46"/>
+                    <path class="line" pathLength="1" d="M0 82 30 74 60 78 90 62 120 66 150 48 180 54 210 36 240 40 270 22 300 12"/></svg></div>
+                  <p class="axis"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></p></div>
+                <div class="cv-col">
+                  <div class="pn cv-fin"><small class="lbl">Financial overview</small>${rows([["Cash on hand", "₱12.8M", 82], ["Receivables", "₱6.1M", 52], ["Payables", "₱3.4M", 30]], (r) => `<p><span>${r[0]}</span><b>${r[1]}</b><i style="--w:${r[2]}%"></i></p>`)}</div>
+                  <ul class="cv-mods">${rows([["users", "Employees", "128", "ok"], ["box", "Inventory", "17 low", "warn"], ["bag", "Procurement", "6 orders", "info"], ["cart", "Sales", "1,284", "ok"]], (m) => `<li class="pn">${gi(m[0])}<small>${m[1]}</small><b>${m[2]}</b><i class="st ${m[3]}"></i></li>`)}</ul>
+                </div>
+              </div>
+              <ul class="stats pn">${rows([["6", "Modules"], ["4", "User roles"], ["12", "Reports"], ["1", "Database"]], (s) => `<li><b>${s[0]}</b><span>${s[1]}</span></li>`)}</ul>
+            </div>
+          </div>`
       },
 
-      /* CareSync: mint, sky and coral, white frosted glass */
+      /* CareSync: patient record, appointments, doctor and departments */
       care: {
-        brand: "CareSync", url: "caresync.health",
-        mark: mark("url(#pxg-care)", '<defs><linearGradient id="pxg-care" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><path d="M11.500 6h5v5.500H22v5h-5.500V22h-5v-5.500H6v-5h5.500z" fill="#fff"/>'),
-        links: ["Patients", "Doctors", "Wards", "Pharmacy"], cta: "Book visit",
-        eyebrow: ["EHR", "Records, wards and pharmacy"],
-        h1: "Every patient,", h2: "one connected record.",
-        p: "Records, appointments, wards and pharmacy in one system, so every team sees the same patient story.",
-        act: '<div class="ws-acts"><span class="ws-btn">Book appointment</span><span class="ws-btn g">Patient portal</span></div>',
-        hero: `<div class="hx hx-care doc-card"><figure class="doc"><img src="img/doctor.svg" alt="">
-          <span class="doc-vit"><small>Heart rate</small><b>72</b> bpm</span>
-          <figcaption><i></i><span><b>Dr. Andrea Santos</b><small>Cardiology · 2:30 PM</small></span></figcaption></figure></div>`,
-        band: `<div class="hx hx-care care-band"><div class="hx-top"><span>Patient record</span><b>Ward 3B</b></div>
-          <div class="pt"><i>MR</i><div><strong>Maria Reyes</strong><small>54 F · ID P-20418</small></div></div>
-          <div class="vit"><span>HR<b class="hr">72</b>bpm</span><span>BP<b>120/80</b>mmHg</span><span>SpO₂<b>98</b>%</span></div>
-          <svg class="ecg" viewBox="0 0 120 24" preserveAspectRatio="none"><path pathLength="100" d="M0 12 H26 l4 -3 l4 3 H48 l3 4 l4 -14 l5 20 l4 -10 H88 q6 -6 12 0 H120"/></svg></div>`,
-        midLabel: "Patient journey",
-        mid: () => {
-          const d = "M8 40 H64 l6 -5 l6 5 H108 l6 6 l8 -30 l9 40 l7 -16 H178 q12 -12 24 0 H250 l6 6 l8 -30 l9 40 l7 -16 H320 q12 -12 24 0 H392 l6 6 l8 -30 l9 40 l7 -16 H462 q12 -12 24 0 H520 l6 6 l8 -30 l9 40 l7 -16 H592";
-          const xs = [[52, "Admission"], [150, "Diagnosis"], [360, "Treatment"], [548, "Discharge"]];
-          return pxSvg(`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="1.800" stroke-linejoin="round" opacity=".26"/>
-            <path class="px-scan" pathLength="600" d="${d}" fill="none" stroke="#ff6b6b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>
-            ${xs.map(([x, l]) => `<line x1="${x}" y1="42" x2="${x}" y2="74" stroke="#0d9488" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/><circle cx="${x}" cy="40" r="4.500" fill="#fff" stroke="#0d9488" stroke-width="2"/>${pxPill(x, 76, l)}`).join("")}`);
-        },
-        tiles: [
-          ['<div class="a-rows"><p><i></i><u style="width:60%"></u></p><p><i></i><u style="width:46%"></u></p><p><i></i><u style="width:68%"></u></p></div>', "Records", "History, labs, notes"],
-          ['<div class="a-slots"><s>9:00</s><s class="on">9:30</s><s>10:00</s><s>10:30</s><s>11:00</s><s class="on">11:30</s></div>', "Visits", "Booking by doctor"],
-          ['<div class="a-pills"><s class="cap"></s><s class="cap b"></s><s class="rd"></s></div>', "Pharmacy", "Stock and orders"],
-          ['<div class="a-beds"><s></s><s></s><s class="fr"></s><s></s><s class="cr"></s><s class="fr"></s><s></s><s></s><s class="fr"></s><s></s></div>', "Beds", "Live occupancy"]
-        ],
-        stats: [["8", "departments"], ["120", "beds"], ["5", "staff roles"], ["24/7", "records"]],
-        toasts: [["cal", "Appointment confirmed", "Cardiology · 2:30 PM"], ["plus", "Bed assigned", "Ward 3B · Bed 12"]]
+        url: "caresync.health/overview", name: "CareSync",
+        html: () => `
+          <div class="app-split slim">
+            <div class="ap-rail"><i class="ap-mark">${gi("plus")}</i>${rail([["home", "Overview"], ["users", "Patients"], ["cal", "Schedule"], ["bed", "Wards"], ["file", "Records"], ["chart", "Reports"]], 0)}</div>
+            <div class="ap-main">
+              <div class="ap-head"><span><p class="h">Every patient, one connected record.</p><small>CareSync · Hospital information system</small></span><span class="srch">${gi("search")}Search patients</span></div>
+              <ul class="cs-kpis">${rows([["Appointments", "42", "+6 today"], ["Beds occupied", "87/120", "73%"], ["Avg. wait", "12 min", "−3 min"]], (k) => `<li class="pn"><small class="lbl">${k[0]}</small><b>${k[1]}</b><em>${k[2]}</em></li>`)}</ul>
+              <div class="cs">
+                <div class="pn cs-pt"><small class="lbl">Patient record</small>
+                  <p class="who"><i class="ap-av">MR</i><span><b>Maria Reyes</b><small>54 F · P-20418</small></span></p>
+                  <p class="tabs"><b>History</b><span>Labs</span><span>Meds</span></p>
+                  <ul class="time">${rows([["12 Dec", "Cardiology follow-up"], ["03 Nov", "Lipid panel reviewed"], ["18 Sep", "Admitted, Ward 3B"]], (h) => `<li><small>${h[0]}</small><b>${h[1]}</b></li>`)}</ul></div>
+                <div class="pn cs-ap"><small class="lbl">Appointments</small><ul>${rows([["09:00", "J. Santos", "ok", "Done"], ["10:30", "M. Reyes", "live", ""], ["11:15", "L. Tan", "warn", "Waiting"], ["13:00", "A. Cruz", "", "Booked"], ["14:30", "R. Lim", "", "Booked"]], (a) => `<li><small>${a[0]}</small><b>${a[1]}</b>${a[2] === "live" ? '<span class="chip info swapper"><em>Checked in</em><em>In room 4</em></span>' : `<span class="chip ${a[2]}">${a[3]}</span>`}</li>`)}</ul></div>
+                <div class="cs-col">
+                  <div class="pn cs-doc"><img src="img/doctor.svg" alt=""><span><b>Dr. Andrea Santos</b><small><i class="on"></i>Cardiology · On duty</small></span></div>
+                  <div class="pn cs-dp"><small class="lbl">Departments</small>${rows([["Cardiology", 80], ["Pediatrics", 62], ["Emergency", 91]], (d) => `<p><span>${d[0]}</span><b>${d[1]}%</b><i style="--w:${d[1]}%"></i></p>`)}</div>
+                </div>
+              </div>
+            </div>
+          </div>`
       },
 
-      /* Wattwise: deep green and lime, dark glass */
+      /* Wattwise: connected home, usage graph, solar, appliances and schedules */
       energy: {
-        brand: "Wattwise", url: "wattwise.home",
-        mark: mark("#f59e0b", '<path d="M15.500 5 8 15.500h5L12 23l8-11h-5z" fill="#fff"/>'),
-        links: ["Dashboard", "Devices", "Solar", "Schedules"], cta: "Get started",
-        eyebrow: ["Eco", "Smart home energy"],
-        h1: "A home that", h2: "thinks in watts.",
-        p: "See where every kilowatt goes, control appliances from one place, and shift heavy loads to cheaper hours.",
-        act: '<div class="ws-acts"><span class="ws-btn">Start saving</span><span class="ws-btn g">See how it works</span></div>',
-        hero: `<div class="hx hx-en"><div class="hx-top"><span>My home</span><b>Eco on</b></div>
-          <div class="hs"><img class="house" src="img/house.jpg" width="1200" height="670" alt=""><span class="kw"><b>3.2</b> kW now</span></div>
-          <ul class="chips"><li>Living AC<b>1.1 kW</b></li><li>EV charger<b>Off-peak</b></li><li>Heater<b>Auto</b></li></ul></div>`,
-        midLabel: "Today · solar and usage",
-        mid: () => {
-          const sun = "M24 88 C120 88 170 14 300 14 S480 88 576 88", use = "M24 66 C70 72 100 56 150 60 S230 40 280 46 S350 30 400 38 S480 20 520 44 S566 58 576 56";
-          return pxSvg(`<defs><linearGradient id="pxen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6f135" stop-opacity=".5"/><stop offset="1" stop-color="#c6f135" stop-opacity="0"/></linearGradient></defs>
-            <path d="${sun} Z" fill="url(#pxen)"/><path d="${sun}" fill="none" stroke="#c6f135" stroke-width="2" stroke-linecap="round"/>
-            <path class="px-flow" d="${use}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
-            <line x1="372" y1="26" x2="372" y2="90" stroke="#fff" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>
-            <circle cx="372" cy="34" r="9" fill="#c6f135" opacity=".25"><animate attributeName="r" values="5;11;5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="372" cy="34" r="4.500" fill="#c6f135"/>
-            ${pxPill(372, 6, "Now")}<text x="24" y="101" text-anchor="start">6 AM</text><text x="300" y="101" text-anchor="middle">12 PM</text><text x="576" y="101" text-anchor="end">6 PM</text>`);
-        },
-        tiles: [
-          ['<div class="a-dial"><svg viewBox="0 0 60 60"><circle class="d-t" cx="30" cy="30" r="22" stroke-dasharray="104 138" transform="rotate(135 30 30)"/><circle class="d-a" cx="30" cy="30" r="22" stroke-dasharray="66 138" transform="rotate(135 30 30)"/><text x="30" y="35" text-anchor="middle">24°</text></svg></div>', "Climate", "Smart thermostat"],
-          ['<div class="a-sl"><p><span>Living</span><u><s style="width:80%"></s></u></p><p><span>Kitchen</span><u><s style="width:55%"></s></u></p><p><span>Bedroom</span><u><s style="width:30%"></s></u></p></div>', "Lighting", "Scenes and dimming"],
-          ['<div class="a-bat"><div class="bt"><s style="width:82%"></s><b>82%</b></div></div>', "Solar", "Battery and export"],
-          ['<div class="a-tg"><p><span>Washer</span><i class="on"></i></p><p><span>Heater</span><i class="on"></i></p><p><span>Dryer</span><i></i></p></div>', "Appliances", "Off-peak schedules"]
-        ],
-        stats: [["12", "devices"], ["4", "rooms"], ["24h", "schedules"], ["3", "eco modes"]],
-        toasts: [["bolt", "Off-peak from 10 PM", "Dryer scheduled · saves ₱18"], ["sun", "Solar surplus 1.4 kW", "Battery charging · 82%"]]
+        url: "wattwise.home/dashboard", name: "Wattwise",
+        html: () => `
+          <div class="ap-bar">${brand("Wattwise", tile("bolt"))}
+            <span class="ap-nav"><b>Home</b><span>Devices</span><span>Solar</span><span>Schedules</span></span>
+            <span class="eco">${gi("leaf")}Eco mode<i class="sw on"></i></span></div>
+          <div class="ww">
+            <div class="ww-main">
+              <p class="h">A home that thinks in watts.</p>
+              <div class="ww-house"><img src="img/house.jpg" width="1344" height="756" alt=""><span class="kw"><i class="on"></i><b>3.2</b> kW now</span></div>
+              <div class="pn ww-use"><p class="row sp"><small class="lbl">Electricity usage · today</small><span class="key"><span class="s">Solar</span><span class="u">Usage</span></span></p>
+                <div class="chart"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path class="gridl" d="M0 23H300M0 46H300"/>
+                  <path class="area" d="M0 68C60 68 90 10 150 10S240 68 300 68V70H0Z"/><path class="sol" d="M0 68C60 68 90 10 150 10S240 68 300 68"/>
+                  <path class="use" d="M0 52C25 56 45 40 70 46S115 30 140 40 180 24 205 36 250 8 270 22 290 30 300 28"/></svg></div>
+                <p class="axis"><span>6 AM</span><span>9</span><span>12 PM</span><span>3</span><span>6 PM</span></p></div>
+            </div>
+            <div class="ww-side">
+              <div class="pn ww-sol"><i class="sun">${gi("sun")}</i><span><small class="lbl">Solar</small><b>1.4 kW</b></span><p><span>Battery</span><b>82%</b><i style="--w:82%"></i></p></div>
+              <div class="pn ww-dev"><small class="lbl">Appliances</small><ul>${rows([["Living room AC", "18:00 – 22:00", "on"], ["EV charger", "Off-peak 22:00", "on"], ["Water heater", "Auto · 5:30", "on auto"], ["Dryer", "Scheduled 22:15", ""]], (d) => `<li><span><b>${d[0]}</b><small>${d[1]}</small></span><i class="sw ${d[2]}"></i></li>`)}</ul></div>
+              <div class="pn ww-eff"><p class="row sp"><small class="lbl">Efficiency</small><b>A−</b></p><p class="scale"><i></i><i></i><i></i><i class="on"></i><i></i></p></div>
+              <p class="pn ww-tip">${gi("leaf")}<span>Run the dryer after 10 PM and save ₱18 today.</span></p>
+            </div>
+          </div>`
       }
     };
 
-    const wbHTML = (k) => {
-      const b = PX[k];
-      const tiles = b.tiles.map((t) => b.photos
-        ? `<li class="ph"><i style="background-image:${photo(t[0])}"></i><em>${t[1]}</em><b>${t[2]}</b><span>${t[3]}</span></li>`
-        : `<li><div class="px-art">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span></li>`).join("");
-      return `<div class="wb t-${k}" aria-hidden="true">
-        <div class="wb-bg">${(b.photos || []).map((f, n) => `<span class="ph" style="background-image:${photo(f)};--n:${n}"></span>`).join("")}${b.photos ? '<span class="sc"></span>' : ""}<i></i><i></i><i></i></div>
-        <div class="wb-win">
-          <div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${b.url}</span></div>
-          <div class="wb-view"><div class="wb-site">
-            <div class="ws-nav">
-              <div class="ws-logo">${b.mark}${b.brand}</div>
-              <ul class="ws-links">${b.links.map((l, n) => `<li${n ? "" : ' class="on"'}>${l}</li>`).join("")}</ul>
-              <span class="ws-navcta">${b.cta}</span>
-            </div>
-            <div class="ws-hero">
-              <div class="ws-copy">
-                <span class="ws-eyebrow"><b>${b.eyebrow[0]}</b>${b.eyebrow[1]}</span>
-                <h4>${b.h1} <em>${b.h2}</em></h4>
-                <p>${b.p}</p>
-                ${b.act}
-              </div>
-              <div class="ws-card">${b.hero}</div>
-            </div>
-            ${b.band || ""}
-            <div class="ws-mid"><span class="ws-cap">${b.midLabel}</span>${b.mid()}</div>
-            <ul class="ws-tiles">${tiles}</ul>
-            <ul class="ws-stats">${b.stats.map(([v, l]) => `<li><b>${v}</b>${l}</li>`).join("")}</ul>
-          </div></div>
-        </div>
-        ${b.toasts.map(([ic, t, s], n) => `<div class="wb-toast ${n ? "b" : "a"}"><i>${gi(GI[ic])}</i><div><b>${t}</b><small>${s}</small></div></div>`).join("")}
-      </div>`;
-    };
+    const LOCK = '<svg class="gi" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const stageHTML = (i) => {
-      const live = LOOK[i][0] === "live";
-      return `<span class="prev-tag ${live ? "is-live" : "is-px"}">${live ? "Live app" : "In development"}</span>${wbHTML(LOOK[i][1])}`;
+      const live = LOOK[i][0] === "live", a = APPS[LOOK[i][1]];
+      return `<div class="pv-top"><span class="pv-state${live ? " live" : ""}"><i></i>${live ? "Live app" : "Interface concept"}</span><span class="pv-fig">Fig. ${pad(i)} — ${a.name}</span></div>
+        <div class="wb t-${LOOK[i][1]}" aria-hidden="true">
+          <div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${a.url}</span></div>
+          <div class="wb-view"><div class="wb-site app">${a.html()}</div></div>
+        </div>`;
     };
 
-    /* The site inside each window is laid out at a design width, then scaled so the whole page fits the window:
-       nothing is cut off and no empty area is left, at any screen size */
+    /* Scales each interface to its frame. "full" is the large featured layout, "wide" the grid cards,
+       "tall" the phone layout. The design width grows until everything fits, so nothing is clipped. */
     function fitSite(view) {
       const site = view.firstElementChild, w = view.clientWidth, h = view.clientHeight;
       if (!site || !w || !h) return;
-      const wb = view.closest(".wb"), wide = w / h > 1.15, full = wide && w >= 640 && !!view.closest(".lead");
-      wb.classList.toggle("wide", wide);
+      const wb = view.closest(".wb"), wide = w >= 430, full = wide && w >= 620 && !!view.closest(".lead");
       wb.classList.toggle("tall", !wide);
+      wb.classList.toggle("wide", wide);
       wb.classList.toggle("full", full);
-      let W = full ? 940 : wide ? 700 : 440;
-      site.style.height = "auto";
-      for (let n = 0; n < 4; n++) {
+      let W = full ? 1040 : wide ? 660 : 390;
+      for (let n = 0; n < 5; n++) {
         site.style.width = W + "px";
+        site.style.height = "auto";
         const need = site.offsetHeight;
         if (need <= W * h / w + 1) break;
         W = Math.ceil(need * w / h);
       }
       site.style.width = W + "px";
-      site.style.height = Math.ceil(W * h / w) + "px";
+      site.style.height = Math.floor(W * h / w) + "px";
       site.style.transform = `scale(${w / W})`;
     }
     const wbRO = "ResizeObserver" in window ? new ResizeObserver((es) => es.forEach((e) => fitSite(e.target))) : null;
@@ -1279,12 +1256,12 @@
         return `<article class="card feature${i ? "" : " lead"}${live ? "" : " soon"}" id="project-${i}" data-i="${i}" ${attrs}>
           <div class="stage" data-k="${LOOK[i][1]}" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
-            <div class="b-top"><span class="badge">${live ? "Featured project" : esc(p.cat)}</span><span class="idx">${pad(i)} / ${last}</span></div>
+            <div class="b-top"><span class="badge">${live ? "Featured project " : "Project "}${pad(i)} / ${last}</span><span class="idx">${esc(live ? "Air travel" : p.cat)}</span></div>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
             ${feat}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            ${live ? '<span class="more">Open live site <b>↗</b></span>' : '<span class="soon-note"><i></i>In development · live site coming soon</span>'}
+            ${live ? '<span class="more">Open live site <b>↗</b></span>' : '<span class="soon-note"><i></i>In development · Live site coming soon</span>'}
           </div></article>`;
       }).join("");
       document.querySelectorAll("#project-grid .trio-wrap").forEach((w) => (trioIO ? trioIO.observe(w) : wakeTrio(w)));

@@ -325,7 +325,7 @@
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
         { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
-        { name: "AI-Powered Personal Assistant", cat: "Artificial Intelligence", desc: "Aria is a voice and text assistant that understands everyday language to manage schedules, tasks, reminders and email drafts in one conversation.", feats: [["Natural-language", "commands by voice or text"], ["Smart scheduling", "with conflict detection"], ["Task and reminder", "automation"], ["Daily briefing", "built from your calendar"]], tags: ["Java", "NLP", "REST API", "JSON"], link: "" },
+        { name: "AI-Powered Personal Assistant", cat: "Artificial Intelligence", desc: "RY is a voice and text assistant that understands everyday language to manage schedules, tasks, reminders and email drafts in one conversation.", feats: [["Natural-language", "commands by voice or text"], ["Smart scheduling", "with conflict detection"], ["Task and reminder", "automation"], ["Daily briefing", "built from your calendar"]], tags: ["Java", "NLP", "REST API", "JSON"], link: "" },
         { name: "Enterprise Resource Planning (ERP) System", cat: "Enterprise software", desc: "Corevia brings finance, inventory, sales, procurement and HR into one role-based platform, so every department works from the same live data.", feats: [["Six integrated", "business modules"], ["Role-based access", "for every department"], ["Order-to-cash", "workflow in one place"], ["Live reports", "and an executive dashboard"]], tags: ["Java", "JDBC", "MySQL", "MVC"], link: "" },
         { name: "Hospital & Healthcare Management System", cat: "Healthcare", desc: "CareSync connects patient records, appointments, wards and pharmacy, giving doctors, nurses and admin staff one shared view of every patient.", feats: [["Complete patient", "records and history"], ["Appointment", "scheduling by doctor"], ["Ward and bed", "occupancy tracking"], ["Pharmacy stock", "and prescriptions"]], tags: ["Java", "JavaFX", "JDBC", "MySQL"], link: "" },
         { name: "Smart Home Energy & Appliance Management System", cat: "Smart home and IoT", desc: "Wattwise tracks power use room by room, controls appliances from one place and moves heavy loads to cheaper off-peak hours.", feats: [["Live power usage", "per room and appliance"], ["Appliance control", "and schedules"], ["Solar and battery", "flow tracking"], ["Eco modes", "that cut peak-hour use"]], tags: ["Java", "IoT", "JDBC", "Scheduling"], link: "" }
@@ -1067,20 +1067,23 @@
         toasts: [["check", "Seat 3C reserved", "Business · boarding pass ready"], ["plane", "MNL → HND", "Departs 09:40 · Gate B12"]]
       },
 
-      /* Aria: violet and cyan aurora, dark glass */
+      /* RY: violet and cyan aurora, dark glass. RY's portrait is the face of the assistant */
       ai: {
-        brand: "Aria", url: "aria.app",
-        mark: mark("url(#pxg-ai)", '<defs><linearGradient id="pxg-ai" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M14 6l1.8 5.2L21 13l-5.2 1.8L14 20l-1.8-5.2L7 13l5.2-1.8z" fill="#fff"/><circle cx="21.500" cy="6.500" r="1.500" fill="#fff"/>'),
+        brand: "RY", url: "ry.app",
+        mark: '<img class="ry-mark" src="img/ry.jpg" alt="">',
         links: ["Features", "Skills", "Voice", "Docs"], cta: "Get early access",
         eyebrow: ["New", "Voice and text assistant"],
-        h1: "Ask once.", h2: "Aria handles the rest.",
+        h1: "Ask once.", h2: "RY handles the rest.",
         p: "An assistant that understands everyday language, then schedules, reminds and drafts for you.",
-        act: '<div class="ws-acts"><span class="ws-btn">Try Aria</span><span class="ws-btn g">Watch demo</span></div>',
-        hero: `<div class="hx hx-ai"><div class="hx-top"><span><i></i>Aria · listening</span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></div>
+        act: '<div class="ws-acts"><span class="ws-btn">Meet RY</span><span class="ws-btn g">Watch demo</span></div>',
+        hero: `<div class="hx hx-ai has-face"><figure class="ry-face"><img src="img/ry.jpg" alt="RY, your AI personal assistant"><figcaption><span class="ry-name"><i></i><b>RY</b><small>AI assistant</small></span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></figcaption></figure>
+          <div class="ry-chat"><p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
+          <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM.</p></div></div>`,
+        band: `<div class="hx hx-ai ry-band"><div class="hx-top"><span><i></i>RY · listening</span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></div>
           <p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
           <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM tonight.</p>
-          <div class="hx-in"><span>Ask Aria anything…</span><i class="mic"></i></div></div>`,
-        midLabel: "How Aria works",
+          <div class="hx-in"><span>Ask RY anything…</span><i class="mic"></i></div></div>`,
+        midLabel: "How RY works",
         mid: () => {
           const P = [[24, 64], [190, -12], [400, 112], [576, 40]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
           const nodes = [[0, "Voice"], [.25, "Intent"], [.5, "Plan"], [.75, "Skills"], [1, "Action"]].map(([t, l]) => [...bez(P, t), l]);

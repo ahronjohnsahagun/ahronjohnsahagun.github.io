@@ -1952,3 +1952,57 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
   .wb-win { top: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .wb *, .wb-toast { animation: none !important; } .px-plane, .px-orb { display: none; } }
+
+/* =====================================================================
+   Banner layout v2
+   - Narrow banners (the usual desktop card) now show the product's hero
+     card peeking up from the bottom of the window instead of a cropped
+     wall of text, so each banner shows what the product looks like.
+   - RY's portrait is the face of the AI assistant banner.
+   ===================================================================== */
+.wb-view { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+
+@container (max-width: 640px) {
+  .wb-site { gap: 16px; }
+  .ws-hero { flex-direction: column; align-items: stretch; gap: 22px; padding-top: 20px; }
+  .ws-copy { flex: none; }
+  .wb h4 { margin: 14px 0 10px; font-size: 44px; }
+  .ws-copy p { margin-bottom: 18px; font-size: 16.5px; line-height: 1.5; }
+  .ws-card { display: block; width: 100%; }
+  .ws-mid, .ws-tiles { display: none; }
+  .ws-eyebrow { font-size: 12.5px; }
+
+  /* Lakbay keeps its flight search and flight path (the boarding pass would repeat them) */
+  .t-airline .ws-card { display: none; }
+  .t-airline .ws-mid { display: block; }
+
+  /* RY: copy on the left, portrait on the right, conversation underneath */
+  .t-ai .ws-hero { flex-direction: row; align-items: center; gap: 22px; }
+  .t-ai .ws-copy { flex: 1 1 0; }
+  .t-ai .ws-card { flex: none; width: 212px; }
+  .t-ai h4 { font-size: 38px; }
+  .t-ai .ws-copy p { display: none; }
+  .t-ai .ws-acts { margin-top: 18px; }
+  .t-ai .ry-chat { display: none; }
+  .t-ai .ry-band { display: block; }
+  .t-ai .wb-toast.b { display: none; }
+}
+@container (max-width: 520px) { .wb-toast { display: none; } }
+@container (max-width: 640px) { .wb-toast.b { display: none; } }
+
+/* ---------- RY ---------- */
+.ry-mark { border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 0 4px rgba(167, 139, 250, .55), 0 6px 16px -4px rgba(34, 211, 238, .5); }
+.t-ai .ws-logo img.ry-mark { width: 34px; height: 34px; margin-right: 2px; }
+.hx-ai.has-face { padding: 10px; }
+.ry-face { position: relative; isolation: isolate; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 18px; background: radial-gradient(120% 90% at 20% 0%, #f1e9ff, transparent 60%), linear-gradient(165deg, #e6dcff 0%, #d2f3ff 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+.ry-face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; }
+.ry-face figcaption { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 11px; border-radius: 14px; color: #fff; background: rgba(16, 9, 44, .62); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.ry-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+.ry-name i { align-self: center; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3ecf6e; box-shadow: 0 0 0 3px rgba(62, 207, 110, .28); }
+.ry-name b { font: 700 16px var(--font); letter-spacing: -.01em; }
+.ry-name small { font: 500 9px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .72); white-space: nowrap; }
+.ry-chat { margin-top: 4px; padding: 0 4px 6px; }
+.ry-chat p:first-child { margin-top: 8px; }
+.ry-band { display: none; padding: 14px 18px 16px; }
+.ry-band p:first-of-type { margin-top: 10px; }
+.t-ai .hx-top span:first-child { font-size: 10.5px; }

@@ -15,8 +15,6 @@
       var t = (s === "light" || s === "dark") ? s :
         (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.theme = t;
-      // Assembly intro runs on every load unless the visitor prefers reduced motion
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("asm");
     } catch (e) {}
   </script>
 
@@ -1015,76 +1013,79 @@
       if (type === "window") return `<div class="device d-window"><div class="d-bar"><i></i><i></i><i></i><span>${esc(title)}</span></div>${scr(scene)}</div>`;
       return `<div class="device d-phone">${scr(scene, 1)}<i class="d-isl"></i></div>`;
     }
-    /* Card banner for the live project: destination photos, routes and a boarding pass in HTML/CSS/SVG.
-       The real app opens large from the dialog. Swap a photo by changing its id in PICS. */
-    const bannerHTML = () => {
-      const PICS = [ /* city, code, flight time from MNL, Unsplash id or local path, fallback colour */
-        ["Tokyo", "HND", "4h 30m", "airline/img/dest/tokyo.jpg", "#7a2a3a"],
-        ["Dubai", "DXB", "9h 45m", "airline/img/dest/dubai.jpg", "#8a6a3a"],
-        ["Maldives", "MLE", "1 stop", "photo-1514282401047-d79a71a590e8", "#1a6a7a"],
-        ["Paris", "CDG", "1 stop", "photo-1502602898657-3e91760cbb34", "#3b4a6b"]
-      ];
-      const url = (id, w) => id.includes("/") ? `url('${id}')` : `url('https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70')`;
-      const P = [[24, 80], [190, -16], [400, 104], [576, 22]]; /* one cubic curve MNL → JFK */
-      const route = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
-      const at = (t) => [0, 1].map((k) => +((1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]).toFixed(1));
-      const stops = [[0, "MNL"], [.27, "SIN"], [.5, "DXB"], [.75, "LHR"], [1, "JFK"]].map(([t, c]) => [...at(t), c]);
-      return `<div class="bn" aria-hidden="true">
-        <div class="bn-bg">${PICS.map((p, i) => `<i style="background-image:${url(p[3], 1200)};--n:${i}"></i>`).join("")}</div>
-        <div class="bn-head">
-          <div class="bn-copy">
-            <div class="bn-logo"><i></i>Lakbay</div>
-            <h4>Every journey starts <em>with a lakbay.</em></h4>
-            <p>Search, compare, pick a seat and fly. A full flight booking app, running live in your browser.</p>
-            <ul class="bn-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>20 travel guides</li></ul>
-          </div>
-          <div class="bn-pass">
-            <div class="bn-pass-top"><span>Boarding pass</span><b>DEMO</b></div>
-            <div class="bn-route"><span><strong>MNL</strong>Manila</span><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/></svg><span><strong>HND</strong>Tokyo</span></div>
-            <div class="bn-grid"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
-            <div class="bn-ok"><i></i>Seat 3C reserved</div>
-            <i class="bn-bars"></i>
-          </div>
-        </div>
-        <div class="bn-sky">
-          <svg viewBox="0 0 600 104" preserveAspectRatio="xMidYMid meet">
-            <path d="${route}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
-            <path class="bn-arc" d="${route}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/><rect class="bn-code" x="${x - 17}" y="${y + 11}" width="34" height="16" rx="8"/><text x="${x}" y="${y + 22.5}" text-anchor="middle">${c}</text>`).join("")}
-            <g class="bn-plane"><path fill="#fff" transform="rotate(0) scale(1.1) translate(-12 -12)" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="${route}"/></g>
-          </svg>
-        </div>
-        <ul class="bn-dests">${PICS.map(([city, code, time, id, tint]) => `<li style="background-color:${tint}"><i style="background-image:${url(id, 400)}"></i><em>${time}</em><b>${city}</b><span>Manila → ${code}</span></li>`).join("")}</ul>
-        <div class="bn-foot">
-          <ul class="bn-stats"><li><b>414</b>airports</li><li><b>103</b>airlines</li><li><b>4</b>cabins</li><li><b>20</b>guides</li></ul>
-          <span class="bn-cta">↗ Open live site</span>
-        </div>
-      </div>`;
-    };
-    /* ===== Project banners for products still in development =====
-       Same structure as the Lakbay banner (brand, headline, hero card, flow strip, four tiles, stats),
-       each with its own palette. Built from HTML, CSS and SVG, so they are interface previews, not screenshots. */
+    /* ===== Project banners =====
+       Every banner is a frosted-glass browser window that shows the product's own website (navigation, hero,
+       highlights, stats) on a colour field made for that product. They are built from HTML, CSS and SVG, so
+       they are interface previews, not screenshots. The site inside is laid out at a fixed design width and
+       scaled to fit its window (see fitSite), like a screenshot of a real page. */
     const bez = (P, t) => [0, 1].map((k) => +((1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]).toFixed(1));
     const pxPill = (x, y, label) => { const w = label.length * 6.4 + 20; return `<rect class="px-pill" x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="16" rx="8"/><text x="${x}" y="${y + 11.5}" text-anchor="middle">${label}</text>`; };
     const pxSvg = (inner) => `<svg viewBox="0 0 600 104" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
     const mark = (bg, glyph) => `<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="${bg}"/>${glyph}</svg>`;
+    const gi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const GI = {
+      check: "M20 6 9 17l-5-5",
+      bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
+      cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4",
+      plane: "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+      file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4",
+      alert: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+      plus: "M12 5v14M5 12h14",
+      bolt: "M13 2 3 14h9l-1 8 10-12h-9z",
+      sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+    };
+    const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const photo = (f) => `url('airline/img/dest/${f}.jpg')`;
 
     const PX = {
+      /* Lakbay: ocean blue and amber, destination photos behind the glass */
+      airline: {
+        brand: "Lakbay", url: "lakbay.app/flights",
+        mark: '<img src="airline/img/mark.svg" alt="">',
+        links: ["Flights", "Destinations", "Manage booking", "Check-in"], cta: "Book now",
+        eyebrow: ["Live", "Runs in your browser"],
+        h1: "Every journey starts", h2: "with a lakbay.",
+        p: "Search, compare, pick a seat and fly. A full flight booking app with real airports, airlines and time zones.",
+        act: '<ul class="ws-chips"><li>Live seat maps</li><li>PDF boarding passes</li><li>20 travel guides</li></ul>',
+        photos: ["tokyo", "dubai", "singapore", "london"],
+        hero: `<div class="hx hx-air"><div class="hx-top"><span>Boarding pass</span><b>DEMO</b></div>
+          <div class="rt"><span><strong>MNL</strong>Manila</span>${gi(GI.plane)}<span><strong>HND</strong>Tokyo</span></div>
+          <div class="gr"><span>Gate<b>B12</b></span><span>Seat<b>3C</b></span><span>Class<b>Business</b></span></div>
+          <div class="hx-ok"><i></i>Seat 3C reserved</div><i class="bc"></i></div>`,
+        band: `<div class="ws-search"><div><small>From</small><b>Manila · MNL</b></div><div><small>To</small><b>Tokyo · HND</b></div><div><small>Depart</small><b>12 Jan</b></div><div><small>Passengers</small><b>1 Adult</b></div><span class="ws-btn">Search flights</span></div>`,
+        midLabel: "Flight path · MNL to JFK",
+        mid: () => {
+          const P = [[24, 80], [190, -16], [400, 104], [576, 22]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
+          const stops = [[0, "MNL"], [.27, "SIN"], [.5, "DXB"], [.75, "LHR"], [1, "JFK"]].map(([t, c]) => [...bez(P, t), c]);
+          return pxSvg(`<path d="${d}" fill="none" stroke="#f6b95b" stroke-width="7" stroke-linecap="round" opacity=".16"/>
+            <path class="px-flow" d="${d}" fill="none" stroke="#ffd48a" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
+            ${stops.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".16"/><circle cx="${x}" cy="${y}" r="4.500" fill="${c === "MNL" ? "#f6b95b" : "#fff"}"/>${pxPill(x, y + 11, c)}`).join("")}
+            <g class="px-plane"><path fill="#fff" transform="scale(1.1) translate(-12 -12)" d="M21 12c0-.8-.7-1.5-1.5-1.5H15L10 3H8l2.500 7.500H5.500L4 8.500H2.500L3.500 12l-1 3.500H4l1.500-2h5L8 21h2l5-7.500h4.500c.8 0 1.500-.7 1.500-1.500z"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="${d}"/></g>`);
+        },
+        tiles: [["tokyo", "4h 30m", "Tokyo", "Manila → HND"], ["dubai", "9h 45m", "Dubai", "Manila → DXB"], ["singapore", "3h 40m", "Singapore", "Manila → SIN"], ["london", "1 stop", "London", "Manila → LHR"]],
+        stats: [["414", "airports"], ["103", "airlines"], ["4", "cabins"], ["20", "guides"]],
+        toasts: [["check", "Seat 3C reserved", "Business · boarding pass ready"], ["plane", "MNL → HND", "Departs 09:40 · Gate B12"]]
+      },
+
+      /* Aria: violet and cyan aurora, dark glass */
       ai: {
-        brand: "Aria",
+        brand: "Aria", url: "aria.app",
         mark: mark("url(#pxg-ai)", '<defs><linearGradient id="pxg-ai" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M14 6l1.8 5.2L21 13l-5.2 1.8L14 20l-1.8-5.2L7 13l5.2-1.8z" fill="#fff"/><circle cx="21.500" cy="6.500" r="1.500" fill="#fff"/>'),
+        links: ["Features", "Skills", "Voice", "Docs"], cta: "Get early access",
+        eyebrow: ["New", "Voice and text assistant"],
         h1: "Ask once.", h2: "Aria handles the rest.",
-        p: "A voice and text assistant that understands everyday language, then schedules, reminds and drafts for you.",
-        chips: ["Voice and text", "Smart scheduling", "Email drafts"],
+        p: "An assistant that understands everyday language, then schedules, reminds and drafts for you.",
+        act: '<div class="ws-acts"><span class="ws-btn">Try Aria</span><span class="ws-btn g">Watch demo</span></div>',
         hero: `<div class="hx hx-ai"><div class="hx-top"><span><i></i>Aria · listening</span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></div>
           <p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
           <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM tonight.</p>
           <div class="hx-in"><span>Ask Aria anything…</span><i class="mic"></i></div></div>`,
+        midLabel: "How Aria works",
         mid: () => {
           const P = [[24, 64], [190, -12], [400, 112], [576, 40]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
           const nodes = [[0, "Voice"], [.25, "Intent"], [.5, "Plan"], [.75, "Skills"], [1, "Action"]].map(([t, l]) => [...bez(P, t), l]);
           return pxSvg(`<defs><linearGradient id="pxai" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-            <path d="${d}" fill="none" stroke="url(#pxai)" stroke-width="8" stroke-linecap="round" opacity=".18"/>
+            <path d="${d}" fill="none" stroke="url(#pxai)" stroke-width="8" stroke-linecap="round" opacity=".2"/>
             <path class="px-flow" d="${d}" fill="none" stroke="url(#pxai)" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
             ${nodes.map(([x, y, l]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".12"/><circle cx="${x}" cy="${y}" r="4.500" fill="#fff"/>${pxPill(x, y + 11, l)}`).join("")}
             <circle class="px-orb" r="5" fill="#22d3ee"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>`);
@@ -1095,25 +1096,30 @@
           ['<div class="a-mail"><u style="width:38%"></u><u style="width:92%"></u><u style="width:76%"></u><u style="width:58%"></u><b>Send</b></div>', "Email drafts", "Tone-matched replies"],
           ['<div class="a-bars"><s style="--h:35%"></s><s style="--h:60%"></s><s class="hi" style="--h:92%"></s><s style="--h:48%"></s><s style="--h:70%"></s><s style="--h:40%"></s></div>', "Briefings", "Your day at a glance"]
         ],
-        stats: [["12", "skills"], ["3", "input modes"], ["4", "modules"], ["24/7", "available"]]
+        stats: [["12", "skills"], ["3", "input modes"], ["4", "modules"], ["24/7", "available"]],
+        toasts: [["bell", "Reminder set", "Submit lab report · 8:00 PM"], ["cal", "Meeting moved", "Fri, 10:00 AM · no conflicts"]]
       },
 
+      /* Corevia: sunset orange and indigo, light frosted glass */
       erp: {
-        brand: "Corevia",
-        mark: mark("#ff6b3d", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
+        brand: "Corevia", url: "corevia.app/dashboard",
+        mark: mark("#f2582d", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
+        links: ["Modules", "Reports", "Roles", "Contact"], cta: "Request demo",
+        eyebrow: ["6", "integrated modules"],
         h1: "One system for", h2: "every department.",
         p: "Finance, inventory, sales, procurement and HR on one database, so the whole company works from the same numbers.",
-        chips: ["6 modules", "Role-based access", "Live reports"],
+        act: '<div class="ws-acts"><span class="ws-btn">Book a demo</span><span class="ws-btn g">Explore modules</span></div>',
         hero: `<div class="hx hx-erp"><div class="hx-top"><span>Executive dashboard</span><b>Q4</b></div>
           <div class="big">₱48.2M<small>▲ 12.4%</small></div>
           <div class="bars"><s style="--h:38%"></s><s style="--h:52%"></s><s style="--h:44%"></s><s style="--h:66%"></s><s style="--h:58%"></s><s style="--h:74%"></s><s style="--h:70%"></s><s class="hi" style="--h:100%"></s></div>
           <div class="hx-row"><span>Open orders<b>1,284</b></span><span>Low stock<b>17</b></span><span>Payroll<b>Paid</b></span></div></div>`,
+        midLabel: "Order to cash",
         mid: () => {
           const xs = [44, 172, 300, 428, 556], L = ["Quote", "Order", "Fulfil", "Invoice", "Paid"], d = "M44 40 H556";
-          return pxSvg(`<path d="${d}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"/>
-            <path class="px-flow" d="${d}" fill="none" stroke="#ff6b3d" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
-            ${xs.map((x, i) => `<rect class="px-node${i === 2 ? " hi" : ""}" x="${x - 15}" y="25" width="30" height="30" rx="9"/><text x="${x}" y="44" text-anchor="middle">${i + 1}</text>${pxPill(x, 64, L[i])}`).join("")}
-            <circle class="px-orb" r="4.500" fill="#ff6b3d"><animateMotion dur="6s" repeatCount="indefinite" path="${d}"/></circle>`);
+          return pxSvg(`<path d="${d}" fill="none" stroke="rgba(40,20,50,.14)" stroke-width="6" stroke-linecap="round"/>
+            <path class="px-flow" d="${d}" fill="none" stroke="#f2582d" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
+            ${xs.map((x, i) => `<rect class="px-node${i === 2 ? " hi" : ""}" x="${x - 15}" y="25" width="30" height="30" rx="9"/><text class="${i === 2 ? "on" : ""}" x="${x}" y="44" text-anchor="middle">${i + 1}</text>${pxPill(x, 64, L[i])}`).join("")}
+            <circle class="px-orb" r="4.500" fill="#5b5bf5"><animateMotion dur="6s" repeatCount="indefinite" path="${d}"/></circle>`);
         },
         tiles: [
           ['<div class="a-rows"><p><u style="width:46%"></u><b>+128k</b></p><p><u style="width:60%"></u><b>−42k</b></p><p><u style="width:38%"></u><b>+76k</b></p></div>', "Finance", "Ledger and invoices"],
@@ -1121,24 +1127,29 @@
           ['<div class="a-rows"><p><i></i><u style="width:55%"></u><b>Active</b></p><p><i></i><u style="width:42%"></u><b>Active</b></p><p><i></i><u style="width:62%"></u><b>Leave</b></p></div>', "HR and pay", "Staff and attendance"],
           ['<div class="a-fun"><s style="--w:100%"></s><s style="--w:76%;--o:.8"></s><s style="--w:52%;--o:.62"></s><s style="--w:30%;--o:.48"></s></div>', "Sales", "Leads to orders"]
         ],
-        stats: [["6", "modules"], ["4", "user roles"], ["12", "reports"], ["1", "database"]]
+        stats: [["6", "modules"], ["4", "user roles"], ["12", "reports"], ["1", "database"]],
+        toasts: [["file", "Invoice #1042 paid", "₱128,000 · order to cash"], ["alert", "Low stock alert", "17 items below reorder level"]]
       },
 
+      /* CareSync: mint, sky and coral, white frosted glass */
       care: {
-        brand: "CareSync",
+        brand: "CareSync", url: "caresync.health",
         mark: mark("url(#pxg-care)", '<defs><linearGradient id="pxg-care" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><path d="M11.500 6h5v5.500H22v5h-5.500V22h-5v-5.500H6v-5h5.500z" fill="#fff"/>'),
+        links: ["Patients", "Doctors", "Wards", "Pharmacy"], cta: "Book visit",
+        eyebrow: ["EHR", "Records, wards and pharmacy"],
         h1: "Every patient,", h2: "one connected record.",
-        p: "Records, appointments, wards and pharmacy in one system, so doctors, nurses and admin staff see the same patient story.",
-        chips: ["Patient records", "Appointments", "Ward tracking"],
+        p: "Records, appointments, wards and pharmacy in one system, so every team sees the same patient story.",
+        act: '<div class="ws-acts"><span class="ws-btn">Book appointment</span><span class="ws-btn g">Patient portal</span></div>',
         hero: `<div class="hx hx-care"><div class="hx-top"><span>Patient record</span><b>Ward 3B</b></div>
           <div class="pt"><i>MR</i><div><strong>Maria Reyes</strong><small>54 F · ID P-20418</small></div></div>
           <div class="vit"><span>HR<b class="hr">72</b>bpm</span><span>BP<b>120/80</b>mmHg</span><span>SpO₂<b>98</b>%</span></div>
           <svg class="ecg" viewBox="0 0 120 24" preserveAspectRatio="none"><path pathLength="100" d="M0 12 H26 l4 -3 l4 3 H48 l3 4 l4 -14 l5 20 l4 -10 H88 q6 -6 12 0 H120"/></svg>
           <div class="hx-ok"><i></i>Cardiology · 2:30 PM</div></div>`,
+        midLabel: "Patient journey",
         mid: () => {
           const d = "M8 40 H64 l6 -5 l6 5 H108 l6 6 l8 -30 l9 40 l7 -16 H178 q12 -12 24 0 H250 l6 6 l8 -30 l9 40 l7 -16 H320 q12 -12 24 0 H392 l6 6 l8 -30 l9 40 l7 -16 H462 q12 -12 24 0 H520 l6 6 l8 -30 l9 40 l7 -16 H592";
           const xs = [[52, "Admission"], [150, "Diagnosis"], [360, "Treatment"], [548, "Discharge"]];
-          return pxSvg(`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="1.800" stroke-linejoin="round" opacity=".22"/>
+          return pxSvg(`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="1.800" stroke-linejoin="round" opacity=".26"/>
             <path class="px-scan" pathLength="600" d="${d}" fill="none" stroke="#ff6b6b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>
             ${xs.map(([x, l]) => `<line x1="${x}" y1="42" x2="${x}" y2="74" stroke="#0d9488" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/><circle cx="${x}" cy="40" r="4.500" fill="#fff" stroke="#0d9488" stroke-width="2"/>${pxPill(x, 76, l)}`).join("")}`);
         },
@@ -1148,18 +1159,23 @@
           ['<div class="a-pills"><s class="cap"></s><s class="cap b"></s><s class="rd"></s></div>', "Pharmacy", "Stock and orders"],
           ['<div class="a-beds"><s></s><s></s><s class="fr"></s><s></s><s class="cr"></s><s class="fr"></s><s></s><s></s><s class="fr"></s><s></s></div>', "Beds", "Live occupancy"]
         ],
-        stats: [["8", "departments"], ["120", "beds"], ["5", "staff roles"], ["24/7", "records"]]
+        stats: [["8", "departments"], ["120", "beds"], ["5", "staff roles"], ["24/7", "records"]],
+        toasts: [["cal", "Appointment confirmed", "Cardiology · 2:30 PM"], ["plus", "Bed assigned", "Ward 3B · Bed 12"]]
       },
 
+      /* Wattwise: deep green and lime, dark glass */
       energy: {
-        brand: "Wattwise",
+        brand: "Wattwise", url: "wattwise.home",
         mark: mark("#c6f135", '<path d="M15.500 5 8 15.500h5L12 23l8-11h-5z" fill="#14260a"/>'),
+        links: ["Dashboard", "Devices", "Solar", "Schedules"], cta: "Get started",
+        eyebrow: ["Eco", "Smart home energy"],
         h1: "A home that", h2: "thinks in watts.",
         p: "See where every kilowatt goes, control appliances from one place, and shift heavy loads to cheaper hours.",
-        chips: ["Live usage", "Appliance control", "Solar tracking"],
+        act: '<div class="ws-acts"><span class="ws-btn">Start saving</span><span class="ws-btn g">See how it works</span></div>',
         hero: `<div class="hx hx-en"><div class="hx-top"><span>Home energy</span><b>Eco</b></div>
           <div class="ring"><svg viewBox="0 0 80 80"><circle class="r-t" cx="40" cy="40" r="32"/><circle class="r-a" cx="40" cy="40" r="32" stroke-dasharray="130 201"/><circle class="r-b" cx="40" cy="40" r="32" stroke-dasharray="46 201" stroke-dashoffset="-136"/></svg><div><b>3.2</b><small>kW now</small></div></div>
           <ul class="devs"><li><i class="on"></i>Living room AC<b>1.1 kW</b></li><li><i class="on"></i>EV charger<b>Off-peak</b></li><li><i></i>Water heater<b>Auto</b></li></ul></div>`,
+        midLabel: "Today · solar and usage",
         mid: () => {
           const sun = "M24 88 C120 88 170 14 300 14 S480 88 576 88", use = "M24 66 C70 72 100 56 150 60 S230 40 280 46 S350 30 400 38 S480 20 520 44 S566 58 576 56";
           return pxSvg(`<defs><linearGradient id="pxen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6f135" stop-opacity=".5"/><stop offset="1" stop-color="#c6f135" stop-opacity="0"/></linearGradient></defs>
@@ -1167,8 +1183,7 @@
             <path class="px-flow" d="${use}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
             <line x1="372" y1="26" x2="372" y2="90" stroke="#fff" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>
             <circle cx="372" cy="34" r="9" fill="#c6f135" opacity=".25"><animate attributeName="r" values="5;11;5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="372" cy="34" r="4.500" fill="#c6f135"/>
-            ${pxPill(372, 6, "Now")}<text x="24" y="101" text-anchor="start">6 AM</text><text x="300" y="101" text-anchor="middle">12 PM</text><text x="576" y="101" text-anchor="end">6 PM</text>
-            <text x="30" y="14" class="px-lg">Solar</text><text x="30" y="27" class="px-lg b">Usage</text>`);
+            ${pxPill(372, 6, "Now")}<text x="24" y="101" text-anchor="start">6 AM</text><text x="300" y="101" text-anchor="middle">12 PM</text><text x="576" y="101" text-anchor="end">6 PM</text>`);
         },
         tiles: [
           ['<div class="a-dial"><svg viewBox="0 0 60 60"><circle class="d-t" cx="30" cy="30" r="22" stroke-dasharray="104 138" transform="rotate(135 30 30)"/><circle class="d-a" cx="30" cy="30" r="22" stroke-dasharray="66 138" transform="rotate(135 30 30)"/><text x="30" y="35" text-anchor="middle">24°</text></svg></div>', "Climate", "Smart thermostat"],
@@ -1176,51 +1191,74 @@
           ['<div class="a-bat"><div class="bt"><s style="width:82%"></s><b>82%</b></div></div>', "Solar", "Battery and export"],
           ['<div class="a-tg"><p><span>Washer</span><i class="on"></i></p><p><span>Heater</span><i class="on"></i></p><p><span>Dryer</span><i></i></p></div>', "Appliances", "Off-peak schedules"]
         ],
-        stats: [["12", "devices"], ["4", "rooms"], ["24h", "schedules"], ["3", "eco modes"]]
+        stats: [["12", "devices"], ["4", "rooms"], ["24h", "schedules"], ["3", "eco modes"]],
+        toasts: [["bolt", "Off-peak from 10 PM", "Dryer scheduled · saves ₱18"], ["sun", "Solar surplus 1.4 kW", "Battery charging · 82%"]]
       }
     };
 
-    const pxHTML = (k) => {
+    const wbHTML = (k) => {
       const b = PX[k];
-      return `<div class="px t-${k}" aria-hidden="true">
-        <div class="px-bg"><i></i><i></i></div>
-        <div class="px-head">
-          <div class="px-copy">
-            <div class="px-logo">${b.mark}${b.brand}</div>
-            <h4>${b.h1} <em>${b.h2}</em></h4>
-            <p>${b.p}</p>
-            <ul class="px-chips">${b.chips.map((c) => `<li>${c}</li>`).join("")}</ul>
-          </div>
-          <div class="px-hero">${b.hero}</div>
+      const tiles = b.tiles.map((t) => b.photos
+        ? `<li class="ph"><i style="background-image:${photo(t[0])}"></i><em>${t[1]}</em><b>${t[2]}</b><span>${t[3]}</span></li>`
+        : `<li><div class="px-art">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span></li>`).join("");
+      return `<div class="wb t-${k}" aria-hidden="true">
+        <div class="wb-bg">${(b.photos || []).map((f, n) => `<span class="ph" style="background-image:${photo(f)};--n:${n}"></span>`).join("")}${b.photos ? '<span class="sc"></span>' : ""}<i></i><i></i><i></i></div>
+        <div class="wb-win">
+          <div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${b.url}</span></div>
+          <div class="wb-view"><div class="wb-site">
+            <div class="ws-nav">
+              <div class="ws-logo">${b.mark}${b.brand}</div>
+              <ul class="ws-links">${b.links.map((l, n) => `<li${n ? "" : ' class="on"'}>${l}</li>`).join("")}</ul>
+              <span class="ws-navcta">${b.cta}</span>
+            </div>
+            <div class="ws-hero">
+              <div class="ws-copy">
+                <span class="ws-eyebrow"><b>${b.eyebrow[0]}</b>${b.eyebrow[1]}</span>
+                <h4>${b.h1} <em>${b.h2}</em></h4>
+                <p>${b.p}</p>
+                ${b.act}
+              </div>
+              <div class="ws-card">${b.hero}</div>
+            </div>
+            ${b.band || ""}
+            <div class="ws-mid"><span class="ws-cap">${b.midLabel}</span>${b.mid()}</div>
+            <ul class="ws-tiles">${tiles}</ul>
+            <ul class="ws-stats">${b.stats.map(([v, l]) => `<li><b>${v}</b>${l}</li>`).join("")}</ul>
+          </div></div>
         </div>
-        <div class="px-mid">${b.mid()}</div>
-        <ul class="px-tiles">${b.tiles.map(([art, t, s]) => `<li><div class="px-art">${art}</div><b>${t}</b><span>${s}</span></li>`).join("")}</ul>
-        <div class="px-foot">
-          <ul class="px-stats">${b.stats.map(([v, l]) => `<li><b>${v}</b>${l}</li>`).join("")}</ul>
-          <span class="px-cta"><i></i>Coming soon</span>
-        </div>
+        ${b.toasts.map(([ic, t, s], n) => `<div class="wb-toast ${n ? "b" : "a"}"><i>${gi(GI[ic])}</i><div><b>${t}</b><small>${s}</small></div></div>`).join("")}
       </div>`;
     };
     const stageHTML = (i) => {
-      const p = CONFIG.projects[i], [dev, scene] = LOOK[i];
-      if (dev === "static") return `<span class="prev-tag is-px">In development</span><div class="float">${pxHTML(scene)}</div>`;
-      return `<span class="prev-tag${dev === "live" ? " is-live" : ""}">${dev === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
+      const live = LOOK[i][0] === "live";
+      return `<span class="prev-tag ${live ? "is-live" : "is-px"}">${live ? "Live app" : "In development"}</span>${wbHTML(LOOK[i][1])}`;
     };
 
+    /* The site inside each window is laid out at a fixed design width and scaled to fit, so it reads like a screenshot at any card size */
+    function fitSite(view) {
+      const site = view.firstElementChild, w = view.clientWidth, h = view.clientHeight;
+      if (!site || !w || !h) return;
+      const W = w >= 500 ? Math.max(780, w) : 540, k = w / W;
+      site.style.width = W + "px";
+      site.style.height = Math.ceil(h / k) + "px";
+      site.style.transform = `scale(${k})`;
+    }
+    const wbRO = "ResizeObserver" in window ? new ResizeObserver((es) => es.forEach((e) => fitSite(e.target))) : null;
+
     function renderProjects() {
+      const last = pad(CONFIG.projects.length - 1);
       $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
         const live = LOOK[i][0] === "live";
         const feat = live
           ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and airlines</li><li><b>20</b> destination travel guides</li></ul>'
           : `<ul class="ft">${p.feats.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>`;
         const attrs = live
-          ? `tabindex="0" role="button" aria-label="${esc(p.name)}: open the live site in a new tab"`
+          ? `tabindex="0" role="button" aria-label="${esc(p.name)}: open the live site in a new tab" style="--accent:${LOOK[i][2]}"`
           : `aria-label="${esc(p.name)}: in development" style="--accent:${LOOK[i][2]}"`;
-        return `<article class="card feature${live ? "" : " soon"}" id="project-${i}" data-i="${i}" ${attrs}>
+        return `<article class="card feature${live ? "" : " soon"}${i % 2 ? " flip" : ""}" id="project-${i}" data-i="${i}" ${attrs}>
           <div class="stage" data-k="${LOOK[i][1]}" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
-            <span class="badge">${live ? "Featured project" : esc(p.cat)}</span>
-            <span class="idx">${pad(i)}</span>
+            <div class="b-top"><span class="badge">${live ? "Featured project" : esc(p.cat)}</span><span class="idx">${pad(i)} / ${last}</span></div>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
             ${feat}
@@ -1229,9 +1267,10 @@
           </div></article>`;
       }).join("");
       document.querySelectorAll("#project-grid .trio-wrap").forEach((w) => (trioIO ? trioIO.observe(w) : wakeTrio(w)));
+      document.querySelectorAll("#project-grid .wb-view").forEach((v) => { fitSite(v); if (wbRO) wbRO.observe(v); });
       /* Banner animations only run while a banner is on screen */
       const pxIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting)), { rootMargin: "80px" }) : null;
-      document.querySelectorAll("#project-grid .px").forEach((el) => (pxIO ? pxIO.observe(el) : el.classList.add("on")));
+      document.querySelectorAll("#project-grid .wb").forEach((el) => (pxIO ? pxIO.observe(el) : el.classList.add("on")));
     }
 
     /* ===== Live demos: one per project, same order as CONFIG.projects ===== */
@@ -1608,440 +1647,6 @@
       document.querySelectorAll(".card").forEach((c) => io.observe(c));
     }
 
-    /* Assembly experience: a loading screen the cursors build, then four black and white cursors
-       construct the page piece by piece (drag-select, build, click). Every move runs through one
-       requestAnimationFrame loop with transform-only motion plus a small trail canvas.
-       Plays on every load (Esc or Skip ends it), then keeps building parts as they scroll into view.
-       Phones and tablets get round tap-dots instead of arrows. */
-    function initAssemble(typing) {
-      const html = document.documentElement;
-      if (!html.classList.contains("asm")) { typing.start(600); return; }
-
-      const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const COUNT = touch ? 3 : 4;
-      const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-      const BLUR = "blur(8px)", CLEAR = "blur(0px)";
-      const FX = {
-        up:   [{ opacity: 0, transform: "translateY(28px)", filter: BLUR }, { opacity: 1, transform: "none", filter: CLEAR }],
-        left: [{ opacity: 0, transform: "translateX(-30px)", filter: BLUR }, { opacity: 1, transform: "none", filter: CLEAR }],
-        pop:  [{ opacity: 0, transform: "scale(0.88) translateY(10px)" }, { opacity: 1, transform: "none" }]
-      };
-      FX.type = FX.up;
-      const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
-      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      /* Fast launch, long soft landing */
-      const eFly = (t) => { const s = t * t * (3 - 2 * t), o = 1 - Math.pow(1 - t, 4); return s * 0.45 + o * 0.55; };
-      const eOut = (t) => 1 - Math.pow(1 - t, 3);
-
-      /* What each part does when a cursor reaches it: [selector, effect, children, child effect] */
-      const TAGS = [
-        [".topbar .brand", "up"], [".menu-btn", "pop"],
-        [".s-head", "left"], [".status", "left"],
-        [".s-nav", "left", "a"], [".s-links", "left", "a"],
-        [".s-shortcuts", "left"], [".s-info", "left"], [".s-bottom", "left"],
-        [".greeting", "up"], ["#headline", "type"], [".intro p", "up"], [".social", "up"],
-        [".hero .actions", "up", ".btn", "pop"],
-        ["#portrait-wrap", "wipe"], ["#tag", "left"],
-        [".strip", "up", "div"],
-        ["#about .sec-head", "wipex"], ["#about h2", "up"], [".about-text", "up"], [".about-stats", "up", "div"], [".skills-head", "up"], [".skills", "up", ".sk-card", "pop"],
-        ["#projects .sec-head", "wipex"], ["#projects h2", "up"], [".card", "pop"],
-        ["#contact .contact", "up"], ["footer", "up"]
-      ];
-      TAGS.forEach(([sel, fx, kids, kidfx]) => document.querySelectorAll(sel).forEach((el) => {
-        el.dataset.a = fx;
-        if (kids) el.dataset.kids = kids;
-        if (kidfx) el.dataset.kidfx = kidfx;
-        el.classList.add("asm-h");
-      }));
-
-      /* Opening choreography: every cursor has its own list of parts */
-      const sel = (s) => [...document.querySelectorAll(s)];
-      const PLAN = [
-        [".topbar .brand", ".menu-btn", ".s-head", ".status", ".s-nav"],
-        [".greeting", "#headline", ".intro p:nth-of-type(1)", ".intro p:nth-of-type(2)"],
-        ["#portrait-wrap", "#tag", ".social", ".hero .actions"],
-        [".s-links", ".s-shortcuts", ".s-info", ".s-bottom"]
-      ].map((list) => list.flatMap(sel));
-      if (touch) PLAN[0].push(...PLAN.pop());
-      const introSet = new Set(PLAN.flat());
-
-      /* Scroll phase roles: which cursor prefers which kind of part */
-      const rolesOf = (el) =>
-        el.matches(".sec-head, h2") ? [0] :
-        el.matches(".about-text, .about-stats, .skills") ? [1] :
-        el.matches(".card") ? [2, 3] : [3, 0];
-
-      /* Overlay: trail canvas, cursors and selection boxes */
-      const layer = document.createElement("div");
-      layer.className = "asm-layer";
-      layer.setAttribute("aria-hidden", "true");
-      const cv = document.createElement("canvas");
-      cv.className = "asm-trail";
-      const ctx = cv.getContext("2d");
-      layer.append(cv);
-      let W = 0, H = 0;
-      const size = () => {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        W = innerWidth; H = innerHeight;
-        cv.width = W * dpr; cv.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-      };
-      size();
-      addEventListener("resize", size);
-
-      const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5.5 3v16.5l4.2-3.9 2.7 5.9 2.6-1.2-2.6-5.8H18z"/></svg>';
-      const cursors = Array.from({ length: COUNT }, (_, i) => {
-        const white = i % 2 === 0;
-        const tone = white ? "is-white" : "is-black";
-        const el = document.createElement("div");
-        el.className = "asm-cur " + tone;
-        el.innerHTML = '<span class="asm-rip"></span><span class="asm-tilt"><span class="asm-ptr">' +
-          (touch ? '<i class="asm-dot"></i>' : ARROW) + "</span></span>";
-        const box = document.createElement("div");
-        box.className = "asm-box " + tone;
-        box.innerHTML = "<i></i><i></i><i></i><i></i><b></b>";
-        layer.append(box, el);
-        return {
-          i, el, box, tilt: el.querySelector(".asm-tilt"), ptr: el.querySelector(".asm-ptr"), rip: el.querySelector(".asm-rip"),
-          scan: box.querySelector("b"),
-          fg: white ? "#fff" : "#000", bg: white ? "#000" : "#fff",
-          x: 0, y: 0, vx: 0, tl: 0, tlw: 0, bend: i % 2 ? -1 : 1, tw: null, trail: [], working: false
-        };
-      });
-      document.body.append(layer);
-
-      const skip = document.createElement("button");
-      skip.type = "button";
-      skip.className = "asm-skip";
-      skip.innerHTML = touch ? "Skip" : "Skip intro <kbd>Esc</kbd>";
-      document.body.append(skip);
-
-      let dead = false;
-      let introDone = false;
-      let workers = 0;
-      let loader = null;
-      const queue = [];
-
-      /* ---- Motion core: one rAF loop moves every cursor and paints the trails ---- */
-      const LIFE = 380;
-      let raf = 0, drawn = false;
-      const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
-
-      function drawTrails(now) {
-        if (drawn) ctx.clearRect(0, 0, W, H);
-        drawn = false;
-        let left = false;
-        for (const c of cursors) {
-          const p = c.trail;
-          while (p.length && now - p[0].t > LIFE) p.shift();
-          if (!p.length) continue;
-          left = true;
-          if (p.length < 2) continue;
-          drawn = true;
-          for (let pass = 0; pass < 2; pass++) {
-            ctx.strokeStyle = pass ? c.fg : c.bg;
-            for (let k = 1; k < p.length; k++) {
-              const age = (now - p[k].t) / LIFE;
-              ctx.globalAlpha = (1 - age) * (pass ? 0.9 : 0.45);
-              ctx.lineWidth = (pass ? 2.2 : 4.6) * (1 - age * 0.7);
-              ctx.beginPath();
-              ctx.moveTo(p[k - 1].x, p[k - 1].y);
-              ctx.lineTo(p[k].x, p[k].y);
-              ctx.stroke();
-            }
-          }
-        }
-        ctx.globalAlpha = 1;
-        return left;
-      }
-
-      function frame(now) {
-        raf = 0;
-        if (dead) return;
-        let busy = false;
-        for (const c of cursors) {
-          const tw = c.tw;
-          if (tw) {
-            const t = Math.min((now - tw.t0) / tw.dur, 1), e = tw.ease(t), u = 1 - e;
-            const x = u * u * tw.x0 + 2 * u * e * tw.mx + e * e * tw.x1;
-            const y = u * u * tw.y0 + 2 * u * e * tw.my + e * e * tw.y1;
-            c.vx = x - c.x; c.x = x; c.y = y;
-            c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-            c.trail.push({ x, y, t: now });
-            if (tw.onUpdate) tw.onUpdate(e);
-            if (t >= 1) tw.done(); else busy = true;
-          } else c.vx *= 0.8;
-          /* The pointer leans into its direction of travel */
-          c.tl += (clamp(c.vx * 1.1, -14, 14) - c.tl) * 0.22;
-          if (Math.abs(c.tl - c.tlw) > 0.05) { c.tilt.style.transform = `rotate(${c.tl.toFixed(2)}deg)`; c.tlw = c.tl; }
-          if (Math.abs(c.tl) > 0.05) busy = true;
-        }
-        if (drawTrails(now) || busy) kick();
-      }
-
-      const place = (c, x, y) => {
-        if (c.tw) c.tw.done();
-        c.x = x; c.y = y; c.vx = 0; c.trail.length = 0;
-        c.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      };
-
-      /* Curved flight to a point; resolves on arrival or when replaced by a newer move */
-      function fly(c, x, y, o = {}) {
-        return new Promise((res) => {
-          if (c.tw) c.tw.done();
-          const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
-          if (d < 2) { if (o.onUpdate) o.onUpdate(1); res(); return; }
-          const bend = o.straight ? 0 : Math.min(80, d * 0.18) * c.bend;
-          const tw = {
-            x0: c.x, y0: c.y, x1: x, y1: y,
-            mx: (c.x + x) / 2 - (dy / d) * bend, my: (c.y + y) / 2 + (dx / d) * bend,
-            t0: performance.now(),
-            dur: o.dur || clamp(300 + d * 0.4, 380, 820) * (o.tempo || 1),
-            ease: o.ease || eFly, onUpdate: o.onUpdate,
-            done: () => { if (c.tw === tw) c.tw = null; res(); }
-          };
-          c.tw = tw;
-          kick();
-        });
-      }
-
-      const edge = (i) => [
-        [-50, innerHeight * 0.28], [innerWidth + 50, innerHeight * 0.2],
-        [innerWidth * 0.4, innerHeight + 50], [innerWidth * 0.72, -50]
-      ][i];
-      const standby = (c) => [innerWidth - 64 - c.i * 38, innerHeight - 96 - (c.i % 2) * 34];
-
-      function summon(n) {
-        cursors.forEach((c) => {
-          if (c.i < n) { place(c, ...edge(c.i)); c.el.style.display = "block"; }
-          else c.el.style.display = "none";
-        });
-      }
-
-      async function click(c) {
-        c.ptr.animate([{ transform: "scale(1)" }, { transform: "scale(0.72)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-in-out" });
-        c.rip.animate([{ opacity: 0.9, transform: "scale(0.3)" }, { opacity: 0, transform: "scale(2.1)" }], { duration: 440, easing: "ease-out" });
-        await sleep(110);
-      }
-
-      /* Selection box: grows from the cursor like a drag-select */
-      function setBox(c, r, p) {
-        const pad = 4, s = c.box.style;
-        s.left = r.left - pad + "px"; s.top = r.top - pad + "px";
-        s.width = r.width * p + pad * 2 + "px"; s.height = r.height * p + pad * 2 + "px";
-      }
-      function openBox(c, r, p) {
-        c.box.getAnimations().forEach((a) => a.cancel());
-        setBox(c, r, p);
-        c.box.style.opacity = 1;
-      }
-      const hideBox = (c) => c.box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
-
-      /* The piece appears: slides, blurs in, wipes or pops into place */
-      function reveal(el, instant) {
-        const fx = el.dataset.a || "up";
-        if (el.matches(".sec-head")) { const s = el.closest(".reveal"); if (s) s.classList.add("visible"); }
-        if (fx === "type") typing.start(instant ? 0 : 200);
-        if (!instant) {
-          const o = { duration: 640, easing: EASE, fill: "backwards" };
-          if (fx === "wipe") {
-            el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { ...o, duration: 900, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
-            const img = el.querySelector("img");
-            if (img) img.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { ...o, duration: 1300 });
-          } else if (fx === "wipex") {
-            el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { ...o, duration: 700, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
-          } else el.animate(FX[fx] || FX.up, o);
-          if (el.dataset.kids) {
-            const kfx = FX[el.dataset.kidfx] || FX[fx] || FX.up;
-            el.querySelectorAll(el.dataset.kids).forEach((k, i) => k.animate(kfx, { duration: 520, delay: 160 + i * 70, easing: EASE, fill: "backwards" }));
-          }
-          el.querySelectorAll(".pill").forEach((p, i) => p.animate(FX.pop, { duration: 500, delay: 240 + i * 100, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" }));
-        }
-        el.classList.remove("asm-h");
-      }
-
-      const onScreen = (el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.bottom > 8 && r.top < innerHeight - 8 && r.right > 8 && r.left < innerWidth - 8;
-      };
-
-      /* One job: fly to the part, drag-select it, click, build it. Off-screen parts simply appear. */
-      async function handle(c, el, tempo, quick) {
-        if (dead) return;
-        if (!onScreen(el)) { reveal(el, true); return; }
-        const r = el.getBoundingClientRect();
-        const cx = (v) => clamp(v, 12, innerWidth - 30), cy = (v) => clamp(v, 12, innerHeight - 30);
-        if (!quick && r.width >= 150 && r.height >= 48) {
-          await fly(c, cx(r.left), cy(r.top), { tempo });
-          if (dead) return;
-          openBox(c, r, 0);
-          await fly(c, cx(r.right - 8), cy(r.bottom - 8), { dur: 240 * tempo, straight: true, ease: eOut, onUpdate: (p) => setBox(c, r, p) });
-        } else {
-          await fly(c, cx(r.left + Math.min(r.width * 0.5, 200)), cy(r.top + Math.min(r.height * 0.5, 60)), { tempo });
-          if (dead) return;
-          openBox(c, r, 1);
-        }
-        if (dead) return;
-        c.scan.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${r.height}px)`, opacity: 0 }], { duration: 340, easing: "ease-in-out" });
-        await click(c);
-        if (dead) return;
-        reveal(el);
-        await sleep(90 * tempo);
-        hideBox(c);
-      }
-
-      /* After the opening, cursors share a queue of parts that scroll into view */
-      const pick = (c) => {
-        if (!queue.length) return -1;
-        const k = queue.findIndex((e) => rolesOf(e).includes(c.i));
-        return k < 0 ? 0 : k;
-      };
-      async function work(c) {
-        let idleSince = 0;
-        while (!dead) {
-          const k = pick(c);
-          if (k >= 0) {
-            const el = queue.splice(k, 1)[0];
-            idleSince = 0;
-            const quick = queue.length > 3;
-            await handle(c, el, quick ? 0.6 : 0.8, quick);
-            continue;
-          }
-          if (!idleSince) {
-            idleSince = performance.now();
-            await fly(c, ...standby(c), { tempo: 0.9 }); // wait in the corner, not off screen
-            continue;
-          }
-          if (performance.now() - idleSince > 2400) break;
-          await sleep(100);
-        }
-      }
-
-      async function park() {
-        await Promise.all(cursors.map(async (c) => {
-          if (c.el.style.display === "none" || c.working) return;
-          await fly(c, ...edge(c.i), { tempo: 0.8 });
-          if (!dead && !c.working) c.el.style.display = "none";
-        }));
-      }
-
-      function startWork(list) {
-        workers += list.length;
-        list.forEach((c) => {
-          c.working = true;
-          work(c).catch(finish).finally(() => { c.working = false; if (--workers === 0 && !dead) park(); });
-        });
-      }
-
-      /* Calls in extra cursors whenever more parts are waiting than the working ones can handle */
-      function staff() {
-        const working = cursors.filter((c) => c.working).length;
-        const want = Math.min(COUNT, Math.max(2, Math.ceil(queue.length / 2)));
-        const extra = cursors.filter((c) => !c.working).slice(0, Math.max(0, want - working));
-        extra.forEach((c) => { place(c, ...edge(c.i)); c.el.style.display = "block"; });
-        if (extra.length) startWork(extra);
-      }
-
-      const byPosition = (a, b) => {
-        const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
-        return (Math.round(A.top / 20) - Math.round(B.top / 20)) || (A.left - B.left);
-      };
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); } });
-        if (!queue.length || dead || !introDone) return;
-        queue.sort(byPosition);
-        staff();
-      }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-
-      /* ---- Loading screen: the cursors gather around the mark while it counts up ---- */
-      function makeLoader() {
-        const L = document.createElement("div");
-        L.className = "asm-load";
-        L.setAttribute("aria-hidden", "true");
-        L.innerHTML = '<i class="asm-lp t"></i><i class="asm-lp b"></i>' +
-          `<div class="asm-lc"><div class="asm-mark">${esc(CONFIG.initials)}<span class="asm-caret"></span></div>` +
-          '<div class="asm-bar"><i></i></div><div class="asm-meta"><span>Assembling portfolio</span><b>000</b></div></div>' +
-          `<span class="asm-corner tl">${esc(CONFIG.name)}</span><span class="asm-corner br">${new Date().getFullYear()}</span>`;
-        document.body.append(L);
-        return L;
-      }
-      function count(L, ms) {
-        const bar = L.querySelector(".asm-bar i"), num = L.querySelector(".asm-meta b");
-        return new Promise((res) => {
-          const t0 = performance.now();
-          (function step(now) {
-            if (dead) return res();
-            const p = clamp((now - t0) / ms, 0, 1), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-            bar.style.transform = `scaleX(${e})`;
-            num.textContent = String(Math.round(e * 100)).padStart(3, "0");
-            p < 1 ? requestAnimationFrame(step) : res();
-          })(t0);
-        });
-      }
-      function exitLoader(L) {
-        const o = { duration: 720, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "forwards", delay: 140 };
-        L.querySelector(".asm-lc").animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.06)" }], { duration: 300, easing: "ease-in", fill: "forwards" });
-        L.querySelectorAll(".asm-corner").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }));
-        const a = L.querySelector(".t").animate([{ transform: "none" }, { transform: "translateY(-101%)" }], o);
-        L.querySelector(".b").animate([{ transform: "none" }, { transform: "translateY(101%)" }], o);
-        a.finished.then(() => L.remove()).catch(() => {});
-      }
-
-      /* Ends everything at once: shows the whole page and removes the cursors */
-      function finish() {
-        if (dead) return;
-        dead = true;
-        io.disconnect();
-        removeEventListener("keydown", onKey);
-        removeEventListener("resize", size);
-        cancelAnimationFrame(raf);
-        cursors.forEach((c) => { if (c.tw) c.tw.done(); });
-        document.querySelectorAll(".asm-h").forEach((el) => el.classList.remove("asm-h"));
-        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
-        typing.finishNow();
-        layer.remove();
-        skip.remove();
-        if (loader) loader.remove();
-      }
-      const onKey = (e) => { if (e.key === "Escape") finish(); };
-      addEventListener("keydown", onKey);
-      skip.addEventListener("click", finish);
-
-      html.classList.add("asm-ready");
-      setTimeout(() => { if (!introDone) finish(); }, 25000); // safety net
-
-      (async () => {
-        try {
-          const fonts = Promise.race([document.fonts ? document.fonts.ready : null, sleep(800)]);
-          loader = makeLoader();
-          summon(COUNT);
-          const mx = innerWidth / 2, my = innerHeight / 2;
-          const rx = Math.min(190, innerWidth * 0.32), ry = Math.min(104, innerHeight * 0.2);
-          const spots = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-          await Promise.all([count(loader, 1150), fonts, ...cursors.map(async (c) => {
-            await sleep(c.i * 90);
-            await fly(c, mx + spots[c.i][0] * rx, my + spots[c.i][1] * ry, { tempo: 1.1 });
-          })]);
-          if (dead) return;
-          await Promise.all(cursors.map(click)); // all four click together: the build starts
-          if (dead) return;
-          exitLoader(loader);
-          await sleep(260);
-          await Promise.all(PLAN.map(async (list, i) => {
-            await sleep(i * 140);
-            for (const el of list) { if (dead) return; await handle(cursors[i], el, 0.8); }
-          }));
-          if (dead) return;
-          await Promise.all(cursors.map(click)); // finishing click, together
-          introDone = true;
-          skip.remove();
-          document.querySelectorAll(".asm-h").forEach((el) => { if (!introSet.has(el)) io.observe(el); });
-          startWork(cursors);
-        } catch (e) { finish(); }
-      })();
-    }
-
     renderContent();
     initTheme();
     const typing = initTyping();
@@ -2059,7 +1664,7 @@
     initTypingTest();
     initShortcuts();
     initStats();
-    initAssemble(typing);
+    typing.start(400);
   
     /* Looping decoration only runs while it is on screen, and the tab is visible */
     (function () {

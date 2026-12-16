@@ -324,11 +324,11 @@
 
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
-        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
-        { name: "AI-Powered Personal Assistant", cat: "Artificial Intelligence", desc: "RY is a voice and text assistant that understands everyday language to manage schedules, tasks, reminders and email drafts in one conversation.", feats: [["Natural-language", "commands by voice or text"], ["Smart scheduling", "with conflict detection"], ["Task and reminder", "automation"], ["Daily briefing", "built from your calendar"]], tags: ["Java", "NLP", "REST API", "JSON"], link: "" },
-        { name: "Enterprise Resource Planning (ERP) System", cat: "Enterprise software", desc: "Corevia brings finance, inventory, sales, procurement and HR into one role-based platform, so every department works from the same live data.", feats: [["Six integrated", "business modules"], ["Role-based access", "for every department"], ["Order-to-cash", "workflow in one place"], ["Live reports", "and an executive dashboard"]], tags: ["Java", "JDBC", "MySQL", "MVC"], link: "" },
+        { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["HTML", "CSS", "JavaScript", "SVG", "localStorage"], link: "" },
+        { name: "Smart Personal Assistant", cat: "Productivity", desc: "RY is a voice and text assistant that understands everyday language to manage schedules, tasks, reminders and email drafts in one conversation.", feats: [["Natural-language", "commands by voice or text"], ["Smart scheduling", "with conflict detection"], ["Task and reminder", "automation"], ["Daily briefing", "built from your calendar"]], tags: ["Java", "JavaFX", "JDBC", "MySQL", "REST API", "Vosk (voice)"], link: "" },
+        { name: "Enterprise Resource Planning (ERP) System", cat: "Enterprise software", desc: "Corevia brings finance, inventory, sales, procurement and HR into one role-based platform, so every department works from the same live data.", feats: [["Six integrated", "business modules"], ["Role-based access", "for every department"], ["Order-to-cash", "workflow in one place"], ["Live reports", "and an executive dashboard"]], tags: ["Java", "JavaFX", "JDBC", "MySQL", "MVC"], link: "" },
         { name: "Hospital & Healthcare Management System", cat: "Healthcare", desc: "CareSync connects patient records, appointments, wards and pharmacy, giving doctors, nurses and admin staff one shared view of every patient.", feats: [["Complete patient", "records and history"], ["Appointment", "scheduling by doctor"], ["Ward and bed", "occupancy tracking"], ["Pharmacy stock", "and prescriptions"]], tags: ["Java", "JavaFX", "JDBC", "MySQL"], link: "" },
-        { name: "Smart Home Energy & Appliance Management System", cat: "Smart home and IoT", desc: "Wattwise tracks power use room by room, controls appliances from one place and moves heavy loads to cheaper off-peak hours.", feats: [["Live power usage", "per room and appliance"], ["Appliance control", "and schedules"], ["Solar and battery", "flow tracking"], ["Eco modes", "that cut peak-hour use"]], tags: ["Java", "IoT", "JDBC", "Scheduling"], link: "" }
+        { name: "Smart Home Energy & Appliance Management System", cat: "Smart home and IoT", desc: "Wattwise tracks power use room by room, controls appliances from one place and moves heavy loads to cheaper off-peak hours.", feats: [["Live power usage", "per room and appliance"], ["Appliance control", "and schedules"], ["Solar and battery", "flow tracking"], ["Eco modes", "that cut peak-hour use"]], tags: ["Java", "JavaFX", "JDBC", "MySQL", "Simulated devices"], link: "" }
       ]
     };
 
@@ -1014,7 +1014,8 @@
       return `<div class="device d-phone">${scr(scene, 1)}<i class="d-isl"></i></div>`;
     }
     /* ===== Project previews =====
-       Each preview is a small software interface built from HTML, CSS and SVG inside a browser frame.
+       Each preview is a small software interface built from HTML, CSS and SVG. The live web app sits in a browser
+       frame; the planned Java desktop apps sit in a desktop window.
        It is laid out at a fixed design width and scaled to fit (see fitSite), so nothing is ever cut off.
        Colours come from the variables in style.css, so every preview follows the light and dark themes.
        All names, patients and figures are sample data. */
@@ -1051,10 +1052,10 @@
     const APPS = {
       /* Lakbay: flight search, results, boarding pass, route and destinations */
       airline: {
-        url: "lakbay.app/flights", name: "Lakbay",
+        url: "airline/index.html", name: "Lakbay",
         html: () => `
           <div class="ap-bar">${brand("Lakbay", '<img class="ap-img" src="airline/img/mark.svg" alt="">')}
-            <span class="ap-nav"><b>Flights</b><span>Destinations</span><span>Manage booking</span><span>Check-in</span></span>
+            <span class="ap-nav"><span>Home</span><span>Destinations</span><b>Flights</b><span>Airlines</span><span>My Bookings</span></span>
             <i class="ap-av">AJ</i></div>
           <div class="lk">
             <div class="lk-main">
@@ -1100,7 +1101,7 @@
 
       /* RY: conversations, chat thread, suggested prompts, voice and tasks */
       ai: {
-        url: "ry.app/assistant", name: "RY",
+        title: "RY — Assistant", icon: "mic", name: "RY",
         html: () => `
           <div class="ry">
             <div class="ry-left">${brand("RY", '<img class="ry-av" src="img/ry.jpg" alt="">')}
@@ -1130,7 +1131,7 @@
 
       /* Corevia: enterprise dashboard with sidebar, analytics and modules */
       erp: {
-        url: "corevia.app/dashboard", name: "Corevia",
+        title: "Corevia — Executive Dashboard", icon: "grid", name: "Corevia",
         html: () => `
           <div class="app-split">
             <div class="ap-rail">${brand("Corevia", tile("grid"))}
@@ -1158,7 +1159,7 @@
 
       /* CareSync: patient record, appointments, doctor and departments */
       care: {
-        url: "caresync.health/overview", name: "CareSync",
+        title: "CareSync — Overview", icon: "plus", name: "CareSync",
         html: () => `
           <div class="app-split slim">
             <div class="ap-rail"><i class="ap-mark">${gi("plus")}</i>${rail([["home", "Overview"], ["users", "Patients"], ["cal", "Schedule"], ["bed", "Wards"], ["file", "Records"], ["chart", "Reports"]], 0)}</div>
@@ -1182,7 +1183,7 @@
 
       /* Wattwise: connected home, usage graph, solar, appliances and schedules */
       energy: {
-        url: "wattwise.home/dashboard", name: "Wattwise",
+        title: "Wattwise — Home Dashboard", icon: "bolt", name: "Wattwise",
         html: () => `
           <div class="ap-bar">${brand("Wattwise", tile("bolt"))}
             <span class="ap-nav"><b>Home</b><span>Devices</span><span>Solar</span><span>Schedules</span></span>
@@ -1210,9 +1211,11 @@
     const LOCK = '<svg class="gi" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const stageHTML = (i) => {
       const live = LOOK[i][0] === "live", a = APPS[LOOK[i][1]];
-      return `<div class="pv-top"><span class="pv-state${live ? " live" : ""}"><i></i>${live ? "Live app" : "Interface concept"}</span><span class="pv-fig">Fig. ${pad(i)} — ${a.name}</span></div>
+      return `<div class="pv-top"><span class="pv-state${live ? " live" : ""}"><i></i>${live ? "Live web app" : "Concept · Java desktop"}</span><span class="pv-fig">Fig. ${pad(i)} — ${a.name}</span></div>
         <div class="wb t-${LOOK[i][1]}" aria-hidden="true">
-          <div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${a.url}</span></div>
+          ${live
+            ? `<div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${a.url}</span></div>`
+            : `<div class="wb-chrome win"><span class="wb-title">${gi(a.icon)}${a.title}</span><span class="wb-ctl"><svg viewBox="0 0 48 10"><path d="M1 5h8M20 1h8v8h-8zM39 1l8 8M47 1l-8 8"/></svg></span></div>`}
           <div class="wb-view"><div class="wb-site app">${a.html()}</div></div>
         </div>`;
     };
@@ -1260,7 +1263,7 @@
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
             ${feat}
-            <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+            <div class="meta"><b>${live ? "Built with" : "Planned stack"}</b>${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
             ${live ? '<span class="more">Open live site <b>↗</b></span>' : '<span class="soon-note"><i></i>In development · Live site coming soon</span>'}
           </div></article>`;
       }).join("");

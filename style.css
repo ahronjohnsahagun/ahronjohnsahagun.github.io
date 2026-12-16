@@ -302,6 +302,11 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
 .wb-dots i:nth-child(3) { background: #28c840; }
 .wb-url { display: flex; justify-self: center; align-items: center; justify-content: center; gap: 6px; width: min(100%, 260px); height: 20px; overflow: hidden; font: 400 0.625rem var(--mono); white-space: nowrap; color: var(--a-mu); background: var(--a-pn); border: 1px solid var(--a-line); border-radius: 5px; }
 .wb-url .gi { width: 9px; height: 9px; }
+.wb-chrome.win { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+.wb-title { display: flex; align-items: center; gap: 6px; overflow: hidden; font: 500 0.625rem var(--mono); white-space: nowrap; color: var(--muted); }
+.wb-title .gi { width: 11px; height: 11px; }
+.wb-ctl svg { display: block; width: 48px; height: 10px; fill: none; stroke: var(--muted); stroke-width: 1; }
+.meta b { flex-basis: 100%; font: 500 0.625rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .wb-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 
 /* --- shared interface parts (sizes are design pixels) --- */

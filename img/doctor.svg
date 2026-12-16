@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270" role="img" aria-label="Illustration of a doctor in a white coat with a stethoscope">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fbf4"/><stop offset="1" stop-color="#a9e4ee"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6c9a4"/><stop offset="1" stop-color="#e9ae85"/></linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a2f29"/><stop offset="1" stop-color="#24161a"/></linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#e6f1f3"/></linearGradient>
+  </defs>
+  <rect width="240" height="270" fill="url(#bg)"/>
+  <circle cx="120" cy="112" r="88" fill="#fff" opacity=".45"/>
+  <g fill="#0d9488" opacity=".22"><path d="M30 42h9v-9h9v9h9v9h-9v9h-9v-9h-9z"/><path d="M194 70h6v-6h7v6h6v7h-6v6h-7v-6h-6z"/></g>
+  <!-- hair behind -->
+  <path d="M120 38c-40 0-58 30-58 68 0 30-6 48-14 60 20 12 44 8 50-2h44c6 10 30 14 50 2-8-12-14-30-14-60 0-38-18-68-58-68z" fill="url(#hair)"/>
+  <!-- coat -->
+  <path d="M28 270c2-52 18-74 54-86l20-7h36l20 7c36 12 52 34 54 86z" fill="url(#coat)"/>
+  <!-- neck and scrubs -->
+  <path d="M106 140h28v38c0 8-6 14-14 14s-14-6-14-14z" fill="#e2a47d"/>
+  <path d="M98 180c6 12 12 18 22 18s16-6 22-18l8 3-20 87h-20l-20-87z" fill="#14a89a"/>
+  <!-- lapels -->
+  <path d="M100 178l-18 8 12 30-10 6 30 48h6z" fill="#fff" stroke="#c6dde0" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M140 178l18 8-12 30 10 6-30 48h-6z" fill="#fff" stroke="#c6dde0" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- face -->
+  <path d="M82 100c0-30 16-48 38-48s38 18 38 48c0 32-18 56-38 56s-38-24-38-56z" fill="url(#skin)"/>
+  <ellipse cx="82" cy="108" rx="6" ry="9" fill="#e9ae85"/><ellipse cx="158" cy="108" rx="6" ry="9" fill="#e9ae85"/>
+  <!-- fringe -->
+  <path d="M80 104c-4-36 12-58 42-58 28 0 42 18 39 56-6-8-10-18-12-30-14 16-40 26-62 25-4 2-6 4-7 7z" fill="url(#hair)"/>
+  <!-- features -->
+  <g fill="none" stroke="#4a2f29" stroke-width="2.6" stroke-linecap="round"><path d="M95 96q8-5 17-1"/><path d="M128 95q9-4 17 1"/></g>
+  <ellipse cx="104" cy="108" rx="4" ry="5" fill="#2a1a1c"/><ellipse cx="136" cy="108" rx="4" ry="5" fill="#2a1a1c"/>
+  <circle cx="105.500" cy="106" r="1.400" fill="#fff"/><circle cx="137.500" cy="106" r="1.400" fill="#fff"/>
+  <path d="M120 112q-2 10-4 13 3 3 8 0" fill="none" stroke="#c98a66" stroke-width="2" stroke-linecap="round"/>
+  <path d="M106 133q14 13 28 0-4 2-14 2t-14-2z" fill="#fff" stroke="#b4555a" stroke-width="2.4" stroke-linejoin="round"/>
+  <ellipse cx="96" cy="124" rx="7" ry="4" fill="#f0897c" opacity=".35"/><ellipse cx="144" cy="124" rx="7" ry="4" fill="#f0897c" opacity=".35"/>
+  <!-- stethoscope -->
+  <g fill="none" stroke="#24404a" stroke-width="4.500" stroke-linecap="round">
+    <path d="M100 178c-14 14-16 34-10 50"/><path d="M140 178c16 14 20 32 16 46"/><path d="M90 228c2 12 18 12 18 0"/>
+  </g>
+  <circle cx="155" cy="234" r="12" fill="#9fb4bd" stroke="#24404a" stroke-width="4"/><circle cx="155" cy="234" r="4" fill="#e8f1f4"/>
+  <!-- badge and pocket -->
+  <rect x="56" y="228" width="30" height="20" rx="4" fill="#0d9488"/><path d="M63 238h6m-3-3v6" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M73 235h8M73 241h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M168 244h30" stroke="#c6dde0" stroke-width="2" stroke-linecap="round"/><path d="M176 244v-14" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><path d="M185 244v-11" stroke="#2f7de1" stroke-width="4" stroke-linecap="round"/>
+</svg>

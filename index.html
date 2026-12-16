@@ -327,15 +327,10 @@
       /* A "link" value adds a "View code" button in the project preview */
       projects: [
         { name: "Airline Reservation System", desc: "Lakbay: an international flight booking app. Search 400+ airports, compare airlines, choose a cabin and seats, then get per-passenger boarding passes and a receipt as PDFs. Includes travel guides for 20 destinations. Runs live on simulated schedules and fares.", tags: ["JavaScript", "SVG", "PDF", "Time zones"], link: "" },
-        { name: "Student Ranking System", desc: "Manages student records and grades, then sorts and displays rankings using CSV file handling.", tags: ["Java", "File I/O", "Sorting"], link: "" },
-        { name: "Library Management System", desc: "Manages book records, search, borrowing, returns, and library inventory.", tags: ["Java", "Swing", "Collections"], link: "" },
-        { name: "Banking Management System", desc: "Simulates bank account management, deposits, withdrawals, and transaction records.", tags: ["Java", "Exceptions", "File I/O"], link: "" },
-        { name: "Inventory Management System", desc: "Tracks products, stock levels, inventory updates, and basic reports.", tags: ["Java", "JDBC", "Collections"], link: "" },
-        { name: "Employee Payroll Management System", desc: "Maintains employee records and calculates salaries, allowances, and deductions.", tags: ["Java", "Swing", "JDBC"], link: "" },
-        { name: "Hotel Reservation System", desc: "Manages room availability, guest details, reservations, check-in, and check-out records.", tags: ["Java", "JavaFX", "JDBC"], link: "" },
-        { name: "Student Enrollment System", desc: "Handles student registration, subject selection, and enrollment records.", tags: ["Java", "JDBC", "MVC"], link: "" },
-        { name: "Point of Sale (POS) System", desc: "Provides a product catalog, shopping cart, checkout, receipt generation, and sales tracking.", tags: ["Java", "Swing", "JDBC"], link: "" },
-        { name: "Task Management System", desc: "Organizes tasks with priorities, deadlines, and completion statuses.", tags: ["Java", "Swing", "Collections"], link: "" }
+        { name: "AI-Powered Personal Assistant", cat: "Artificial Intelligence", desc: "Aria is a voice and text assistant that understands everyday language to manage schedules, tasks, reminders and email drafts in one conversation.", feats: [["Natural-language", "commands by voice or text"], ["Smart scheduling", "with conflict detection"], ["Task and reminder", "automation"], ["Daily briefing", "built from your calendar"]], tags: ["Java", "NLP", "REST API", "JSON"], link: "" },
+        { name: "Enterprise Resource Planning (ERP) System", cat: "Enterprise software", desc: "Corevia brings finance, inventory, sales, procurement and HR into one role-based platform, so every department works from the same live data.", feats: [["Six integrated", "business modules"], ["Role-based access", "for every department"], ["Order-to-cash", "workflow in one place"], ["Live reports", "and an executive dashboard"]], tags: ["Java", "JDBC", "MySQL", "MVC"], link: "" },
+        { name: "Hospital & Healthcare Management System", cat: "Healthcare", desc: "CareSync connects patient records, appointments, wards and pharmacy, giving doctors, nurses and admin staff one shared view of every patient.", feats: [["Complete patient", "records and history"], ["Appointment", "scheduling by doctor"], ["Ward and bed", "occupancy tracking"], ["Pharmacy stock", "and prescriptions"]], tags: ["Java", "JavaFX", "JDBC", "MySQL"], link: "" },
+        { name: "Smart Home Energy & Appliance Management System", cat: "Smart home and IoT", desc: "Wattwise tracks power use room by room, controls appliances from one place and moves heavy loads to cheaper off-peak hours.", feats: [["Live power usage", "per room and appliance"], ["Appliance control", "and schedules"], ["Solar and battery", "flow tracking"], ["Eco modes", "that cut peak-hour use"]], tags: ["Java", "IoT", "JDBC", "Scheduling"], link: "" }
       ]
     };
 
@@ -810,10 +805,8 @@
        interface previews: they illustrate each project's purpose and are not screenshots.
        LOOK is [device, scene, brand color] per project, in the same order as CONFIG.projects. */
     const LOOK = [
-      ["live", "airline", "#2f7de1"], ["window", "ranking", "#7c5cf0"], ["monitor", "library", "#b7773a"],
-      ["phone", "bank", "#0f9d7a"], ["laptop", "inventory", "#e0832a"], ["monitor", "payroll", "#c2457e"],
-      ["laptop", "hotel", "#b08d3c"], ["window", "enroll", "#2a9d5c"], ["monitor", "pos", "#e5484d"],
-      ["phone", "tasks", "#0ea5c6"]
+      ["live", "airline", "#2f7de1"], ["static", "ai", "#8b5cf6"], ["static", "erp", "#f2582d"],
+      ["static", "care", "#0d9488"], ["static", "energy", "#65a30d"]
     ];
     const DEVICE_NAME = { live: "live web app", duo: "laptop and mobile", laptop: "laptop", monitor: "desktop", window: "application window", phone: "mobile" };
 
@@ -1068,27 +1061,177 @@
         </div>
       </div>`;
     };
+    /* ===== Project banners for products still in development =====
+       Same structure as the Lakbay banner (brand, headline, hero card, flow strip, four tiles, stats),
+       each with its own palette. Built from HTML, CSS and SVG, so they are interface previews, not screenshots. */
+    const bez = (P, t) => [0, 1].map((k) => +((1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]).toFixed(1));
+    const pxPill = (x, y, label) => { const w = label.length * 6.4 + 20; return `<rect class="px-pill" x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="16" rx="8"/><text x="${x}" y="${y + 11.5}" text-anchor="middle">${label}</text>`; };
+    const pxSvg = (inner) => `<svg viewBox="0 0 600 104" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+    const mark = (bg, glyph) => `<svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="${bg}"/>${glyph}</svg>`;
+
+    const PX = {
+      ai: {
+        brand: "Aria",
+        mark: mark("url(#pxg-ai)", '<defs><linearGradient id="pxg-ai" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M14 6l1.8 5.2L21 13l-5.2 1.8L14 20l-1.8-5.2L7 13l5.2-1.8z" fill="#fff"/><circle cx="21.500" cy="6.500" r="1.500" fill="#fff"/>'),
+        h1: "Ask once.", h2: "Aria handles the rest.",
+        p: "A voice and text assistant that understands everyday language, then schedules, reminds and drafts for you.",
+        chips: ["Voice and text", "Smart scheduling", "Email drafts"],
+        hero: `<div class="hx hx-ai"><div class="hx-top"><span><i></i>Aria · listening</span><span class="wv"><s></s><s></s><s></s><s></s><s></s></span></div>
+          <p class="me">Move my 3 PM to Friday and remind me to submit the lab report.</p>
+          <p class="bot"><b>✓ Done.</b> Meeting moved to Fri, 10:00 AM. Reminder set for 8:00 PM tonight.</p>
+          <div class="hx-in"><span>Ask Aria anything…</span><i class="mic"></i></div></div>`,
+        mid: () => {
+          const P = [[24, 64], [190, -12], [400, 112], [576, 40]], d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
+          const nodes = [[0, "Voice"], [.25, "Intent"], [.5, "Plan"], [.75, "Skills"], [1, "Action"]].map(([t, l]) => [...bez(P, t), l]);
+          return pxSvg(`<defs><linearGradient id="pxai" x1="0" x2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+            <path d="${d}" fill="none" stroke="url(#pxai)" stroke-width="8" stroke-linecap="round" opacity=".18"/>
+            <path class="px-flow" d="${d}" fill="none" stroke="url(#pxai)" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
+            ${nodes.map(([x, y, l]) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" opacity=".12"/><circle cx="${x}" cy="${y}" r="4.500" fill="#fff"/>${pxPill(x, y + 11, l)}`).join("")}
+            <circle class="px-orb" r="5" fill="#22d3ee"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle>`);
+        },
+        tiles: [
+          ['<div class="a-cal"><s style="grid-area:1/1/3/2"></s><s class="h" style="grid-area:2/2/4/3"></s><s style="grid-area:1/3/2/4"></s><s class="k" style="grid-area:3/3/5/4"></s><s style="grid-area:3/1/5/2"></s></div>', "Scheduling", "Finds a free slot"],
+          ['<div class="a-list"><p class="ck"><i></i><u style="width:70%"></u></p><p><i></i><u style="width:55%"></u></p><p><i></i><u style="width:80%"></u></p></div>', "Automation", "Tasks and reminders"],
+          ['<div class="a-mail"><u style="width:38%"></u><u style="width:92%"></u><u style="width:76%"></u><u style="width:58%"></u><b>Send</b></div>', "Email drafts", "Tone-matched replies"],
+          ['<div class="a-bars"><s style="--h:35%"></s><s style="--h:60%"></s><s class="hi" style="--h:92%"></s><s style="--h:48%"></s><s style="--h:70%"></s><s style="--h:40%"></s></div>', "Briefings", "Your day at a glance"]
+        ],
+        stats: [["12", "skills"], ["3", "input modes"], ["4", "modules"], ["24/7", "available"]]
+      },
+
+      erp: {
+        brand: "Corevia",
+        mark: mark("#ff6b3d", '<rect x="7" y="7" width="6" height="6" rx="1.500" fill="#fff"/><rect x="15" y="7" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="7" y="15" width="6" height="6" rx="1.500" fill="#fff" opacity=".6"/><rect x="15" y="15" width="6" height="6" rx="1.500" fill="#fff"/>'),
+        h1: "One system for", h2: "every department.",
+        p: "Finance, inventory, sales, procurement and HR on one database, so the whole company works from the same numbers.",
+        chips: ["6 modules", "Role-based access", "Live reports"],
+        hero: `<div class="hx hx-erp"><div class="hx-top"><span>Executive dashboard</span><b>Q4</b></div>
+          <div class="big">₱48.2M<small>▲ 12.4%</small></div>
+          <div class="bars"><s style="--h:38%"></s><s style="--h:52%"></s><s style="--h:44%"></s><s style="--h:66%"></s><s style="--h:58%"></s><s style="--h:74%"></s><s style="--h:70%"></s><s class="hi" style="--h:100%"></s></div>
+          <div class="hx-row"><span>Open orders<b>1,284</b></span><span>Low stock<b>17</b></span><span>Payroll<b>Paid</b></span></div></div>`,
+        mid: () => {
+          const xs = [44, 172, 300, 428, 556], L = ["Quote", "Order", "Fulfil", "Invoice", "Paid"], d = "M44 40 H556";
+          return pxSvg(`<path d="${d}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"/>
+            <path class="px-flow" d="${d}" fill="none" stroke="#ff6b3d" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round"/>
+            ${xs.map((x, i) => `<rect class="px-node${i === 2 ? " hi" : ""}" x="${x - 15}" y="25" width="30" height="30" rx="9"/><text x="${x}" y="44" text-anchor="middle">${i + 1}</text>${pxPill(x, 64, L[i])}`).join("")}
+            <circle class="px-orb" r="4.500" fill="#ff6b3d"><animateMotion dur="6s" repeatCount="indefinite" path="${d}"/></circle>`);
+        },
+        tiles: [
+          ['<div class="a-rows"><p><u style="width:46%"></u><b>+128k</b></p><p><u style="width:60%"></u><b>−42k</b></p><p><u style="width:38%"></u><b>+76k</b></p></div>', "Finance", "Ledger and invoices"],
+          ['<div class="a-bars"><s style="--h:80%"></s><s style="--h:62%"></s><s class="lo" style="--h:22%"></s><s style="--h:74%"></s><s style="--h:48%"></s></div>', "Inventory", "Stock and reorders"],
+          ['<div class="a-rows"><p><i></i><u style="width:55%"></u><b>Active</b></p><p><i></i><u style="width:42%"></u><b>Active</b></p><p><i></i><u style="width:62%"></u><b>Leave</b></p></div>', "HR and pay", "Staff and attendance"],
+          ['<div class="a-fun"><s style="--w:100%"></s><s style="--w:76%;--o:.8"></s><s style="--w:52%;--o:.62"></s><s style="--w:30%;--o:.48"></s></div>', "Sales", "Leads to orders"]
+        ],
+        stats: [["6", "modules"], ["4", "user roles"], ["12", "reports"], ["1", "database"]]
+      },
+
+      care: {
+        brand: "CareSync",
+        mark: mark("url(#pxg-care)", '<defs><linearGradient id="pxg-care" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><path d="M11.500 6h5v5.500H22v5h-5.500V22h-5v-5.500H6v-5h5.500z" fill="#fff"/>'),
+        h1: "Every patient,", h2: "one connected record.",
+        p: "Records, appointments, wards and pharmacy in one system, so doctors, nurses and admin staff see the same patient story.",
+        chips: ["Patient records", "Appointments", "Ward tracking"],
+        hero: `<div class="hx hx-care"><div class="hx-top"><span>Patient record</span><b>Ward 3B</b></div>
+          <div class="pt"><i>MR</i><div><strong>Maria Reyes</strong><small>54 F · ID P-20418</small></div></div>
+          <div class="vit"><span>HR<b class="hr">72</b>bpm</span><span>BP<b>120/80</b>mmHg</span><span>SpO₂<b>98</b>%</span></div>
+          <svg class="ecg" viewBox="0 0 120 24" preserveAspectRatio="none"><path pathLength="100" d="M0 12 H26 l4 -3 l4 3 H48 l3 4 l4 -14 l5 20 l4 -10 H88 q6 -6 12 0 H120"/></svg>
+          <div class="hx-ok"><i></i>Cardiology · 2:30 PM</div></div>`,
+        mid: () => {
+          const d = "M8 40 H64 l6 -5 l6 5 H108 l6 6 l8 -30 l9 40 l7 -16 H178 q12 -12 24 0 H250 l6 6 l8 -30 l9 40 l7 -16 H320 q12 -12 24 0 H392 l6 6 l8 -30 l9 40 l7 -16 H462 q12 -12 24 0 H520 l6 6 l8 -30 l9 40 l7 -16 H592";
+          const xs = [[52, "Admission"], [150, "Diagnosis"], [360, "Treatment"], [548, "Discharge"]];
+          return pxSvg(`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="1.800" stroke-linejoin="round" opacity=".22"/>
+            <path class="px-scan" pathLength="600" d="${d}" fill="none" stroke="#ff6b6b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>
+            ${xs.map(([x, l]) => `<line x1="${x}" y1="42" x2="${x}" y2="74" stroke="#0d9488" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/><circle cx="${x}" cy="40" r="4.500" fill="#fff" stroke="#0d9488" stroke-width="2"/>${pxPill(x, 76, l)}`).join("")}`);
+        },
+        tiles: [
+          ['<div class="a-rows"><p><i></i><u style="width:60%"></u></p><p><i></i><u style="width:46%"></u></p><p><i></i><u style="width:68%"></u></p></div>', "Records", "History, labs, notes"],
+          ['<div class="a-slots"><s>9:00</s><s class="on">9:30</s><s>10:00</s><s>10:30</s><s>11:00</s><s class="on">11:30</s></div>', "Visits", "Booking by doctor"],
+          ['<div class="a-pills"><s class="cap"></s><s class="cap b"></s><s class="rd"></s></div>', "Pharmacy", "Stock and orders"],
+          ['<div class="a-beds"><s></s><s></s><s class="fr"></s><s></s><s class="cr"></s><s class="fr"></s><s></s><s></s><s class="fr"></s><s></s></div>', "Beds", "Live occupancy"]
+        ],
+        stats: [["8", "departments"], ["120", "beds"], ["5", "staff roles"], ["24/7", "records"]]
+      },
+
+      energy: {
+        brand: "Wattwise",
+        mark: mark("#c6f135", '<path d="M15.500 5 8 15.500h5L12 23l8-11h-5z" fill="#14260a"/>'),
+        h1: "A home that", h2: "thinks in watts.",
+        p: "See where every kilowatt goes, control appliances from one place, and shift heavy loads to cheaper hours.",
+        chips: ["Live usage", "Appliance control", "Solar tracking"],
+        hero: `<div class="hx hx-en"><div class="hx-top"><span>Home energy</span><b>Eco</b></div>
+          <div class="ring"><svg viewBox="0 0 80 80"><circle class="r-t" cx="40" cy="40" r="32"/><circle class="r-a" cx="40" cy="40" r="32" stroke-dasharray="130 201"/><circle class="r-b" cx="40" cy="40" r="32" stroke-dasharray="46 201" stroke-dashoffset="-136"/></svg><div><b>3.2</b><small>kW now</small></div></div>
+          <ul class="devs"><li><i class="on"></i>Living room AC<b>1.1 kW</b></li><li><i class="on"></i>EV charger<b>Off-peak</b></li><li><i></i>Water heater<b>Auto</b></li></ul></div>`,
+        mid: () => {
+          const sun = "M24 88 C120 88 170 14 300 14 S480 88 576 88", use = "M24 66 C70 72 100 56 150 60 S230 40 280 46 S350 30 400 38 S480 20 520 44 S566 58 576 56";
+          return pxSvg(`<defs><linearGradient id="pxen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6f135" stop-opacity=".5"/><stop offset="1" stop-color="#c6f135" stop-opacity="0"/></linearGradient></defs>
+            <path d="${sun} Z" fill="url(#pxen)"/><path d="${sun}" fill="none" stroke="#c6f135" stroke-width="2" stroke-linecap="round"/>
+            <path class="px-flow" d="${use}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
+            <line x1="372" y1="26" x2="372" y2="90" stroke="#fff" stroke-width="1" stroke-dasharray="2 3" opacity=".5"/>
+            <circle cx="372" cy="34" r="9" fill="#c6f135" opacity=".25"><animate attributeName="r" values="5;11;5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="372" cy="34" r="4.500" fill="#c6f135"/>
+            ${pxPill(372, 6, "Now")}<text x="24" y="101" text-anchor="start">6 AM</text><text x="300" y="101" text-anchor="middle">12 PM</text><text x="576" y="101" text-anchor="end">6 PM</text>
+            <text x="30" y="14" class="px-lg">Solar</text><text x="30" y="27" class="px-lg b">Usage</text>`);
+        },
+        tiles: [
+          ['<div class="a-dial"><svg viewBox="0 0 60 60"><circle class="d-t" cx="30" cy="30" r="22" stroke-dasharray="104 138" transform="rotate(135 30 30)"/><circle class="d-a" cx="30" cy="30" r="22" stroke-dasharray="66 138" transform="rotate(135 30 30)"/><text x="30" y="35" text-anchor="middle">24°</text></svg></div>', "Climate", "Smart thermostat"],
+          ['<div class="a-sl"><p><span>Living</span><u><s style="width:80%"></s></u></p><p><span>Kitchen</span><u><s style="width:55%"></s></u></p><p><span>Bedroom</span><u><s style="width:30%"></s></u></p></div>', "Lighting", "Scenes and dimming"],
+          ['<div class="a-bat"><div class="bt"><s style="width:82%"></s><b>82%</b></div></div>', "Solar", "Battery and export"],
+          ['<div class="a-tg"><p><span>Washer</span><i class="on"></i></p><p><span>Heater</span><i class="on"></i></p><p><span>Dryer</span><i></i></p></div>', "Appliances", "Off-peak schedules"]
+        ],
+        stats: [["12", "devices"], ["4", "rooms"], ["24h", "schedules"], ["3", "eco modes"]]
+      }
+    };
+
+    const pxHTML = (k) => {
+      const b = PX[k];
+      return `<div class="px t-${k}" aria-hidden="true">
+        <div class="px-bg"><i></i><i></i></div>
+        <div class="px-head">
+          <div class="px-copy">
+            <div class="px-logo">${b.mark}${b.brand}</div>
+            <h4>${b.h1} <em>${b.h2}</em></h4>
+            <p>${b.p}</p>
+            <ul class="px-chips">${b.chips.map((c) => `<li>${c}</li>`).join("")}</ul>
+          </div>
+          <div class="px-hero">${b.hero}</div>
+        </div>
+        <div class="px-mid">${b.mid()}</div>
+        <ul class="px-tiles">${b.tiles.map(([art, t, s]) => `<li><div class="px-art">${art}</div><b>${t}</b><span>${s}</span></li>`).join("")}</ul>
+        <div class="px-foot">
+          <ul class="px-stats">${b.stats.map(([v, l]) => `<li><b>${v}</b>${l}</li>`).join("")}</ul>
+          <span class="px-cta"><i></i>Coming soon</span>
+        </div>
+      </div>`;
+    };
     const stageHTML = (i) => {
       const p = CONFIG.projects[i], [dev, scene] = LOOK[i];
-      return `<span class="prev-tag${LOOK[i][0] === "live" ? " is-live" : ""}">${LOOK[i][0] === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
+      if (dev === "static") return `<span class="prev-tag is-px">In development</span><div class="float">${pxHTML(scene)}</div>`;
+      return `<span class="prev-tag${dev === "live" ? " is-live" : ""}">${dev === "live" ? "Live app" : "Interface preview"}</span><div class="float">${dev === "live" ? bannerHTML() : deviceHTML(dev, scene, p.name)}</div>`;
     };
 
     function renderProjects() {
       $("project-grid").innerHTML = CONFIG.projects.map((p, i) => {
-        const feat = i === 0;
-        return `<article class="card${feat ? " feature" : ""}" id="project-${i}" data-i="${i}" tabindex="0" role="button"${LOOK[i][0] === "live" ? "" : ' aria-haspopup="dialog"'} aria-label="${esc(p.name)}: ${LOOK[i][0] === "live" ? "open the live site in a new tab" : "open 3D preview"}">
-          <div class="stage" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
+        const live = LOOK[i][0] === "live";
+        const feat = live
+          ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and airlines</li><li><b>20</b> destination travel guides</li></ul>'
+          : `<ul class="ft">${p.feats.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>`;
+        const attrs = live
+          ? `tabindex="0" role="button" aria-label="${esc(p.name)}: open the live site in a new tab"`
+          : `aria-label="${esc(p.name)}: in development" style="--accent:${LOOK[i][2]}"`;
+        return `<article class="card feature${live ? "" : " soon"}" id="project-${i}" data-i="${i}" ${attrs}>
+          <div class="stage" data-k="${LOOK[i][1]}" style="--pa:${LOOK[i][2]}">${stageHTML(i)}</div>
           <div class="body">
-            ${feat ? '<span class="badge">Featured project</span>' : ""}
+            <span class="badge">${live ? "Featured project" : esc(p.cat)}</span>
             <span class="idx">${pad(i)}</span>
             <h3>${esc(p.name)}</h3>
             <p>${esc(p.desc)}</p>
-            ${feat ? '<ul class="ft"><li><b>400+</b> airports worldwide</li><li><b>Per-passenger</b> PDF boarding passes</li><li><b>Real</b> time zones and airlines</li><li><b>20</b> destination travel guides</li></ul>' : ""}
+            ${feat}
             <div class="meta">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-            <span class="more">${LOOK[i][0] === "live" ? "Open live site" : "Try live demo"} <b>↗</b></span>
+            ${live ? '<span class="more">Open live site <b>↗</b></span>' : '<span class="soon-note"><i></i>In development · live site coming soon</span>'}
           </div></article>`;
       }).join("");
       document.querySelectorAll("#project-grid .trio-wrap").forEach((w) => (trioIO ? trioIO.observe(w) : wakeTrio(w)));
+      /* Banner animations only run while a banner is on screen */
+      const pxIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting)), { rootMargin: "80px" }) : null;
+      document.querySelectorAll("#project-grid .px").forEach((el) => (pxIO ? pxIO.observe(el) : el.classList.add("on")));
     }
 
     /* ===== Live demos: one per project, same order as CONFIG.projects ===== */
@@ -1388,6 +1531,7 @@
       };
       const open = (i, srcEl) => {
         if (LOOK[i][0] === "live") return openLiveSite();
+        if (LOOK[i][0] === "static") return;   // in-development banners have nothing to open yet
         const from = srcEl ? srcEl.getBoundingClientRect() : null;
         document.querySelectorAll("dialog[open]").forEach((d) => d.close());
         show(i, 0);

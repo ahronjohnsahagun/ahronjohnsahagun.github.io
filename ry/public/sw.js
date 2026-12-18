@@ -1,0 +1,3 @@
+// Service worker used only for Web Push notifications (no offline caching).
+self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.title || "RY", { body: d.body || "", icon: "/img/ry.jpg", badge: "/img/ry.jpg", data: { url: d.url || "/" }, tag: d.tag })); });
+self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil(clients.matchAll({ type: "window" }).then((cs) => { for (const c of cs) if ("focus" in c) return c.focus(); return clients.openWindow(e.notification.data?.url || "/"); })); });

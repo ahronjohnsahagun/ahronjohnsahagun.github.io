@@ -231,10 +231,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 
 .stage { position: relative; display: flex; flex: none; flex-direction: column; height: 468px; padding: 0 14px 14px; background: var(--subtle); border-bottom: 1px solid var(--border); }
 .card.lead .stage { height: clamp(580px, 52vw, 680px); padding: 0 20px 20px; }
-.pv-top { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; height: 42px; font: 500 0.625rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; }
-.pv-state { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); }
-.pv-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
-.pv-state.live i { background: var(--emerald); animation: pulse 2.4s ease-in-out infinite; }
+.pv-top { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 12px; height: 42px; font: 500 0.625rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; }
 
 .card .body { display: flex; flex: 1; flex-direction: column; padding: 24px 24px 24px; }
 .b-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; font: 500 var(--t-micro) var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -695,7 +692,6 @@ html.dlg-lock, html.dlg-lock body { overflow: hidden; overscroll-behavior: none;
   .about-stats b { font-size: 1.5rem; }
   .about-stats .label { font-size: 0.5625rem; letter-spacing: 0.04em; }
   .stage, .card.lead .stage { height: 600px; padding: 0 8px 8px; }
-  .pv-fig { display: none; }
   .card .body { padding: 20px 16px; }
   .ft { grid-template-columns: minmax(0, 1fr); }
   .card h3, .card.lead h3 { font-size: 1.5rem; }

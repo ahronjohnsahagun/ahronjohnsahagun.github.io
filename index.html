@@ -1211,7 +1211,7 @@
     const LOCK = '<svg class="gi" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const stageHTML = (i) => {
       const live = LOOK[i][0] === "live", a = APPS[LOOK[i][1]];
-      return `<div class="pv-top"><span class="pv-state${live ? " live" : ""}"><i></i>${live ? "Live web app" : "Concept · Java desktop"}</span><span class="pv-fig">Fig. ${pad(i)} — ${a.name}</span></div>
+      return `<div class="pv-top"><span class="pv-fig">Fig. ${pad(i)} — ${a.name}</span></div>
         <div class="wb t-${LOOK[i][1]}" aria-hidden="true">
           ${live
             ? `<div class="wb-chrome"><span class="wb-dots"><i></i><i></i><i></i></span><span class="wb-url">${LOCK}${a.url}</span></div>`
